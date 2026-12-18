@@ -1942,3 +1942,9 @@ DeepSeek 作为主要实现执行者，必须遵守以下规则。
 最终交付必须是一套内部一致、可实现、可测试、可维护的 NOVA Framework 架构方案。
 
 **NOVA 的目标不是重新包装现有 Java Web 技术，而是建立一套长期稳定、真正属于自己的 Java Web Foundation。**
+## NOVA Data v2.0 Guides
+
+- [Behavior guide](docs/architecture/data-behavior-guide.md)
+- [Known limitations](docs/architecture/data-known-limitations.md)
+- [JMH benchmark results](benchmarks/nova-data-jmh/RESULTS.md)
+

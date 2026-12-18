@@ -1,0 +1,97 @@
+package io.nova.data;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+
+/** Root NOVA Data access facade; owns acquired JDBC resources but never closes user DataSource. */
+public interface DataAccess extends AutoCloseable {
+
+  /** Non-transactional SQL operations; each operation acquires and releases its own connection. */
+  SqlOperations sql();
+
+  DataTransaction transaction();
+
+  default <T> Optional<T> queryOne(String sql, RowMapper<T> mapper, Object... params) {
+    return sql().queryOne(sql, mapper, params);
+  }
+
+  default <T> List<T> query(String sql, RowMapper<T> mapper, Object... params) {
+    return sql().query(sql, mapper, params);
+  }
+
+  default <T> List<T> list(String sql, RowMapper<T> mapper, Object... params) {
+    return sql().list(sql, mapper, params);
+  }
+
+  default <T> Stream<T> stream(String sql, RowMapper<T> mapper, Object... params) {
+    return sql().stream(sql, mapper, params);
+  }
+
+  default <T> void forEach(String sql, RowMapper<T> mapper, Consumer<T> consumer, Object... params)
+      throws Exception {
+    sql().forEach(sql, mapper, consumer, params);
+  }
+
+  default <T> Optional<T> queryOneNamed(String sql, RowMapper<T> mapper, Map<String, ?> params) {
+    return sql().queryOneNamed(sql, mapper, params);
+  }
+
+  default <T> List<T> queryNamed(String sql, RowMapper<T> mapper, Map<String, ?> params) {
+    return sql().queryNamed(sql, mapper, params);
+  }
+
+  default Optional<Object> queryScalar(String sql, Object... params) {
+    return sql().queryScalar(sql, params);
+  }
+
+  default long queryForLong(String sql, Object... params) {
+    return sql().queryForLong(sql, params);
+  }
+
+  default int update(String sql, Object... params) {
+    return sql().update(sql, params);
+  }
+
+  default int updateNamed(String sql, Map<String, ?> params) {
+    return sql().updateNamed(sql, params);
+  }
+
+  default long insert(String sql, Object... params) {
+    return sql().insert(sql, params);
+  }
+
+  default long insertNamed(String sql, Map<String, ?> params) {
+    return sql().insertNamed(sql, params);
+  }
+
+  default GeneratedKeys insertReturningKeys(String sql, Object... params) {
+    return sql().insertReturningKeys(sql, params);
+  }
+
+  default int[] batchUpdate(String sql, List<Object[]> batchParams) {
+    return sql().batchUpdate(sql, batchParams);
+  }
+
+  default int[] batchUpdate(String sql, List<Object[]> batchParams, int batchSize) {
+    return sql().batchUpdate(sql, batchParams, batchSize);
+  }
+
+  default void execute(String sql) {
+    sql().execute(sql);
+  }
+
+  default SqlOperations withTimeout(Duration timeout) {
+    return sql().withTimeout(timeout);
+  }
+
+  default SqlOperations withFetchSize(int fetchSize) {
+    return sql().withFetchSize(fetchSize);
+  }
+
+  @Override
+  void close();
+}

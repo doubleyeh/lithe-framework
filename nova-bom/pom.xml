@@ -18,6 +18,8 @@
     <jackson.version>2.18.1</jackson.version>
     <snakeyaml.version>2.4</snakeyaml.version>
     <h2.version>2.3.232</h2.version>
+    <mysql-connector.version>9.2.0</mysql-connector.version>
+    <byte-buddy.version>1.17.8</byte-buddy.version>
   </properties>
 
   <dependencyManagement>
@@ -94,18 +96,73 @@
       </dependency>
       <dependency>
         <groupId>io.nova</groupId>
-        <artifactId>nova-jdbc</artifactId>
+        <artifactId>nova-data-api</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
         <groupId>io.nova</groupId>
-        <artifactId>nova-transaction</artifactId>
+        <artifactId>nova-data-dialect-api</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.nova</groupId>
+        <artifactId>nova-data-dialect-mysql</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.nova</groupId>
+        <artifactId>nova-data-mapping</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.nova</groupId>
+        <artifactId>nova-data-jdbc</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.nova</groupId>
+        <artifactId>nova-data-pool</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.nova</groupId>
+        <artifactId>nova-data-query</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.nova</groupId>
+        <artifactId>nova-data-orm</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.nova</groupId>
+        <artifactId>nova-data-repository</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.nova</groupId>
+        <artifactId>nova-data-processor</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.nova</groupId>
+        <artifactId>nova-data-starter</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
         <groupId>com.h2database</groupId>
         <artifactId>h2</artifactId>
         <version>${h2.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.mysql</groupId>
+        <artifactId>mysql-connector-j</artifactId>
+        <version>${mysql-connector.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>net.bytebuddy</groupId>
+        <artifactId>byte-buddy</artifactId>
+        <version>${byte-buddy.version}</version>
       </dependency>
       <dependency>
         <groupId>io.nova</groupId>

@@ -7,6 +7,28 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mysql: ["8.4", "8.0"]
+    name: build (mysql ${{ matrix.mysql }})
+    services:
+      mysql:
+        image: mysql:${{ matrix.mysql }}
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: nova_data_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      NOVA_TEST_MYSQL_URL: jdbc:mysql://127.0.0.1:3306/nova_data_test?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=utf8
+      NOVA_TEST_MYSQL_USER: root
+      NOVA_TEST_MYSQL_PASSWORD: ""
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -15,4 +37,15 @@ jobs:
           java-version: "21"
           cache: maven
       - name: Build and verify
-        run: mvn -B clean verify
+        shell: bash
+        run: |
+          set -o pipefail
+          mvn -B clean verify | tee maven-verify.log
+      - name: Upload test and build reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-mysql-${{ matrix.mysql }}
+          path: |
+            maven-verify.log
+            **/target/surefire-reports/**

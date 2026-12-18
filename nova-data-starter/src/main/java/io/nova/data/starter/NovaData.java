@@ -1,0 +1,154 @@
+package io.nova.data.starter;
+
+import io.nova.data.DataAccess;
+import io.nova.data.dialect.Dialect;
+import io.nova.data.dialect.mysql.MySqlDialect;
+import io.nova.data.jdbc.JdbcDataAccess;
+import io.nova.data.orm.EntityManagerFactory;
+import io.nova.data.orm.cache.SecondLevelCache;
+import io.nova.data.orm.metadata.EntityMetadataRegistry;
+import io.nova.data.query.QueryBuilder;
+import io.nova.data.repository.Repositories;
+import io.nova.data.repository.Repository;
+import java.util.Objects;
+import javax.sql.DataSource;
+
+/** Unified NOVA Data assembly entry; never closes the user-supplied DataSource. */
+public final class NovaData implements AutoCloseable {
+
+  private final DataAccess dataAccess;
+  private final EntityManagerFactory entityManagerFactory;
+  private final Dialect dialect;
+  private final EntityMetadataRegistry metadataRegistry;
+
+  private NovaData(Builder builder) {
+    this.dialect = builder.dialect;
+    this.metadataRegistry = builder.metadataRegistry;
+    JdbcDataAccess.Builder accessBuilder =
+        JdbcDataAccess.builder(builder.dataSource).fetchSize(builder.fetchSize);
+    if (builder.typeHandlers != null) accessBuilder.typeHandlers(builder.typeHandlers);
+    if (builder.sqlListener != null) accessBuilder.sqlListener(builder.sqlListener);
+    for (var entry : builder.registeredHandlers.entrySet()) {
+      accessBuilder.registerTypeHandler(
+          (Class) entry.getKey(), (io.nova.data.TypeHandler) entry.getValue());
+    }
+    this.dataAccess = accessBuilder.build();
+    this.entityManagerFactory =
+        EntityManagerFactory.builder(dataAccess, dialect)
+            .metadataRegistry(metadataRegistry)
+            .batchSize(builder.batchSize)
+            .secondLevelCache(builder.secondLevelCache)
+            .defaultFlushMode(builder.flushMode)
+            .build();
+  }
+
+  public static NovaData create(DataSource dataSource) {
+    return builder(dataSource).build();
+  }
+
+  public static Builder builder(DataSource dataSource) {
+    return new Builder(dataSource);
+  }
+
+  public DataAccess dataAccess() {
+    return dataAccess;
+  }
+
+  public EntityManagerFactory entityManagerFactory() {
+    return entityManagerFactory;
+  }
+
+  public Dialect dialect() {
+    return dialect;
+  }
+
+  public EntityMetadataRegistry metadataRegistry() {
+    return metadataRegistry;
+  }
+
+  public <T, ID> Repository<T, ID> repository(
+      io.nova.data.orm.EntityManager entityManager, Class<T> type) {
+    return Repositories.create(entityManager, type);
+  }
+
+  public QueryBuilder selectQuery(String... columns) {
+    return QueryBuilder.select(dialect, columns);
+  }
+
+  @Override
+  public void close() {
+    dataAccess.close();
+  }
+
+  public static final class Builder {
+    private final DataSource dataSource;
+    private Dialect dialect = MySqlDialect.INSTANCE;
+    private EntityMetadataRegistry metadataRegistry = new EntityMetadataRegistry();
+    private int fetchSize = 256;
+    private int batchSize = 100;
+    private io.nova.data.TypeHandlerRegistry typeHandlers;
+    private io.nova.data.SqlListener sqlListener;
+    private SecondLevelCache secondLevelCache;
+    private io.nova.data.orm.FlushMode flushMode = io.nova.data.orm.FlushMode.COMMIT;
+    private final java.util.Map<Class<?>, Object> registeredHandlers =
+        new java.util.LinkedHashMap<>();
+
+    private Builder(DataSource dataSource) {
+      this.dataSource = Objects.requireNonNull(dataSource, "dataSource");
+    }
+
+    public Builder dialect(Dialect dialect) {
+      this.dialect = Objects.requireNonNull(dialect, "dialect");
+      return this;
+    }
+
+    public Builder metadataRegistry(EntityMetadataRegistry registry) {
+      this.metadataRegistry = Objects.requireNonNull(registry, "registry");
+      return this;
+    }
+
+    public Builder loadGeneratedMetadata(ClassLoader classLoader) {
+      this.metadataRegistry.loadGenerated(classLoader);
+      return this;
+    }
+
+    public Builder fetchSize(int fetchSize) {
+      this.fetchSize = fetchSize;
+      return this;
+    }
+
+    public Builder batchSize(int batchSize) {
+      this.batchSize = batchSize;
+      return this;
+    }
+
+    public Builder typeHandlers(io.nova.data.TypeHandlerRegistry handlers) {
+      this.typeHandlers = Objects.requireNonNull(handlers, "handlers");
+      return this;
+    }
+
+    public <T> Builder registerTypeHandler(Class<T> type, io.nova.data.TypeHandler<T> handler) {
+      registeredHandlers.put(type, handler);
+      return this;
+    }
+
+    public Builder sqlListener(io.nova.data.SqlListener listener) {
+      this.sqlListener = Objects.requireNonNull(listener, "listener");
+      return this;
+    }
+
+    public Builder secondLevelCache(SecondLevelCache cache) {
+      this.secondLevelCache = cache;
+      return this;
+    }
+
+    public Builder flushMode(io.nova.data.orm.FlushMode flushMode) {
+      this.flushMode = Objects.requireNonNull(flushMode, "flushMode");
+      return this;
+    }
+
+    public NovaData build() {
+      return new NovaData(this);
+    }
+  }
+}

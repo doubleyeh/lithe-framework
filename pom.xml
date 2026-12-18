@@ -27,8 +27,17 @@
     <module>nova-http-jdk</module>
     <module>nova-web</module>
     <module>nova-security</module>
-    <module>nova-jdbc</module>
-    <module>nova-transaction</module>
+    <module>nova-data-dialect-api</module>
+    <module>nova-data-dialect-mysql</module>
+    <module>nova-data-api</module>
+    <module>nova-data-mapping</module>
+    <module>nova-data-query</module>
+    <module>nova-data-jdbc</module>
+    <module>nova-data-pool</module>
+    <module>nova-data-orm</module>
+    <module>nova-data-repository</module>
+    <module>nova-data-processor</module>
+    <module>nova-data-starter</module>
     <module>nova-observability</module>
     <module>nova-aot</module>
     <module>nova-aot-processor</module>
