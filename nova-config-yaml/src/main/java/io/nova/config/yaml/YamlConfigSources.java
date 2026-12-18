@@ -1,0 +1,137 @@
+package io.nova.config.yaml;
+
+import io.nova.config.ConfigSource;
+import io.nova.config.ConfigSourcePriority;
+import io.nova.config.ConfigSources;
+import io.nova.config.NovaConfigException;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+import org.yaml.snakeyaml.LoaderOptions;
+import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.constructor.SafeConstructor;
+import org.yaml.snakeyaml.error.YAMLException;
+
+/** YAML file/config source adapter; flattens nested mappings into dot-separated keys. */
+public final class YamlConfigSources {
+
+  private YamlConfigSources() {}
+
+  /** Loads a UTF-8 YAML file using the standard FILE priority. */
+  public static ConfigSource file(Path path) {
+    return file(path, ConfigSourcePriority.FILE.value());
+  }
+
+  public static ConfigSource file(Path path, int priority) {
+    Objects.requireNonNull(path, "path");
+    String content;
+    try {
+      content = Files.readString(path, StandardCharsets.UTF_8);
+    } catch (IOException ex) {
+      throw new NovaConfigException(
+          NovaConfigException.Reason.SOURCE_LOAD_FAILED,
+          null,
+          "failed to load YAML configuration file '" + path + "': " + ex.getMessage(),
+          ex);
+    }
+    return parse("file:" + path, priority, content, path.toString());
+  }
+
+  /** Parses an in-memory YAML document with the standard FILE priority. */
+  public static ConfigSource yaml(String yamlContent) {
+    return parse("yaml", ConfigSourcePriority.FILE.value(), yamlContent, "<inline>");
+  }
+
+  public static ConfigSource of(String name, int priority, String yamlContent) {
+    return parse(name, priority, yamlContent, name);
+  }
+
+  private static ConfigSource parse(String name, int priority, String content, String origin) {
+    Objects.requireNonNull(name, "name");
+    Objects.requireNonNull(content, "content");
+    Map<String, String> flattened = new LinkedHashMap<>();
+    try {
+      LoaderOptions options = new LoaderOptions();
+      Yaml yaml = new Yaml(new SafeConstructor(options));
+      for (Object document : yaml.loadAll(content)) {
+        if (document == null) {
+          continue;
+        }
+        if (!(document instanceof Map<?, ?> map)) {
+          throw new NovaConfigException(
+              NovaConfigException.Reason.SOURCE_LOAD_FAILED,
+              null,
+              "YAML root must be a mapping in '" + origin + "'");
+        }
+        flattenMap("", map, flattened);
+      }
+    } catch (NovaConfigException ex) {
+      throw ex;
+    } catch (YAMLException | IllegalArgumentException ex) {
+      throw new NovaConfigException(
+          NovaConfigException.Reason.SOURCE_LOAD_FAILED,
+          null,
+          "failed to parse YAML configuration '" + origin + "': " + ex.getMessage(),
+          ex);
+    }
+    return ConfigSources.of(name, priority, flattened);
+  }
+
+  private static void flattenMap(String prefix, Map<?, ?> map, Map<String, String> output) {
+    for (Map.Entry<?, ?> entry : map.entrySet()) {
+      if (entry.getKey() == null) {
+        throw new NovaConfigException(
+            NovaConfigException.Reason.SOURCE_LOAD_FAILED,
+            null,
+            "YAML mapping key must not be null");
+      }
+      String key =
+          prefix.isEmpty() ? String.valueOf(entry.getKey()) : prefix + "." + entry.getKey();
+      flattenValue(key, entry.getValue(), output);
+    }
+  }
+
+  private static void flattenValue(String key, Object value, Map<String, String> output) {
+    if (value == null) {
+      return;
+    }
+    if (value instanceof Map<?, ?> map) {
+      flattenMap(key, map, output);
+      return;
+    }
+    if (value instanceof Collection<?> collection) {
+      boolean allScalars = true;
+      for (Object element : collection) {
+        if (element instanceof Map<?, ?> || element instanceof Collection<?>) {
+          allScalars = false;
+          break;
+        }
+      }
+      if (allScalars) {
+        StringBuilder joined = new StringBuilder();
+        for (Object element : collection) {
+          if (joined.length() > 0) {
+            joined.append(',');
+          }
+          if (element != null) {
+            joined.append(element);
+          }
+        }
+        output.put(key, joined.toString());
+      } else {
+        int index = 0;
+        for (Object element : collection) {
+          flattenValue(key + "[" + index + "]", element, output);
+          index++;
+        }
+      }
+      return;
+    }
+    output.put(key, String.valueOf(value));
+  }
+}

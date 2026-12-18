@@ -1,0 +1,213 @@
+package io.nova.starter;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchRule;
+
+@AnalyzeClasses(packages = "io.nova")
+class ArchitectureTest {
+
+  @ArchTest
+  static final ArchRule coreIsIndependent =
+      noClasses()
+          .that()
+          .resideInAPackage("io.nova.core..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "io.nova.web..",
+              "io.nova.router..",
+              "io.nova.http..",
+              "io.nova.json..",
+              "io.nova.starter..");
+
+  @ArchTest
+  static final ArchRule diIsIndependent =
+      noClasses()
+          .that()
+          .resideInAPackage("io.nova.di..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "io.nova.core..",
+              "io.nova.web..",
+              "io.nova.router..",
+              "io.nova.http..",
+              "io.nova.json..",
+              "io.nova.starter..",
+              "com.fasterxml..",
+              "com.sun.net.httpserver..",
+              "io.netty..");
+
+  @ArchTest
+  static final ArchRule configIsIndependent =
+      noClasses()
+          .that()
+          .resideInAPackage("io.nova.config..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "io.nova.core..",
+              "io.nova.di..",
+              "io.nova.web..",
+              "io.nova.router..",
+              "io.nova.http..",
+              "io.nova.json..",
+              "io.nova.starter..",
+              "com.fasterxml..",
+              "com.sun.net.httpserver..",
+              "io.netty..");
+
+  @ArchTest
+  static final ArchRule onlyConfigYamlAdapterUsesSnakeYaml =
+      noClasses()
+          .that()
+          .resideOutsideOfPackage("io.nova.config.yaml..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage("org.yaml.snakeyaml..");
+
+  @ArchTest
+  static final ArchRule securityDependsOnlyOnAllowedModules =
+      noClasses()
+          .that()
+          .resideInAPackage("io.nova.security..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "io.nova.core..",
+              "io.nova.di..",
+              "io.nova.router..",
+              "io.nova.http..",
+              "io.nova.starter..",
+              "com.fasterxml..",
+              "com.sun.net.httpserver..",
+              "io.netty..",
+              "org.yaml.snakeyaml..");
+
+  @ArchTest
+  static final ArchRule observabilityDependsOnlyOnAllowedModules =
+      noClasses()
+          .that()
+          .resideInAPackage("io.nova.observability..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "io.nova.di..",
+              "io.nova.router..",
+              "io.nova.http..",
+              "io.nova.json..",
+              "io.nova.security..",
+              "io.nova.jdbc..",
+              "io.nova.transaction..",
+              "io.nova.starter..",
+              "com.fasterxml..",
+              "com.sun.net.httpserver..",
+              "io.netty..",
+              "org.yaml.snakeyaml..",
+              "org.slf4j..");
+
+  @ArchTest
+  static final ArchRule aotDoesNotDependOnHigherLevelModules =
+      noClasses()
+          .that()
+          .resideInAPackage("io.nova.aot..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "io.nova.core..",
+              "io.nova.http..",
+              "io.nova.security..",
+              "io.nova.jdbc..",
+              "io.nova.transaction..",
+              "io.nova.observability..",
+              "io.nova.starter..",
+              "com.fasterxml..",
+              "com.sun.net.httpserver..",
+              "io.netty..",
+              "org.yaml.snakeyaml..");
+
+  @ArchTest
+  static final ArchRule routerIsPureMatchingKernel =
+      noClasses()
+          .that()
+          .resideInAPackage("io.nova.router..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "io.nova.web..",
+              "io.nova.http..",
+              "io.nova.json..",
+              "io.nova.core..",
+              "io.nova.starter..",
+              "com.sun.net.httpserver..",
+              "io.netty..",
+              "com.fasterxml..");
+
+  @ArchTest
+  static final ArchRule httpApiIsTransportNeutral =
+      noClasses()
+          .that()
+          .resideInAPackage("io.nova.http")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "io.nova.web..",
+              "io.nova.http.jdk..",
+              "com.sun.net.httpserver..",
+              "io.netty..",
+              "com.fasterxml..");
+
+  @ArchTest
+  static final ArchRule jsonApiDoesNotDependOnJacksonOrWeb =
+      noClasses()
+          .that()
+          .resideInAPackage("io.nova.json")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "com.fasterxml..", "io.nova.web..", "io.nova.http..", "io.nova.json.jackson..");
+
+  @ArchTest
+  static final ArchRule onlyJacksonAdapterUsesJackson =
+      noClasses()
+          .that()
+          .resideOutsideOfPackage("io.nova.json.jackson..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage("com.fasterxml..");
+
+  @ArchTest
+  static final ArchRule webDoesNotLeakRuntimeOrJackson =
+      noClasses()
+          .that()
+          .resideInAPackage("io.nova.web..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "io.nova.http.jdk..",
+              "com.sun.net.httpserver..",
+              "io.netty..",
+              "io.nova.json.jackson..",
+              "io.nova.starter..");
+
+  @ArchTest
+  static final ArchRule httpJdkDoesNotDependOnWeb =
+      noClasses()
+          .that()
+          .resideInAPackage("io.nova.http.jdk..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage("io.nova.web..", "io.nova.router..", "io.nova.starter..");
+
+  @ArchTest
+  static final ArchRule nonJdkModulesDoNotDependOnJdkServer =
+      noClasses()
+          .that()
+          .resideOutsideOfPackage("io.nova.http.jdk..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage("com.sun.net.httpserver..");
+}

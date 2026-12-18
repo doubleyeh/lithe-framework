@@ -1,0 +1,19 @@
+package io.nova.common;
+
+/** Stable error codes used by NOVA default HTTP error responses. */
+public enum NovaErrorCode {
+  BAD_REQUEST,
+  NOT_FOUND,
+  METHOD_NOT_ALLOWED,
+  PAYLOAD_TOO_LARGE,
+  INTERNAL_ERROR;
+
+  /**
+   * Returns the stable error code string.
+   *
+   * @return canonical code name
+   */
+  public String code() {
+    return name();
+  }
+}
