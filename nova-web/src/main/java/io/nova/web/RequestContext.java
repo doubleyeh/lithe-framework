@@ -40,6 +40,21 @@ public interface RequestContext {
    */
   byte[] body();
 
+  /** Parses multipart/form-data parts; empty list when the request is not multipart. */
+  default java.util.List<io.nova.http.HttpPart> parts() {
+    return java.util.List.of();
+  }
+
+  /** Returns the first multipart part with the given name, or null. */
+  default io.nova.http.HttpPart part(String name) {
+    for (io.nova.http.HttpPart part : parts()) {
+      if (part.name().equals(name)) {
+        return part;
+      }
+    }
+    return null;
+  }
+
   /** Reads body and decodes JSON using the configured codec. */
   <T> T jsonBody(Type type) throws NovaJsonException;
 

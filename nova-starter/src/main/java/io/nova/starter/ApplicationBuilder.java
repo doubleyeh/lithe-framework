@@ -37,7 +37,7 @@ public final class ApplicationBuilder {
   private HttpServerConfig httpServerConfig = HttpServerConfig.builder().build();
   private HttpServerProvider httpServerProvider;
   private JsonCodec jsonCodec;
-  private Config config = Config.builder().build();
+  private Config config;
   private int routeSequence;
 
   ApplicationBuilder() {}
@@ -147,7 +147,7 @@ public final class ApplicationBuilder {
     for (BeanDefinition<?> definition : beanDefinitions) {
       context.register(definition);
     }
-    Config resolvedConfig = config;
+    Config resolvedConfig = config == null ? NovaConfig.load() : config;
     context.register(
         BeanDefinition.builder(Config.class)
             .name("nova.config")

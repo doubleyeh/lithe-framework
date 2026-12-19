@@ -65,6 +65,11 @@ final class SimpleOrmQuery<T> implements OrmQuery<T> {
     String normalized = operator.trim().toLowerCase();
     if (normalized.equals("eq")) normalized = "=";
     if (normalized.equals("ne")) normalized = "<>";
+    if (normalized.equals("isnull")) normalized = "isNull";
+    if (normalized.equals("in") && value instanceof Collection<?> values) {
+      conditions.add(new Condition(property, "in", null, List.copyOf(values), "AND"));
+      return this;
+    }
     conditions.add(new Condition(property, normalized, value, null, "AND"));
     return this;
   }
@@ -255,13 +260,14 @@ final class SimpleOrmQuery<T> implements OrmQuery<T> {
 
   private void applyConditions(EntityMetadata metadata, QueryBuilder builder, String columnPrefix) {
     boolean first = true;
-    String pendingConnector = "AND";
     for (Condition condition : conditions) {
       String column = columnPrefix(columnPrefix, columnForProperty(metadata, condition.property()));
       QueryBuilder.Where where =
           first
               ? builder.where(column)
-              : "OR".equals(pendingConnector) ? builder.orWhere(column) : builder.andWhere(column);
+              : "OR".equals(condition.connector())
+                  ? builder.orWhere(column)
+                  : builder.andWhere(column);
       first = false;
       switch (condition.operator()) {
         case "=", "eq" -> where.eq(condition.value());
@@ -282,7 +288,6 @@ final class SimpleOrmQuery<T> implements OrmQuery<T> {
         default ->
             throw new PersistenceException("unsupported query operator: " + condition.operator());
       }
-      pendingConnector = condition.connector();
     }
   }
 

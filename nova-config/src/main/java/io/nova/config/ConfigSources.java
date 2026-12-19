@@ -21,8 +21,47 @@ public final class ConfigSources {
     return mapSource("defaults", ConfigSourcePriority.DEFAULTS.value(), values);
   }
 
+  /**
+   * Loads a UTF-8 properties resource from the thread context class loader using the standard FILE
+   * priority. Missing resources are ignored so applications can omit optional config files.
+   */
+  public static ConfigSource classpathProperties(String resourceName) {
+    return classpathProperties(resourceName, ConfigSourcePriority.FILE.value());
+  }
+
+  public static ConfigSource classpathProperties(String resourceName, int priority) {
+    Objects.requireNonNull(resourceName, "resourceName");
+    ClassLoader loader = Thread.currentThread().getContextClassLoader();
+    if (loader == null) {
+      loader = ConfigSources.class.getClassLoader();
+    }
+    Properties properties = new Properties();
+    try (Reader reader =
+        new java.io.InputStreamReader(
+            loader.getResourceAsStream(resourceName), StandardCharsets.UTF_8)) {
+      properties.load(reader);
+    } catch (IOException ex) {
+      throw new NovaConfigException(
+          NovaConfigException.Reason.SOURCE_LOAD_FAILED,
+          null,
+          "failed to load classpath configuration '" + resourceName + "': " + ex.getMessage(),
+          ex);
+    } catch (NullPointerException ex) {
+      return mapSource("classpath:" + resourceName, priority, Map.of());
+    }
+    Map<String, String> values = new HashMap<>();
+    for (String name : properties.stringPropertyNames()) {
+      values.put(name, properties.getProperty(name));
+    }
+    return mapSource("classpath:" + resourceName, priority, values);
+  }
+
   /** Loads a UTF-8 Java properties file. Missing or unreadable files fail explicitly. */
   public static ConfigSource propertiesFile(Path path) {
+    return propertiesFile(path, ConfigSourcePriority.FILE.value());
+  }
+
+  public static ConfigSource propertiesFile(Path path, int priority) {
     Objects.requireNonNull(path, "path");
     Properties properties = new Properties();
     try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
@@ -38,7 +77,7 @@ public final class ConfigSources {
     for (String name : properties.stringPropertyNames()) {
       values.put(name, properties.getProperty(name));
     }
-    return mapSource("file:" + path, ConfigSourcePriority.FILE.value(), values);
+    return mapSource("file:" + path, priority, values);
   }
 
   /** Snapshots the process environment; keys map by upper-casing and replacing '.'/'-' with '_'. */

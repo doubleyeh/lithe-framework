@@ -1,0 +1,3 @@
+app:
+  greeting: hello-from-profile
+  retries: 3

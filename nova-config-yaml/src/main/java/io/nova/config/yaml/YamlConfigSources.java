@@ -22,6 +22,39 @@ public final class YamlConfigSources {
 
   private YamlConfigSources() {}
 
+  /** Loads a classpath YAML resource; missing resources produce an empty source. */
+  public static ConfigSource classpath(String resourceName) {
+    return classpath(resourceName, ConfigSourcePriority.FILE.value());
+  }
+
+  public static ConfigSource classpath(String resourceName, int priority) {
+    Objects.requireNonNull(resourceName, "resourceName");
+    ClassLoader loader = Thread.currentThread().getContextClassLoader();
+    if (loader == null) {
+      loader = YamlConfigSources.class.getClassLoader();
+    }
+    java.io.InputStream stream = loader.getResourceAsStream(resourceName);
+    if (stream == null) {
+      return ConfigSources.of("classpath:" + resourceName, priority, Map.of());
+    }
+    try (java.io.InputStreamReader reader =
+        new java.io.InputStreamReader(stream, StandardCharsets.UTF_8)) {
+      StringBuilder content = new StringBuilder();
+      char[] buffer = new char[4096];
+      int count;
+      while ((count = reader.read(buffer)) != -1) {
+        content.append(buffer, 0, count);
+      }
+      return parse("classpath:" + resourceName, priority, content.toString(), resourceName);
+    } catch (IOException ex) {
+      throw new NovaConfigException(
+          NovaConfigException.Reason.SOURCE_LOAD_FAILED,
+          null,
+          "failed to load classpath YAML '" + resourceName + "': " + ex.getMessage(),
+          ex);
+    }
+  }
+
   /** Loads a UTF-8 YAML file using the standard FILE priority. */
   public static ConfigSource file(Path path) {
     return file(path, ConfigSourcePriority.FILE.value());

@@ -41,6 +41,8 @@
     <module>nova-observability</module>
     <module>nova-aot</module>
     <module>nova-aot-processor</module>
+    <module>nova-validation</module>
+    <module>nova-validation-processor</module>
     <module>nova-starter</module>
   </modules>
 

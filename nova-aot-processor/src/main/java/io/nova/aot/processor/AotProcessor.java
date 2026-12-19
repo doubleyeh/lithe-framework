@@ -10,6 +10,7 @@ import io.nova.aot.PostConstruct;
 import io.nova.aot.PreDestroy;
 import io.nova.aot.QueryParam;
 import io.nova.aot.Route;
+import io.nova.validation.Valid;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.ArrayList;
@@ -37,7 +38,12 @@ import javax.tools.Diagnostic;
 import javax.tools.StandardLocation;
 
 /** Compile-time generator for bean definitions, controller routes and AOT indexes. */
-@SupportedAnnotationTypes({"io.nova.aot.Component", "io.nova.aot.Controller", "io.nova.aot.Route"})
+@SupportedAnnotationTypes({
+  "io.nova.aot.Component",
+  "io.nova.aot.Controller",
+  "io.nova.aot.Route",
+  "io.nova.validation.Valid"
+})
 public final class AotProcessor extends AbstractProcessor {
 
   private final Set<String> beanProviders = new LinkedHashSet<>();
@@ -347,6 +353,7 @@ public final class AotProcessor extends AbstractProcessor {
       }
       String routeId = controllerType + "#" + method.getSimpleName() + "#" + (routeIndex++);
       StringBuilder callArgs = new StringBuilder();
+      StringBuilder validations = new StringBuilder();
       List<? extends VariableElement> parameters = method.getParameters();
       boolean bindingFailed = false;
       for (int i = 0; i < parameters.size(); i++) {
@@ -355,10 +362,30 @@ public final class AotProcessor extends AbstractProcessor {
           bindingFailed = true;
           break;
         }
+        String argument = arg;
+        if (parameters.get(i).getAnnotation(Valid.class) != null) {
+          String parameterType = parameters.get(i).asType().toString();
+          String variable = "validatedArg" + i;
+          validations
+              .append("          ")
+              .append(parameterType)
+              .append(" ")
+              .append(variable)
+              .append(" = ")
+              .append(arg)
+              .append(";\n");
+          validations
+              .append("          ")
+              .append(validatorName(parameters.get(i).asType()))
+              .append(".validate(")
+              .append(variable)
+              .append(");\n");
+          argument = variable;
+        }
         if (i > 0) {
           callArgs.append(", ");
         }
-        callArgs.append(arg);
+        callArgs.append(argument);
       }
       if (bindingFailed) {
         continue;
@@ -388,6 +415,7 @@ public final class AotProcessor extends AbstractProcessor {
           .append(") beanFactory.getBean(")
           .append(controllerType)
           .append(".class);\n");
+      source.append(validations);
       if (isVoid) {
         source.append("          ").append(call).append(";\n");
       } else {
@@ -484,6 +512,17 @@ public final class AotProcessor extends AbstractProcessor {
         yield null;
       }
     };
+  }
+
+  private String validatorName(javax.lang.model.type.TypeMirror type) {
+    if (type instanceof javax.lang.model.type.DeclaredType declared
+        && declared.asElement() instanceof TypeElement element) {
+      String packageName =
+          processingEnv.getElementUtils().getPackageOf(element).getQualifiedName().toString();
+      String simpleName = element.getSimpleName().toString();
+      return (packageName.isEmpty() ? "" : packageName + ".") + simpleName + "Validator";
+    }
+    return type.toString() + "Validator";
   }
 
   private String combinePaths(String base, String path, TypeElement controller) {

@@ -181,6 +181,16 @@
       </dependency>
       <dependency>
         <groupId>io.nova</groupId>
+        <artifactId>nova-validation</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.nova</groupId>
+        <artifactId>nova-validation-processor</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.nova</groupId>
         <artifactId>nova-starter</artifactId>
         <version>${project.version}</version>
       </dependency>

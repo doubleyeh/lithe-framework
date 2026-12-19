@@ -23,10 +23,45 @@ final class DefaultConfig implements Config {
     for (ConfigSource source : sources) {
       Optional<String> value = source.get(key);
       if (value.isPresent()) {
-        return value;
+        return Optional.of(resolve(value.get(), new java.util.HashSet<>()));
       }
     }
     return Optional.empty();
+  }
+
+  private String resolve(String value, java.util.Set<String> visiting) {
+    int start = value.indexOf("${");
+    if (start < 0) {
+      return value;
+    }
+    int end = value.indexOf('}', start + 2);
+    if (end < 0) {
+      return value;
+    }
+    String expression = value.substring(start + 2, end);
+    String replacement;
+    String nestedKey;
+    String fallback = null;
+    int colon = expression.indexOf(':');
+    if (colon >= 0) {
+      nestedKey = expression.substring(0, colon);
+      fallback = expression.substring(colon + 1);
+    } else {
+      nestedKey = expression;
+    }
+    if (!visiting.add(nestedKey)) {
+      replacement = fallback == null ? "" : fallback;
+    } else {
+      Optional<String> nested = get(nestedKey);
+      if (nested.isPresent()) {
+        replacement = nested.get();
+      } else {
+        replacement = fallback == null ? "" : fallback;
+      }
+      visiting.remove(nestedKey);
+    }
+    String resolved = value.substring(0, start) + replacement + value.substring(end + 1);
+    return resolve(resolved, visiting);
   }
 
   @Override

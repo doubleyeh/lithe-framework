@@ -18,6 +18,7 @@ final class RequestContextImpl implements RequestContext {
   private final JsonCodec codec;
   private final Map<String, List<String>> queryParams;
   private boolean bodyRead;
+  private List<io.nova.http.HttpPart> parsedParts;
 
   RequestContextImpl(HttpRequest request, PathParams pathParams, JsonCodec codec) {
     this.request = request;
@@ -91,6 +92,14 @@ final class RequestContextImpl implements RequestContext {
       throw new NovaHttpException(
           NovaHttpException.Reason.BODY_READ_FAILED, "failed to read request body", ex);
     }
+  }
+
+  @Override
+  public List<io.nova.http.HttpPart> parts() {
+    if (parsedParts == null) {
+      parsedParts = MultipartParser.parse(header("Content-Type"), body());
+    }
+    return parsedParts;
   }
 
   @Override
