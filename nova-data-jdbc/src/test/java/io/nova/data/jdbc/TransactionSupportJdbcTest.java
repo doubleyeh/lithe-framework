@@ -15,14 +15,15 @@ import org.junit.jupiter.api.Test;
 class TransactionSupportJdbcTest {
 
   @Test
-  void transactionalSqlJoinsActiveTransaction() {
+  void transactionalDataAccessOperationsJoinActiveTransaction() {
     JdbcEdgeTest.FakeJdbc jdbc = new JdbcEdgeTest.FakeJdbc();
     try (JdbcDataAccess access = JdbcDataAccess.create(jdbc.dataSource())) {
       access
           .transaction()
           .required(
               session -> {
-                assertEquals(1, access.sql().update("update t set x = 1"));
+                assertEquals(1, access.update("update t set x = 1"));
+                assertEquals(1, access.operations().update("update t set x = 2"));
                 return null;
               });
       assertTrue(jdbc.calls.contains("conn.commit"));

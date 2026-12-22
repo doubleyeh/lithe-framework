@@ -72,11 +72,17 @@ public final class JdbcDataAccess implements DataAccess {
   @Override
   public SqlOperations sql() {
     ensureOpen();
+    return new JdbcSqlOperations(nonTransactionalScope, null, fetchSize, typeHandlers, sqlListener);
+  }
+
+  @Override
+  public SqlOperations operations() {
+    ensureOpen();
     TxContext context = active.get();
     if (context != null && context.active) {
       return transactionalOperations(context);
     }
-    return new JdbcSqlOperations(nonTransactionalScope, null, fetchSize, typeHandlers, sqlListener);
+    return sql();
   }
 
   @Override

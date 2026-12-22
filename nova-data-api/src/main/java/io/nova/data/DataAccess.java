@@ -13,83 +13,91 @@ public interface DataAccess extends AutoCloseable {
   /** Non-transactional SQL operations; each operation acquires and releases its own connection. */
   SqlOperations sql();
 
+  /**
+   * Transaction-aware SQL operations: joins the active transaction on the current thread when one
+   * exists, otherwise behaves like {@link #sql()}.
+   */
+  default SqlOperations operations() {
+    return sql();
+  }
+
   DataTransaction transaction();
 
   default <T> Optional<T> queryOne(String sql, RowMapper<T> mapper, Object... params) {
-    return sql().queryOne(sql, mapper, params);
+    return operations().queryOne(sql, mapper, params);
   }
 
   default <T> List<T> query(String sql, RowMapper<T> mapper, Object... params) {
-    return sql().query(sql, mapper, params);
+    return operations().query(sql, mapper, params);
   }
 
   default <T> List<T> list(String sql, RowMapper<T> mapper, Object... params) {
-    return sql().list(sql, mapper, params);
+    return operations().list(sql, mapper, params);
   }
 
   default <T> Stream<T> stream(String sql, RowMapper<T> mapper, Object... params) {
-    return sql().stream(sql, mapper, params);
+    return operations().stream(sql, mapper, params);
   }
 
   default <T> void forEach(String sql, RowMapper<T> mapper, Consumer<T> consumer, Object... params)
       throws Exception {
-    sql().forEach(sql, mapper, consumer, params);
+    operations().forEach(sql, mapper, consumer, params);
   }
 
   default <T> Optional<T> queryOneNamed(String sql, RowMapper<T> mapper, Map<String, ?> params) {
-    return sql().queryOneNamed(sql, mapper, params);
+    return operations().queryOneNamed(sql, mapper, params);
   }
 
   default <T> List<T> queryNamed(String sql, RowMapper<T> mapper, Map<String, ?> params) {
-    return sql().queryNamed(sql, mapper, params);
+    return operations().queryNamed(sql, mapper, params);
   }
 
   default Optional<Object> queryScalar(String sql, Object... params) {
-    return sql().queryScalar(sql, params);
+    return operations().queryScalar(sql, params);
   }
 
   default long queryForLong(String sql, Object... params) {
-    return sql().queryForLong(sql, params);
+    return operations().queryForLong(sql, params);
   }
 
   default int update(String sql, Object... params) {
-    return sql().update(sql, params);
+    return operations().update(sql, params);
   }
 
   default int updateNamed(String sql, Map<String, ?> params) {
-    return sql().updateNamed(sql, params);
+    return operations().updateNamed(sql, params);
   }
 
   default long insert(String sql, Object... params) {
-    return sql().insert(sql, params);
+    return operations().insert(sql, params);
   }
 
   default long insertNamed(String sql, Map<String, ?> params) {
-    return sql().insertNamed(sql, params);
+    return operations().insertNamed(sql, params);
   }
 
   default GeneratedKeys insertReturningKeys(String sql, Object... params) {
-    return sql().insertReturningKeys(sql, params);
+    return operations().insertReturningKeys(sql, params);
   }
 
   default int[] batchUpdate(String sql, List<Object[]> batchParams) {
-    return sql().batchUpdate(sql, batchParams);
+    return operations().batchUpdate(sql, batchParams);
   }
 
   default int[] batchUpdate(String sql, List<Object[]> batchParams, int batchSize) {
-    return sql().batchUpdate(sql, batchParams, batchSize);
+    return operations().batchUpdate(sql, batchParams, batchSize);
   }
 
   default void execute(String sql) {
-    sql().execute(sql);
+    operations().execute(sql);
   }
 
   default SqlOperations withTimeout(Duration timeout) {
-    return sql().withTimeout(timeout);
+    return operations().withTimeout(timeout);
   }
 
   default SqlOperations withFetchSize(int fetchSize) {
-    return sql().withFetchSize(fetchSize);
+    return operations().withFetchSize(fetchSize);
   }
 
   @Override
