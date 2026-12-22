@@ -22,6 +22,11 @@ final class JdkHttpResponse implements HttpResponse {
   private boolean committed;
   private boolean aborted;
 
+  // Streaming state: once a stream is opened, body bytes go directly to the exchange.
+  private OutputStream stream;
+  private boolean streaming;
+  private boolean streamFinished;
+
   JdkHttpResponse(HttpExchange exchange, HttpMethod requestMethod) {
     this.exchange = exchange;
     this.requestMethod = requestMethod;
@@ -110,6 +115,10 @@ final class JdkHttpResponse implements HttpResponse {
     if (aborted) {
       throw new IllegalStateException("response has been aborted");
     }
+    if (streaming) {
+      writeChunkInternal(data);
+      return;
+    }
     committed = true;
     buffer.writeBytes(data);
   }
@@ -131,6 +140,119 @@ final class JdkHttpResponse implements HttpResponse {
   }
 
   @Override
+  public synchronized void startStreaming(String contentType) {
+    if (aborted) {
+      throw new IllegalStateException("response has been aborted");
+    }
+    if (committed) {
+      throw new IllegalStateException("response is already committed");
+    }
+    if (contentType != null && !hasHeader("Content-Type")) {
+      headers.put("Content-Type", List.of(contentType));
+    }
+    openStream();
+  }
+
+  @Override
+  public synchronized void writeChunk(byte[] data) {
+    Objects.requireNonNull(data, "data");
+    if (aborted) {
+      throw new IllegalStateException("response has been aborted");
+    }
+    if (!committed) {
+      openStream();
+    }
+    if (!streaming) {
+      throw new IllegalStateException("response is already committed");
+    }
+    if (streamFinished) {
+      throw new IllegalStateException("response streaming is already finished");
+    }
+    writeChunkInternal(data);
+  }
+
+  @Override
+  public synchronized void finishStreaming() {
+    if (aborted || streamFinished) {
+      return;
+    }
+    if (!streaming) {
+      // Buffered response: leave the actual write to finish(), which preserves HEAD/204/304
+      // no-body semantics and Content-Length.
+      committed = true;
+      return;
+    }
+    streamFinished = true;
+    closeStreamQuietly();
+  }
+
+  /** Opens the chunked response stream; caller must hold this monitor. */
+  private void openStream() {
+    try {
+      applyHeaders();
+      exchange.sendResponseHeaders(status, 0);
+      stream = exchange.getResponseBody();
+      streaming = true;
+      committed = true;
+    } catch (IOException ex) {
+      abortInternal();
+      throw new NovaStreamException("failed to start streaming response", ex);
+    }
+  }
+
+  private void applyHeaders() {
+    var responseHeaders = exchange.getResponseHeaders();
+    for (Map.Entry<String, List<String>> entry : headers.entrySet()) {
+      responseHeaders.remove(entry.getKey());
+      for (String value : entry.getValue()) {
+        responseHeaders.add(entry.getKey(), value);
+      }
+    }
+  }
+
+  /** Writes one chunk; caller must hold this monitor. */
+  private void writeChunkInternal(byte[] data) {
+    if (streamFinished) {
+      throw new IllegalStateException("response streaming is already finished");
+    }
+    try {
+      stream.write(data);
+      stream.flush();
+    } catch (IOException ex) {
+      abortInternal();
+      throw new NovaStreamException("failed to write response chunk", ex);
+    }
+  }
+
+  private boolean hasHeader(String name) {
+    for (String key : headers.keySet()) {
+      if (key.equalsIgnoreCase(name)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private void closeStreamQuietly() {
+    OutputStream out = stream;
+    stream = null;
+    if (out != null) {
+      try {
+        out.close();
+      } catch (IOException ignored) {
+        // Client disconnected mid-stream.
+      }
+    }
+  }
+
+  private void abortInternal() {
+    aborted = true;
+    committed = true;
+    closeStreamQuietly();
+    exchange.close();
+  }
+
+  @Override
   public void abort() {
     synchronized (this) {
       if (aborted) {
@@ -138,6 +260,7 @@ final class JdkHttpResponse implements HttpResponse {
       }
       aborted = true;
       committed = true;
+      closeStreamQuietly();
     }
     exchange.close();
   }
@@ -148,6 +271,12 @@ final class JdkHttpResponse implements HttpResponse {
     List<Map.Entry<String, List<String>>> headerSnapshot = new ArrayList<>();
     synchronized (this) {
       if (aborted) {
+        return;
+      }
+      if (streaming) {
+        // Streaming responses own their lifecycle; make sure the terminal chunk is written.
+        finishStreaming();
+        exchange.close();
         return;
       }
       body = buffer.toByteArray();
@@ -178,6 +307,13 @@ final class JdkHttpResponse implements HttpResponse {
       // Client disconnected or exchange was closed concurrently.
     } finally {
       exchange.close();
+    }
+  }
+
+  /** Internal unchecked exception for transport-level streaming failures. */
+  static final class NovaStreamException extends RuntimeException {
+    NovaStreamException(String message, Throwable cause) {
+      super(message, cause);
     }
   }
 }

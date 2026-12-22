@@ -70,6 +70,38 @@ class ResponseContextImplTest {
       commitCalled = true;
     }
 
+    private boolean streaming;
+    private boolean streamFinished;
+
+    @Override
+    public void startStreaming(String contentType) {
+      if (aborted) {
+        throw new IllegalStateException("aborted");
+      }
+      if (committed) {
+        throw new IllegalStateException("committed");
+      }
+      if (contentType != null) {
+        headers.put("Content-Type", contentType);
+      }
+      committed = true;
+      streaming = true;
+    }
+
+    @Override
+    public void writeChunk(byte[] data) {
+      if (!streaming || streamFinished) {
+        throw new IllegalStateException("not streaming");
+      }
+      body.writeBytes(data);
+    }
+
+    @Override
+    public void finishStreaming() {
+      streaming = false;
+      streamFinished = true;
+    }
+
     @Override
     public boolean isCommitted() {
       return committed;
@@ -127,5 +159,18 @@ class ResponseContextImplTest {
     context.abort();
     assertTrue(raw.aborted);
     Objects.requireNonNull(context);
+  }
+
+  @Test
+  void streamWritesTextAndJsonChunksThenFinishes() throws Exception {
+    FakeResponse raw = new FakeResponse();
+    ResponseContextImpl context = new ResponseContextImpl(raw, CODEC);
+    StreamingResponse stream = context.stream("text/event-stream");
+    assertTrue(context.isCommitted());
+    assertEquals("text/event-stream", raw.headers.get("Content-Type"));
+    stream.text("hello").json(42).flush();
+    stream.close();
+    stream.close();
+    assertEquals("hello42", raw.body.toString(StandardCharsets.UTF_8));
   }
 }

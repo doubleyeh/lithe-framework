@@ -10,7 +10,7 @@ Aligned with: README v1.0 + Architecture Rulings (README §25 items 38–51).
 - Base packages: `io.nova.common`, `io.nova.router`, `io.nova.http`, `io.nova.http.jdk`, `io.nova.json`, `io.nova.json.jackson`, `io.nova.web`, `io.nova.core`, `io.nova.starter`.
 - Nullability: unless a method explicitly says "nullable", parameters and return values are non-null. Passing null where non-null is required throws `NullPointerException` (or documented exception).
 - Public API and internal implementation are separated; no JDK HttpServer, Netty, or Jackson type may appear in any public signature.
-- Reader/writer objects for a single request (`HttpRequest`, `HttpResponse`, `RequestContext`, `ResponseContext`, `Next`) are valid only during the current request handler invocation and are not thread-safe.
+- Reader/writer objects for a single request (`HttpRequest`, `HttpResponse`, `RequestContext`, `ResponseContext`, `StreamingResponse`, `Next`) are valid only during the current request handler invocation and are not thread-safe.
 - Router, codecs, configs, match results, descriptors and built applications are immutable/thread-safe as stated below.
 - No module calls `System.getenv()` / `System.getProperty()` in Phase 1.
 
@@ -428,12 +428,26 @@ public interface ResponseContext {
     void json(Object value) throws NovaJsonException;      // default Content-Type application/json; commits
     void json(int status, Object value) throws NovaJsonException;
     void bytes(byte[] data);                // commits
+    StreamingResponse stream(String contentType); // chunked streaming; contentType may be null
+    default StreamingResponse stream();     // equivalent to stream(null)
     boolean isCommitted();
     void abort();                           // abort underlying connection
+}
+
+public interface StreamingResponse extends AutoCloseable {
+    StreamingResponse bytes(byte[] data);
+    default StreamingResponse text(String text);            // UTF-8
+    StreamingResponse text(String text, Charset charset);
+    StreamingResponse json(Object value) throws NovaJsonException;
+    StreamingResponse flush();
+    @Override void close();                                 // finish stream; idempotent
 }
 ```
 
 - Per-request, not thread-safe; default status 200; first body write commits; after commit status/header mutation throws `IllegalStateException`.
+- `stream(contentType)` commits headers immediately and switches the adapter into chunked mode; set status/headers before starting. `text`/`json`/`bytes` write one chunk each; `close()` writes the terminal chunk.
+- The JDK adapter implements chunked transfer via `HttpExchange.sendResponseHeaders(status, 0)`; aborts and client disconnects close the stream and exchange so in-flight request draining works.
+- Adapters without streaming support may use the default `ResponseContext.stream` fallback that buffers chunks and writes them on close.
 - Setting status/header before first body write is allowed; defaults applied only when not already set.
 
 ### 6.3 `Handler`

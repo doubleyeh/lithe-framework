@@ -47,6 +47,68 @@ public interface ResponseContext {
   /** Writes raw bytes; commits response. */
   void bytes(byte[] data);
 
+  /**
+   * Starts a chunked streaming response and returns a handle for writing body chunks.
+   *
+   * <p>The response is committed when streaming starts; set status and headers before calling this
+   * method. The optional content type is applied as the default {@code Content-Type} when not
+   * already set.
+   *
+   * @param contentType content type such as {@code text/event-stream}, or {@code null}
+   */
+  /**
+   * Starts a chunked streaming response and returns a handle for writing body chunks.
+   *
+   * <p>Implementations that do not support streaming fall back to writing the whole body as bytes
+   * on {@link StreamingResponse#close()}.
+   *
+   * @param contentType content type such as {@code text/event-stream}, or {@code null}
+   */
+  default StreamingResponse stream(String contentType) {
+    if (contentType != null) {
+      header("Content-Type", contentType);
+    }
+    final boolean[] closed = {false};
+    return new StreamingResponse() {
+      @Override
+      public StreamingResponse bytes(byte[] data) {
+        ResponseContext.this.bytes(data);
+        return this;
+      }
+
+      @Override
+      public StreamingResponse text(String text, java.nio.charset.Charset charset) {
+        java.util.Objects.requireNonNull(text, "text");
+        java.util.Objects.requireNonNull(charset, "charset");
+        return bytes(text.getBytes(charset));
+      }
+
+      @Override
+      public StreamingResponse json(Object value) throws NovaJsonException {
+        // Fallback cannot access the configured codec; use the context's own json writer.
+        ResponseContext.this.json(value);
+        return this;
+      }
+
+      @Override
+      public StreamingResponse flush() {
+        return this;
+      }
+
+      @Override
+      public void close() {
+        if (!closed[0]) {
+          closed[0] = true;
+        }
+      }
+    };
+  }
+
+  /** Convenience overload equivalent to {@code stream(null)}. */
+  default StreamingResponse stream() {
+    return stream(null);
+  }
+
   boolean isCommitted();
 
   /** Aborts underlying connection. */

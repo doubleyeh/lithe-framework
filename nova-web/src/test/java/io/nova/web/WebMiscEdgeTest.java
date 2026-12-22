@@ -209,6 +209,18 @@ class WebMiscEdgeTest {
             committed[0] = true;
           }
 
+          public void startStreaming(String contentType) {
+            committed[0] = true;
+            if (contentType != null) {
+              outHeaders.put("Content-Type", contentType);
+            }
+          }
+
+          public void writeChunk(byte[] data) {
+            committed[0] = true;
+            body.writeBytes(data);
+          }
+
           public boolean isCommitted() {
             return committed[0];
           }

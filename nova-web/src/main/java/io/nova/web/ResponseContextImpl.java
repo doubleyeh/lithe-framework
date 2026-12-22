@@ -80,6 +80,12 @@ final class ResponseContextImpl implements ResponseContext {
   }
 
   @Override
+  public StreamingResponse stream(String contentType) {
+    response.startStreaming(contentType);
+    return new StreamingResponseImpl(response, codec);
+  }
+
+  @Override
   public boolean isCommitted() {
     return response.isCommitted();
   }
