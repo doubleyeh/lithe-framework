@@ -164,4 +164,99 @@ public final class PersistenceContext {
   java.util.Collection<Entry> managedEntries() {
     return new java.util.ArrayList<>(orderedEntries);
   }
+
+  // --------------------------------------------------------------- savepoints
+
+  /** Opaque token capturing the persistence context state at a savepoint boundary. */
+  static final class SavepointToken {
+    private final int entryBoundary;
+    private final java.util.List<EntrySnapshot> snapshots;
+
+    SavepointToken(int entryBoundary, java.util.List<EntrySnapshot> snapshots) {
+      this.entryBoundary = entryBoundary;
+      this.snapshots = snapshots;
+    }
+  }
+
+  private record EntrySnapshot(
+      Entry entry,
+      EntityState state,
+      boolean isNew,
+      Object id,
+      Map<String, Object> snapshot,
+      Map<String, Object> fieldValues) {}
+
+  /** Captures a token that can later restore this context to its current state. */
+  SavepointToken savepoint() {
+    java.util.List<EntrySnapshot> snapshots = new java.util.ArrayList<>();
+    for (Entry entry : orderedEntries) {
+      Map<String, Object> fieldValues = new java.util.LinkedHashMap<>();
+      for (Map.Entry<String, java.lang.reflect.Field> field :
+          entry.metadata.fields().entrySet()) {
+        try {
+          fieldValues.put(field.getKey(), field.getValue().get(entry.entity));
+        } catch (IllegalAccessException ex) {
+          throw new IllegalStateException(
+              "cannot snapshot entity field " + field.getKey(), ex);
+        }
+      }
+      snapshots.add(
+          new EntrySnapshot(
+              entry,
+              entry.state,
+              entry.isNew,
+              entry.id,
+              new LinkedHashMap<>(entry.snapshot),
+              fieldValues));
+    }
+    return new SavepointToken(orderedEntries.size(), snapshots);
+  }
+
+  /**
+   * Restores this context to the state captured in {@code token}. Entries registered after the
+   * savepoint are detached; existing entries have their fields, snapshot, state and identity
+   * mapping restored so the in-memory state matches the database after a JDBC savepoint rollback.
+   */
+  void rollbackTo(SavepointToken token) {
+    if (token == null) {
+      return;
+    }
+    // Detach entries created after the savepoint.
+    for (int i = orderedEntries.size() - 1; i >= token.entryBoundary; i--) {
+      detachEntry(orderedEntries.get(i));
+    }
+    // Restore every entry that existed at the savepoint.
+    for (EntrySnapshot snap : token.snapshots) {
+      Entry entry = snap.entry();
+      if (entry.detached) {
+        continue;
+      }
+      for (Map.Entry<String, Object> field : snap.fieldValues().entrySet()) {
+        java.lang.reflect.Field reflected = entry.metadata.fields().get(field.getKey());
+        if (reflected == null) continue;
+        try {
+          reflected.set(entry.entity, field.getValue());
+        } catch (IllegalAccessException ex) {
+          throw new IllegalStateException("cannot restore entity field " + field.getKey(), ex);
+        }
+      }
+      entry.snapshot = new LinkedHashMap<>(snap.snapshot());
+      entry.state = snap.state();
+      entry.isNew = snap.isNew();
+      entry.id = snap.id();
+      if (entry.state == EntityState.REMOVED) {
+        removeIdentity(entry);
+      } else {
+        putIdentity(entry);
+      }
+    }
+  }
+
+  private void detachEntry(Entry entry) {
+    entries.remove(entry.entity);
+    orderedEntries.remove(entry);
+    removeIdentity(entry);
+    entry.detached = true;
+    detached.add(entry.entity);
+  }
 }

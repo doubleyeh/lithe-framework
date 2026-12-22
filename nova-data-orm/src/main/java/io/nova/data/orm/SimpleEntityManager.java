@@ -652,6 +652,18 @@ final class SimpleEntityManager implements EntityManager {
     context.close();
   }
 
+  /** Captures a savepoint token of this entity manager's persistence context. */
+  Object savepoint() {
+    return context.savepoint();
+  }
+
+  /** Restores this entity manager's persistence context to the captured savepoint token. */
+  void rollbackToSavepoint(Object token) {
+    if (token instanceof PersistenceContext.SavepointToken savepoint) {
+      context.rollbackTo(savepoint);
+    }
+  }
+
   // ------------------------------------------------------------------ loading
 
   private String selectSql(EntityMetadata metadata, LockModeType lockMode) {
@@ -1732,11 +1744,16 @@ final class SimpleEntityManager implements EntityManager {
     }
     if (!identity) {
       Object id = readId(metadata, entry.entity);
-      if (id == null) {
-        if (metadata.id().generation() == GenerationType.SEQUENCE) {
-          throw new PersistenceException(
-              "SEQUENCE generation is not supported by this dialect yet");
+      if (id == null && metadata.id().generation() == GenerationType.SEQUENCE) {
+        String sequenceName = metadata.idSequenceName();
+        if (sequenceName == null || sequenceName.isBlank()) {
+          sequenceName = metadata.tableName() + "_seq";
         }
+        String nextValSql = factory.dialect().sequenceNextValSql(sequenceName);
+        id = convertGeneratedId(metadata.id().javaType(), sql.queryForLong(nextValSql));
+        writeId(metadata, entry.entity, id);
+      }
+      if (id == null) {
         throw new PersistenceException(
             "ASSIGNED id must not be null for " + metadata.entityType().getSimpleName());
       }

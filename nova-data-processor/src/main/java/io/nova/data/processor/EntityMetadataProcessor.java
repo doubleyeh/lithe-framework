@@ -123,6 +123,13 @@ public final class EntityMetadataProcessor extends AbstractProcessor {
             .append(", io.nova.data.orm.annotation.GenerationType.")
             .append(strategy.name())
             .append(")\n");
+        if (generated != null && strategy == GenerationType.SEQUENCE) {
+          String sequenceName =
+              generated.sequenceName().isEmpty()
+                  ? tableName + "_seq"
+                  : generated.sequenceName();
+          source.append("        .idSequenceName(").append(quote(sequenceName)).append(")\n");
+        }
         continue;
       }
       if (element.getAnnotation(Version.class) != null) {

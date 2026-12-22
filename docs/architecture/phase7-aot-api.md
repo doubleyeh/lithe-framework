@@ -24,6 +24,11 @@ For each `@Component` / `@Controller`:
   - generated `BeanCreator` resolves constructor parameters directly via `BeanFactory` (class, `@Qualifier`, or generated `TypeRef` for generic injection), constructs with `new Type(args)` (no runtime constructor reflection)
   - generated init/destroy callbacks
 
+For each bean declaring `@Transactional` (`io.nova.data.Transactional`) methods:
+- `<Type>_NovaTxProxy extends <Type>` overrides each transactional method with `TransactionSupport.execute(novaTxDataAccess, TransactionDefinition, rollbackFor, noRollbackFor, () -> super.method(args))`
+- `<Type>_NovaBeanDefinition` creator instantiates the proxy instead of the target, resolving `DataAccess` via `factory.getBean(DataAccess.class)` or, when `@Transactional(dataSource = "name")` is set, `factory.getBean(DataAccess.class, "name")`
+- class/method-level attributes (`propagation`, `isolation`, `readOnly`, `timeoutMillis`, `rollbackFor`, `noRollbackFor`) are emitted into `TransactionDefinition`; target class must not be final, transactional methods must not be private/static/final/native
+
 For each `@Controller` with routes:
 - `<Type>_NovaRoutes implements AotRouteRegistrar`
   - generated `RouteDefinition` with deterministic route id

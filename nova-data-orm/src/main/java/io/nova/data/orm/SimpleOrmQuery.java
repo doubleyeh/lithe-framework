@@ -154,6 +154,7 @@ final class SimpleOrmQuery<T> implements OrmQuery<T> {
 
   private List<T> getJoinFetchedResultList(EntityMetadata metadata) {
     List<JoinFetch> joins = new ArrayList<>();
+    List<String> inverseCollections = new ArrayList<>();
     for (int i = 0; i < joinFetches.size(); i++) {
       String association = joinFetches.get(i);
       RelationInfo relation = metadata.relation(association);
@@ -163,16 +164,22 @@ final class SimpleOrmQuery<T> implements OrmQuery<T> {
       boolean owningToOne =
           relation.kind() == RelationKind.MANY_TO_ONE
               || (relation.kind() == RelationKind.ONE_TO_ONE && relation.mappedBy().isEmpty());
-      if (!owningToOne) {
+      if (owningToOne) {
+        joins.add(
+            new JoinFetch(
+                relation,
+                entityManager.metadataOf(relation.targetType()),
+                "jf" + i,
+                "__nova_jf" + i + "_"));
+      } else if (relation.kind() == RelationKind.ONE_TO_MANY
+          || relation.kind() == RelationKind.MANY_TO_MANY) {
+        // Inverse collections are fetched in one batch query after the owners are loaded,
+        // avoiding duplicate parent rows and cartesian products in the join result.
+        inverseCollections.add(association);
+      } else {
         throw new PersistenceException(
-            "joinFetch supports owning to-one relations only: " + association);
+            "joinFetch does not support relation: " + association);
       }
-      joins.add(
-          new JoinFetch(
-              relation,
-              entityManager.metadataOf(relation.targetType()),
-              "jf" + i,
-              "__nova_jf" + i + "_"));
     }
     QueryBuilder builder = QueryBuilder.select(dialect());
     for (String column : rawColumns(metadata)) {
@@ -200,7 +207,9 @@ final class SimpleOrmQuery<T> implements OrmQuery<T> {
       loadedTargets.computeIfAbsent(join.target.entityType(), key -> new ArrayList<>());
     }
     entityManager.recordQuery();
-    for (int i = 0; i < joins.size(); i++) entityManager.recordJoinFetch();
+    for (int i = 0; i < joins.size() + inverseCollections.size(); i++) {
+      entityManager.recordJoinFetch();
+    }
     List<T> result =
         entityManager
             .sqlOperations()
@@ -218,6 +227,7 @@ final class SimpleOrmQuery<T> implements OrmQuery<T> {
       entityManager.finishQuery(target.getKey(), target.getValue());
     }
     entityManager.finishQuery(type, loadedOwners);
+    entityManager.initializeFetchAssociations(type, loadedOwners, inverseCollections);
     entityManager.initializeFetchAssociations(type, loadedOwners, fetchAssociations);
     return result;
   }

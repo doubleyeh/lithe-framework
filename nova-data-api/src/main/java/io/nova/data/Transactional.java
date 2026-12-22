@@ -34,4 +34,13 @@ public @interface Transactional {
 
   /** Exceptions that never trigger rollback; takes precedence over {@link #rollbackFor()}. */
   Class<? extends Throwable>[] noRollbackFor() default {};
+
+  /**
+   * Optional {@link DataAccess} bean name/qualifier used by this transaction boundary.
+   *
+   * <p>When empty (the default) the AOT-generated proxy resolves the unique {@link DataAccess}
+   * bean via {@code getBean(DataAccess.class)}. Set this when multiple DataAccess beans are
+   * registered so the proxy resolves {@code getBean(DataAccess.class, dataSource)} instead.
+   */
+  String dataSource() default "";
 }

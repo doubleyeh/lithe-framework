@@ -18,5 +18,15 @@ public interface Dialect {
 
   String forShareClause();
 
+  /**
+   * Returns a statement that fetches the next value of a named sequence, used by {@code
+   * GenerationType.SEQUENCE}. Dialects without sequence support may leave the default
+   * implementation, which throws {@link UnsupportedOperationException}.
+   */
+  default String sequenceNextValSql(String sequenceName) {
+    throw new UnsupportedOperationException(
+        "SEQUENCE generation is not supported by dialect " + name());
+  }
+
   DialectCapabilities capabilities();
 }

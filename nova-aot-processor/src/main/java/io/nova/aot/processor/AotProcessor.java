@@ -156,7 +156,24 @@ public final class AotProcessor extends AbstractProcessor {
       return;
     }
     String proxySimple = null;
+    String txDataSource = "";
     if (!txMethods.isEmpty()) {
+      for (TxMethod txMethod : txMethods) {
+        String dataSource = txMethod.config().dataSource();
+        if (!dataSource.isEmpty()) {
+          if (txDataSource.isEmpty()) {
+            txDataSource = dataSource;
+          } else if (!txDataSource.equals(dataSource)) {
+            error(
+                "@Transactional dataSource must be consistent within one bean: "
+                    + txDataSource
+                    + " vs "
+                    + dataSource,
+                type);
+            return;
+          }
+        }
+      }
       proxySimple = generatedSimpleName(type, "TxProxy");
       if (!generateTransactionProxy(type, packageName, proxySimple, params, txMethods)) {
         return;
@@ -204,7 +221,11 @@ public final class AotProcessor extends AbstractProcessor {
       source
           .append("        .creator(factory -> new ")
           .append(proxySimple)
-          .append("(factory.getBean(io.nova.data.DataAccess.class)");
+          .append("(factory.getBean(io.nova.data.DataAccess.class");
+      if (!txDataSource.isEmpty()) {
+        source.append(", ").append(quote(txDataSource));
+      }
+      source.append(")");
       if (!args.isEmpty()) {
         source.append(", ").append(args);
       }
@@ -295,8 +316,9 @@ public final class AotProcessor extends AbstractProcessor {
     }
     List<String> rollbackFor = classValues(values.get("rollbackFor"));
     List<String> noRollbackFor = classValues(values.get("noRollbackFor"));
+    String dataSource = stringValue(values.get("dataSource"), "");
     return new TxConfig(
-        propagation, isolation, readOnly, timeoutMillis, rollbackFor, noRollbackFor);
+        propagation, isolation, readOnly, timeoutMillis, rollbackFor, noRollbackFor, dataSource);
   }
 
   private static String enumValue(AnnotationValue value, String fallback) {
@@ -322,6 +344,13 @@ public final class AotProcessor extends AbstractProcessor {
       return fallback;
     }
     return number.longValue();
+  }
+
+  private static String stringValue(AnnotationValue value, String fallback) {
+    if (value == null || !(value.getValue() instanceof String result)) {
+      return fallback;
+    }
+    return result;
   }
 
   private List<String> classValues(AnnotationValue value) {
@@ -1063,7 +1092,8 @@ public final class AotProcessor extends AbstractProcessor {
       boolean readOnly,
       long timeoutMillis,
       List<String> rollbackFor,
-      List<String> noRollbackFor) {}
+      List<String> noRollbackFor,
+      String dataSource) {}
 
   private record TxMethod(ExecutableElement method, TxConfig config) {}
 }

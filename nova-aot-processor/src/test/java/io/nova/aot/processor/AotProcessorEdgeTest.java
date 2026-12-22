@@ -385,6 +385,47 @@ class AotProcessorEdgeTest {
   }
 
   @Test
+  void generatesQualifiedDataAccessLookupForTransactionalDataSource() throws Exception {
+    String source =
+        """
+        package com.example;
+        import io.nova.aot.*;
+        import io.nova.data.*;
+        @Component
+        public class AuditService {
+          @Transactional(dataSource = "audit")
+          public void audit() {}
+        }
+        """;
+    Result result = compile("com/example/AuditService.java", source);
+    assertTrue(result.success(), result.diagnostics());
+    String definition =
+        Files.readString(
+            result.generated().resolve("com/example/AuditService_NovaBeanDefinition.java"));
+    assertTrue(
+        definition.contains("factory.getBean(io.nova.data.DataAccess.class, \"audit\")"),
+        definition);
+  }
+
+  @Test
+  void reportsInconsistentTransactionalDataSource() throws Exception {
+    assertFails(
+        """
+        package com.example;
+        import io.nova.aot.*;
+        import io.nova.data.*;
+        @Component
+        public class Bad {
+          @Transactional(dataSource = "primary")
+          public void one() {}
+          @Transactional(dataSource = "audit")
+          public void two() {}
+        }
+        """,
+        "dataSource must be consistent");
+  }
+
+  @Test
   void reportsTransactionalProxyErrors() throws Exception {
     assertFails(
         """

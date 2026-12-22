@@ -58,7 +58,15 @@ public final class EntityManagerFactory {
     return defaultFlushMode;
   }
 
-  /** Runs work inside a transaction; COMMIT flush mode flushes before transaction commit. */
+  /**
+   * Runs work inside a transaction; COMMIT flush mode flushes before transaction commit.
+   *
+   * <p>The callback receives the same transaction-bound EntityManager returned by {@link
+   * #currentEntityManager()}. When called from within a declarative {@code @Transactional} method,
+   * both therefore share one PersistenceContext (Identity Map), so entities loaded or persisted
+   * through either path are consistent. The EntityManager is closed by the transaction
+   * synchronization when the outermost transaction completes, not by this method.
+   */
   public <T> T inTransaction(EntityManagerCallback<T> callback) {
     Objects.requireNonNull(callback, "callback");
     return dataAccess
@@ -67,15 +75,9 @@ public final class EntityManagerFactory {
             new TransactionCallback<T>() {
               @Override
               public T execute(io.nova.data.DataSession session) throws Exception {
-                SimpleEntityManager entityManager =
-                    new SimpleEntityManager(EntityManagerFactory.this, session.sql(), true);
-                try {
-                  T result = callback.execute(entityManager);
-                  if (entityManager.flushMode() == FlushMode.COMMIT) entityManager.flush();
-                  return result;
-                } finally {
-                  entityManager.close();
-                }
+                // currentEntityManager() binds the EM to the active transaction and registers
+                // beforeCommit flush / afterCompletion close; the transaction owns its lifecycle.
+                return callback.execute(currentEntityManager());
               }
             });
   }
@@ -113,6 +115,20 @@ public final class EntityManagerFactory {
             @Override
             public void afterCompletion(boolean committed) {
               entityManager.close();
+            }
+
+            @Override
+            public Object beforeSavepoint(String name) {
+              return entityManager instanceof SimpleEntityManager simple
+                  ? simple.savepoint()
+                  : null;
+            }
+
+            @Override
+            public void afterSavepointRollback(String name, Object token, boolean committed) {
+              if (entityManager instanceof SimpleEntityManager simple) {
+                simple.rollbackToSavepoint(token);
+              }
             }
           });
       transaction.setResource(EntityManager.class, entityManager);

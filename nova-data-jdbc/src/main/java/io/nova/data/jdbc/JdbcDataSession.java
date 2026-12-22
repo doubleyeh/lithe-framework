@@ -43,6 +43,7 @@ final class JdbcDataSession implements DataSession {
     }
     try {
       context.savepoints.put(name, context.connection.setSavepoint(name));
+      context.savepointTokens.put(name, context.captureSavepoint(name));
     } catch (SQLException ex) {
       throw new TransactionException(
           "failed to create savepoint", ex, ex.getSQLState(), ex.getErrorCode());
@@ -55,6 +56,7 @@ final class JdbcDataSession implements DataSession {
     Savepoint savepoint = requireSavepoint(name);
     try {
       context.connection.rollback(savepoint);
+      context.rollbackSavepoint(name, context.savepointTokens.get(name));
     } catch (SQLException ex) {
       throw new TransactionException(
           "failed to roll back savepoint", ex, ex.getSQLState(), ex.getErrorCode());
@@ -68,6 +70,7 @@ final class JdbcDataSession implements DataSession {
     try {
       context.connection.releaseSavepoint(savepoint);
       context.savepoints.remove(name);
+      context.releaseSavepoint(name, context.savepointTokens.remove(name));
     } catch (SQLException ex) {
       throw new TransactionException(
           "failed to release savepoint", ex, ex.getSQLState(), ex.getErrorCode());

@@ -34,13 +34,16 @@
 - `TransactionPropagation`：`REQUIRED`、`REQUIRES_NEW`、`NESTED`、`SUPPORTS`、`MANDATORY`、`NEVER`。
 - `TransactionDefinition` 支持传播、隔离级别、只读、超时；`TransactionContext` 仅在当前线程持有上下文，完成后清理。
 - `@Transactional` 由 `nova-aot-processor` 在编译期生成事务代理（如 `Xxx_NovaTxProxy`），并在运行期将当前 `EntityManager` 绑定到事务（`EntityManagerCallback`）。
-- `NESTED` 在同一 `PersistenceContext` 回滚到 savepoint 时的一致性处理、多 `DataAccess`/多数据源限定符支持仍在完善中。
+- `@Transactional(dataSource = "name")` 可将事务代理限定到指定的具名 `DataAccess` bean；默认空值沿用唯一 `DataAccess`，同一 bean 内多个事务方法的 dataSource 必须一致。
+- `EntityManagerFactory.inTransaction()` 复用 `currentEntityManager()`：与 `@Transactional` 代理共享同一事务绑定的 `EntityManager` 和 `PersistenceContext`（Identity Map），由事务同步器在 beforeCommit 统一 flush、afterCompletion 关闭。
+- `NESTED` 回滚到 savepoint 时，`TransactionSynchronization.beforeSavepoint` / `afterSavepointRollback` 通知 ORM 恢复 `PersistenceContext`：savepoint 后新增的实体被 detach，被修改/删除的实体恢复字段值、快照、状态与身份映射，与数据库一致。显式命名 savepoint API（`DataSession.createSavepoint` / `rollbackToSavepoint` / `releaseSavepoint`）同样触发同步。
 
 ## ORM 能力
 
-- 注解：`@Entity`、`@Table`、`@Id`、`@Column`、`@GeneratedValue`（`IDENTITY` / `SEQUENCE` / `ASSIGNED`）、`@Version`、`@Transient`、`@Embedded`/`@Embeddable`、`@OneToOne`、`@OneToMany`、`@ManyToOne`、`@ManyToMany`、`@JoinColumn`、`@JoinTable`、`@FetchType`、生命周期回调注解、`@CascadeType`、`LockModeType`、`FlushMode`。
+- 注解：`@Entity`、`@Table`、`@Id`、`@Column`、`@GeneratedValue`（`IDENTITY` / `SEQUENCE` / `ASSIGNED`，SEQUENCE 支持 `sequenceName`，默认 `<table>_seq`）、`@Version`、`@Transient`、`@Embedded`/`@Embeddable`、`@OneToOne`、`@OneToMany`、`@ManyToOne`、`@ManyToMany`、`@JoinColumn`、`@JoinTable`、`@FetchType`、生命周期回调注解、`@CascadeType`、`LockModeType`、`FlushMode`。
+- SEQUENCE 主键生成通过 `Dialect.sequenceNextValSql(sequenceName)` 在 INSERT 前取 nextval；不支持序列的方言（如 MySQL）抛出 `UnsupportedOperationException`。
 - `EntityManager`/`EntityManagerFactory`：`PersistenceContext` 提供 Identity Map 与脏检查、Unit of Work、级联、懒加载代理（Byte Buddy）、乐观/悲观锁、二级缓存。
-- `OrmQuery` / `QueryBuilder`：分页、投影、排序、`joinFetch`（含反向集合）、条件构造。
+- `OrmQuery` / `QueryBuilder`：分页、投影、排序、`joinFetch`（owning to-one 用 LEFT JOIN 单查询，反向集合 ONE_TO_MANY/MANY_TO_MANY 用批量 IN 查询避免重复父行）、条件构造。
 - 编译期 `EntityMetadataProcessor` 生成实体元数据；`DtoMapperProcessor` 生成编译期 DTO Mapper。
 
 ## JDBC 基础（Phase 1 契约）

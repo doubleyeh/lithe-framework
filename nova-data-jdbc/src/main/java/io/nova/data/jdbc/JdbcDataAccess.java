@@ -391,6 +391,7 @@ public final class JdbcDataAccess implements DataAccess {
     }
     boolean previousRollbackOnly = context.rollbackOnly;
     context.depth++;
+    Map<TransactionSynchronization, Object> tokens = context.captureSavepoint(name);
     Throwable primary = null;
     try {
       T result = callback.execute(new JdbcDataSession(this, context));
@@ -400,15 +401,18 @@ public final class JdbcDataAccess implements DataAccess {
         throw new TransactionException(
             "failed to release savepoint", ex, ex.getSQLState(), ex.getErrorCode());
       }
+      context.releaseSavepoint(name, tokens);
       return result;
     } catch (RuntimeException | Error ex) {
       primary = ex;
       rollbackToSavepointQuietly(context.connection, savepoint, primary);
+      context.rollbackSavepoint(name, tokens);
       context.rollbackOnly = previousRollbackOnly;
       throw ex;
     } catch (Exception ex) {
       primary = ex;
       rollbackToSavepointQuietly(context.connection, savepoint, primary);
+      context.rollbackSavepoint(name, tokens);
       context.rollbackOnly = previousRollbackOnly;
       throw new TransactionException("nested transaction failed", ex);
     } finally {
@@ -531,6 +535,8 @@ public final class JdbcDataAccess implements DataAccess {
     final TypeHandlerRegistry typeHandlers;
     final boolean readOnly;
     final Map<String, Savepoint> savepoints = new LinkedHashMap<>();
+    final Map<String, Map<TransactionSynchronization, Object>> savepointTokens =
+        new LinkedHashMap<>();
     private final Map<Class<?>, Object> resources = new LinkedHashMap<>();
     private final List<TransactionSynchronization> synchronizations = new ArrayList<>();
     int nestedCounter;
@@ -582,6 +588,29 @@ public final class JdbcDataAccess implements DataAccess {
 
     synchronized List<TransactionSynchronization> synchronizationsSnapshot() {
       return List.copyOf(synchronizations);
+    }
+
+    /** Captures a rollback token from every synchronization when a savepoint is created. */
+    Map<TransactionSynchronization, Object> captureSavepoint(String name) {
+      Map<TransactionSynchronization, Object> tokens = new LinkedHashMap<>();
+      for (TransactionSynchronization synchronization : synchronizationsSnapshot()) {
+        tokens.put(synchronization, synchronization.beforeSavepoint(name));
+      }
+      return tokens;
+    }
+
+    /** Notifies synchronizations that a savepoint was released after a successful nested scope. */
+    void releaseSavepoint(String name, Map<TransactionSynchronization, Object> tokens) {
+      for (Map.Entry<TransactionSynchronization, Object> entry : tokens.entrySet()) {
+        entry.getKey().afterSavepointRelease(name, entry.getValue());
+      }
+    }
+
+    /** Notifies synchronizations that the connection was rolled back to a savepoint. */
+    void rollbackSavepoint(String name, Map<TransactionSynchronization, Object> tokens) {
+      for (Map.Entry<TransactionSynchronization, Object> entry : tokens.entrySet()) {
+        entry.getKey().afterSavepointRollback(name, entry.getValue(), false);
+      }
     }
   }
 

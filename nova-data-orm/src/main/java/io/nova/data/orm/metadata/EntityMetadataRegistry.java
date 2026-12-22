@@ -145,6 +145,9 @@ public final class EntityMetadataRegistry {
         GenerationType generation =
             generated == null ? GenerationType.ASSIGNED : generated.strategy();
         builder.id(field.getName(), columnName, generation);
+        if (generated != null && !generated.sequenceName().isEmpty()) {
+          builder.idSequenceName(generated.sequenceName());
+        }
         continue;
       }
       if (field.isAnnotationPresent(Version.class)) {

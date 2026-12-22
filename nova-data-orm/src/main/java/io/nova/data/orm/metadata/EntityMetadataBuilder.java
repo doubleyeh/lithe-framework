@@ -28,6 +28,7 @@ public final class EntityMetadataBuilder {
   private String idField;
   private String idColumn;
   private GenerationType idGeneration = GenerationType.ASSIGNED;
+  private String idSequenceName = "";
   private String versionField;
   private String versionColumn;
   private final List<ColumnSpec> columns = new ArrayList<>();
@@ -54,6 +55,12 @@ public final class EntityMetadataBuilder {
     this.idField = fieldName;
     this.idColumn = columnName;
     this.idGeneration = generation == null ? GenerationType.ASSIGNED : generation;
+    return this;
+  }
+
+  /** Sets the database sequence name used for {@link GenerationType#SEQUENCE}. */
+  public EntityMetadataBuilder idSequenceName(String sequenceName) {
+    this.idSequenceName = sequenceName == null ? "" : sequenceName;
     return this;
   }
 
@@ -219,6 +226,7 @@ public final class EntityMetadataBuilder {
     return new EntityMetadata(
         entityType,
         resolvedTable,
+        idSequenceName,
         idInfo,
         versionInfo,
         basicColumns,

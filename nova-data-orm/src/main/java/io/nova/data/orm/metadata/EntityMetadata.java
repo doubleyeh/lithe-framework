@@ -51,6 +51,7 @@ public final class EntityMetadata {
 
   private final Class<?> entityType;
   private final String tableName;
+  private final String idSequenceName;
   private final ColumnInfo id;
   private final ColumnInfo version;
   private final List<ColumnInfo> columns;
@@ -73,6 +74,7 @@ public final class EntityMetadata {
     this(
         entityType,
         tableName,
+        "",
         id,
         version,
         columns,
@@ -94,8 +96,35 @@ public final class EntityMetadata {
       Map<String, Field> fields,
       java.lang.reflect.Constructor<?> noArgConstructor,
       Map<LifecycleEvent, List<Method>> lifecycleCallbacks) {
+    this(
+        entityType,
+        tableName,
+        "",
+        id,
+        version,
+        columns,
+        embeddeds,
+        relations,
+        fields,
+        noArgConstructor,
+        lifecycleCallbacks);
+  }
+
+  EntityMetadata(
+      Class<?> entityType,
+      String tableName,
+      String idSequenceName,
+      ColumnInfo id,
+      ColumnInfo version,
+      List<ColumnInfo> columns,
+      List<EmbeddedInfo> embeddeds,
+      List<RelationInfo> relations,
+      Map<String, Field> fields,
+      java.lang.reflect.Constructor<?> noArgConstructor,
+      Map<LifecycleEvent, List<Method>> lifecycleCallbacks) {
     this.entityType = entityType;
     this.tableName = tableName;
+    this.idSequenceName = idSequenceName;
     this.id = id;
     this.version = version;
     this.columns = List.copyOf(columns);
@@ -124,6 +153,11 @@ public final class EntityMetadata {
     return id;
   }
 
+  /** Database sequence name for {@code GenerationType.SEQUENCE}, empty when not configured. */
+  public String idSequenceName() {
+    return idSequenceName;
+  }
+
   public ColumnInfo version() {
     return version;
   }
@@ -148,6 +182,11 @@ public final class EntityMetadata {
     Field field = fields.get(name);
     if (field == null) throw new IllegalArgumentException("unknown entity field: " + name);
     return field;
+  }
+
+  /** All mapped fields (basic, embedded and relation fields), keyed by field name. */
+  public Map<String, Field> fields() {
+    return fields;
   }
 
   public List<Method> callbacks(LifecycleEvent event) {
