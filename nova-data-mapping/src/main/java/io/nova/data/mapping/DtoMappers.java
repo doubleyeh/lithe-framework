@@ -3,16 +3,25 @@ package io.nova.data.mapping;
 import io.nova.data.MappingException;
 import io.nova.data.ResultRow;
 import io.nova.data.RowMapper;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.Parameter;
 import java.lang.reflect.RecordComponent;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Cached strict DTO RowMapper factories for records, beans and explicit constructors. */
@@ -27,11 +36,18 @@ public final class DtoMappers {
   private record MapperKey(Kind kind, Class<?> type, List<Class<?>> parameterTypes) {}
 
   private static final Map<MapperKey, RowMapper<?>> CACHE = new ConcurrentHashMap<>();
+  private static final Map<MapperKey, RowMapper<?>> GENERATED = new ConcurrentHashMap<>();
+  private static final Set<ClassLoader> SCANNED_LOADERS =
+      Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
   private DtoMappers() {}
 
   public static void clearCache() {
     CACHE.clear();
+    GENERATED.clear();
+    synchronized (SCANNED_LOADERS) {
+      SCANNED_LOADERS.clear();
+    }
   }
 
   public static <T> RowMapper<T> record(Class<T> type) {
@@ -39,21 +55,102 @@ public final class DtoMappers {
     if (!type.isRecord()) {
       throw new MappingException("DTO record mapping requires a record type: " + type.getName());
     }
-    return cached(new MapperKey(Kind.RECORD, type, List.of()), () -> buildRecord(type));
+    MapperKey key = new MapperKey(Kind.RECORD, type, List.of());
+    RowMapper<T> generated = generated(key);
+    if (generated != null) {
+      return generated;
+    }
+    return cached(key, () -> buildRecord(type));
   }
 
   public static <T> RowMapper<T> bean(Class<T> type) {
     Objects.requireNonNull(type, "type");
-    return cached(new MapperKey(Kind.BEAN, type, List.of()), () -> buildBean(type));
+    MapperKey key = new MapperKey(Kind.BEAN, type, List.of());
+    RowMapper<T> generated = generated(key);
+    if (generated != null) {
+      return generated;
+    }
+    return cached(key, () -> buildBean(type));
   }
 
   public static <T> RowMapper<T> constructor(Class<T> type, Class<?>... parameterTypes) {
     Objects.requireNonNull(type, "type");
     Objects.requireNonNull(parameterTypes, "parameterTypes");
     List<Class<?>> params = List.of(parameterTypes);
-    return cached(
-        new MapperKey(Kind.CONSTRUCTOR, type, params),
-        () -> buildConstructor(type, parameterTypes));
+    MapperKey key = new MapperKey(Kind.CONSTRUCTOR, type, params);
+    RowMapper<T> generated = generated(key);
+    if (generated != null) {
+      return generated;
+    }
+    return cached(key, () -> buildConstructor(type, parameterTypes));
+  }
+
+  @SuppressWarnings("unchecked")
+  private static <T> RowMapper<T> generated(MapperKey key) {
+    RowMapper<?> found = GENERATED.get(key);
+    if (found != null) {
+      return (RowMapper<T>) found;
+    }
+    ClassLoader loader = key.type().getClassLoader();
+    if (loader == null) {
+      loader = DtoMappers.class.getClassLoader();
+    }
+    synchronized (SCANNED_LOADERS) {
+      if (SCANNED_LOADERS.add(loader)) {
+        loadGenerated(loader);
+      }
+    }
+    return (RowMapper<T>) GENERATED.get(key);
+  }
+
+  private static void loadGenerated(ClassLoader loader) {
+    try {
+      Enumeration<URL> resources = loader.getResources("META-INF/nova/data/dto-mappers.index");
+      while (resources.hasMoreElements()) {
+        URL resource = resources.nextElement();
+        try (BufferedReader reader =
+            new BufferedReader(
+                new InputStreamReader(resource.openStream(), StandardCharsets.UTF_8))) {
+          String line;
+          while ((line = reader.readLine()) != null) {
+            String providerName = line.trim();
+            if (!providerName.isEmpty()) {
+              registerGenerated(loader, providerName);
+            }
+          }
+        }
+      }
+    } catch (IOException ex) {
+      throw new MappingException("failed to load generated DTO mappers", ex);
+    }
+  }
+
+  private static void registerGenerated(ClassLoader loader, String providerName) {
+    Class<?> providerType;
+    try {
+      providerType = Class.forName(providerName, true, loader);
+    } catch (ClassNotFoundException | LinkageError ex) {
+      throw new MappingException("generated DTO mapper not found: " + providerName, ex);
+    }
+    if (!DtoMapperProvider.class.isAssignableFrom(providerType)) {
+      throw new MappingException(
+          "generated DTO mapper does not implement DtoMapperProvider: " + providerName);
+    }
+    DtoMapperProvider<?> provider;
+    try {
+      provider = (DtoMapperProvider<?>) providerType.getDeclaredConstructor().newInstance();
+    } catch (ReflectiveOperationException ex) {
+      throw new MappingException("cannot instantiate generated DTO mapper: " + providerName, ex);
+    }
+    Kind kind =
+        switch (provider.kind()) {
+          case RECORD -> Kind.RECORD;
+          case BEAN -> Kind.BEAN;
+          case CONSTRUCTOR -> Kind.CONSTRUCTOR;
+        };
+    MapperKey key =
+        new MapperKey(kind, provider.dtoType(), List.of(provider.constructorParameterTypes()));
+    GENERATED.put(key, Objects.requireNonNull(provider.mapper(), "generated mapper"));
   }
 
   @SuppressWarnings("unchecked")
