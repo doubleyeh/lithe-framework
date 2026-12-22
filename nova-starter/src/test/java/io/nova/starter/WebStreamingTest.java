@@ -13,8 +13,8 @@ import io.nova.router.RouteTableBuilder;
 import io.nova.router.Router;
 import io.nova.web.StreamingResponse;
 import io.nova.web.WebApplication;
-import java.net.Socket;
 import java.lang.reflect.Type;
+import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
@@ -83,8 +83,11 @@ class WebStreamingTest {
       assertTrue(sse.contains("\"world\""), sse);
 
       String download = rawGet(server.port(), "/download");
-      assertTrue(download.toLowerCase().contains("content-disposition: attachment; filename=hello.txt"), download);
-      assertTrue(download.contains("chunk-a-\r\n7\r\nchunk-b"), download); // chunk boundaries visible
+      assertTrue(
+          download.toLowerCase().contains("content-disposition: attachment; filename=hello.txt"),
+          download);
+      assertTrue(
+          download.contains("chunk-a-\r\n7\r\nchunk-b"), download); // chunk boundaries visible
     } finally {
       server.abort();
     }

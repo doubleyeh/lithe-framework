@@ -30,9 +30,9 @@ public interface HttpResponse {
    * Commits the response headers and starts a streaming (chunked) body.
    *
    * <p>After this call the status and headers can no longer be changed; subsequent body data must
-   * be written with {@link #writeChunk(byte[])} and completed with {@link #finishStreaming()}.
-   * The optional {@code contentType} is used as the default {@code Content-Type} when that header
-   * has not been set yet.
+   * be written with {@link #writeChunk(byte[])} and completed with {@link #finishStreaming()}. The
+   * optional {@code contentType} is used as the default {@code Content-Type} when that header has
+   * not been set yet.
    *
    * @param contentType content type for the streamed body, or {@code null} to use existing headers
    * @throws IllegalStateException if the response is already committed or aborted

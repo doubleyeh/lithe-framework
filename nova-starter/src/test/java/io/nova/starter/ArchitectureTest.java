@@ -312,8 +312,5 @@ class ArchitectureTest {
 
   @ArchTest
   static final ArchRule noPackageCyclesWithinNova =
-      SlicesRuleDefinition.slices()
-          .matching("io.nova.(*)..")
-          .should()
-          .beFreeOfCycles();
+      SlicesRuleDefinition.slices().matching("io.nova.(*)..").should().beFreeOfCycles();
 }

@@ -77,12 +77,7 @@ class SequenceGenerationTest {
         @Override
         public DialectCapabilities capabilities() {
           return new DialectCapabilities(
-              true,
-              false,
-              true,
-              true,
-              false,
-              Set.of(TransactionIsolation.READ_COMMITTED));
+              true, false, true, true, false, Set.of(TransactionIsolation.READ_COMMITTED));
         }
       };
 
@@ -96,9 +91,7 @@ class SequenceGenerationTest {
                 new Class<?>[] {SqlOperations.class},
                 (proxy, method, args) -> {
                   String name = method.getName();
-                  if (args != null
-                      && args.length > 0
-                      && args[0] instanceof String statement) {
+                  if (args != null && args.length > 0 && args[0] instanceof String statement) {
                     executed.add(statement);
                     if (name.equals("queryForLong")) {
                       return sequence.incrementAndGet();

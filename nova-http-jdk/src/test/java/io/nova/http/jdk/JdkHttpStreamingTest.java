@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.nova.http.HttpServer;
 import io.nova.http.HttpServerConfig;
 import java.io.BufferedReader;
-import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.Socket;
 import java.net.URI;
@@ -61,7 +60,8 @@ class JdkHttpStreamingTest {
                   .getBytes(StandardCharsets.US_ASCII));
       socket.getOutputStream().flush();
       BufferedReader reader =
-          new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+          new BufferedReader(
+              new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
       String statusLine = reader.readLine();
       assertNotNull(statusLine);
       assertTrue(statusLine.contains("200"), statusLine);
@@ -116,12 +116,12 @@ class JdkHttpStreamingTest {
               java.net.http.HttpResponse.BodyHandlers.ofString());
       assertEquals(200, response.statusCode());
       assertEquals("abcdef", response.body());
-      assertEquals("application/octet-stream", response.headers().firstValue("Content-Type").orElse(null));
+      assertEquals(
+          "application/octet-stream", response.headers().firstValue("Content-Type").orElse(null));
       assertEquals(
           "attachment; filename=data.bin",
           response.headers().firstValue("Content-Disposition").orElse(null));
-      assertEquals(
-          "chunked", response.headers().firstValue("Transfer-Encoding").orElse(null));
+      assertEquals("chunked", response.headers().firstValue("Transfer-Encoding").orElse(null));
     } finally {
       server.abort();
     }
@@ -153,7 +153,8 @@ class JdkHttpStreamingTest {
         assertTrue(failed.await(3, TimeUnit.SECONDS));
         // Client sees headers and the partial chunk, then the connection is cut by abort().
         BufferedReader reader =
-            new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+            new BufferedReader(
+                new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
         assertNotNull(reader.readLine());
         String line;
         while ((line = reader.readLine()) != null && !line.isEmpty()) {

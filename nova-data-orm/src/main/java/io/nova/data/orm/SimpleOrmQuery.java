@@ -177,8 +177,7 @@ final class SimpleOrmQuery<T> implements OrmQuery<T> {
         // avoiding duplicate parent rows and cartesian products in the join result.
         inverseCollections.add(association);
       } else {
-        throw new PersistenceException(
-            "joinFetch does not support relation: " + association);
+        throw new PersistenceException("joinFetch does not support relation: " + association);
       }
     }
     QueryBuilder builder = QueryBuilder.select(dialect());

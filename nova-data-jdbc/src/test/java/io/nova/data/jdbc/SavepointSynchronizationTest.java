@@ -70,8 +70,7 @@ class SavepointSynchronizationTest {
           .required(
               session -> {
                 access.currentTransaction().orElseThrow().registerSynchronization(sync);
-                String result =
-                    access.transaction().nested(inner -> "ok");
+                String result = access.transaction().nested(inner -> "ok");
                 assertEquals("ok", result);
                 return null;
               });

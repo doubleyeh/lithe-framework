@@ -43,8 +43,7 @@ class HttpStreamingContractTest {
     assertThrows(
         UnsupportedOperationException.class, () -> BUFFERED_RESPONSE.startStreaming("text/plain"));
     assertThrows(
-        UnsupportedOperationException.class,
-        () -> BUFFERED_RESPONSE.writeChunk(new byte[] {1}));
+        UnsupportedOperationException.class, () -> BUFFERED_RESPONSE.writeChunk(new byte[] {1}));
     assertDoesNotThrow(BUFFERED_RESPONSE::finishStreaming);
   }
 }

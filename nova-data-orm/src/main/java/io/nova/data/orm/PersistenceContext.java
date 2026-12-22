@@ -191,13 +191,11 @@ public final class PersistenceContext {
     java.util.List<EntrySnapshot> snapshots = new java.util.ArrayList<>();
     for (Entry entry : orderedEntries) {
       Map<String, Object> fieldValues = new java.util.LinkedHashMap<>();
-      for (Map.Entry<String, java.lang.reflect.Field> field :
-          entry.metadata.fields().entrySet()) {
+      for (Map.Entry<String, java.lang.reflect.Field> field : entry.metadata.fields().entrySet()) {
         try {
           fieldValues.put(field.getKey(), field.getValue().get(entry.entity));
         } catch (IllegalAccessException ex) {
-          throw new IllegalStateException(
-              "cannot snapshot entity field " + field.getKey(), ex);
+          throw new IllegalStateException("cannot snapshot entity field " + field.getKey(), ex);
         }
       }
       snapshots.add(

@@ -4,7 +4,6 @@ import io.nova.http.HttpResponse;
 import io.nova.json.JsonCodec;
 import io.nova.json.NovaJsonException;
 import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
 final class StreamingResponseImpl implements StreamingResponse {

@@ -14,7 +14,6 @@ import io.nova.data.orm.annotation.OneToMany;
 import io.nova.data.orm.annotation.Table;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -119,7 +118,8 @@ class InverseJoinFetchTest {
                 DataAccess.class.getClassLoader(),
                 new Class<?>[] {DataAccess.class},
                 (p, m, a) -> null);
-    EntityManagerFactory factory = EntityManagerFactory.builder(access, MySqlDialect.INSTANCE).build();
+    EntityManagerFactory factory =
+        EntityManagerFactory.builder(access, MySqlDialect.INSTANCE).build();
     EntityManager em = factory.createEntityManager(sql);
     List<Parent> parents = em.createQuery(Parent.class).joinFetch("children").getResultList();
 

@@ -25,6 +25,7 @@
     <dependency><groupId>io.nova</groupId><artifactId>nova-json-jackson</artifactId></dependency>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter-api</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter-engine</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>io.nova</groupId><artifactId>nova-data-api</artifactId><scope>test</scope></dependency>
     <dependency><groupId>io.nova</groupId><artifactId>nova-data-jdbc</artifactId><scope>test</scope></dependency>
     <dependency><groupId>io.nova</groupId><artifactId>nova-security</artifactId><scope>test</scope></dependency>
     <dependency><groupId>io.nova</groupId><artifactId>nova-observability</artifactId><scope>test</scope></dependency>

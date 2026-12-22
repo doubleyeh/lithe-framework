@@ -13,8 +13,8 @@ public interface TransactionSynchronization {
    * Invoked when a savepoint is created, so resource owners can capture a rollback token.
    *
    * @param name savepoint name
-   * @return an opaque token to pass back to {@link #afterSavepointRollback(String, Object, boolean)},
-   *     or {@code null} when this synchronization has nothing to roll back
+   * @return an opaque token to pass back to {@link #afterSavepointRollback(String, Object,
+   *     boolean)}, or {@code null} when this synchronization has nothing to roll back
    */
   default Object beforeSavepoint(String name) {
     return null;
