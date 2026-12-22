@@ -73,7 +73,9 @@ class AotProcessorEdgeTest {
             io.nova.json.TypeRef.class,
             io.nova.validation.Valid.class,
             io.nova.aot.AotRouteRegistrar.class,
-            io.nova.router.Router.class);
+            io.nova.router.Router.class,
+            io.nova.data.Transactional.class,
+            io.nova.data.DataAccess.class);
     StringBuilder cp = new StringBuilder();
     for (Class<?> type : types) {
       if (cp.length() > 0) cp.append(File.pathSeparatorChar);
@@ -326,6 +328,129 @@ class AotProcessorEdgeTest {
         }
         """,
         "unsupported route parameter type");
+    assertFails(
+        """
+        package com.example;
+        import io.nova.aot.*;
+        @Controller("/api") public class Bad {
+          @Route(method = io.nova.common.HttpMethod.GET, path = "/x")
+          public String x(@QueryParam(value = "n", required = false) int n) { return ""; }
+        }
+        """,
+        "requires defaultValue or required=true");
+  }
+
+  @Test
+  void generatesTransactionalProxyAndBeanDefinition() throws Exception {
+    String source =
+        """
+        package com.example;
+        import io.nova.aot.*;
+        import io.nova.data.*;
+        @Component
+        public class TxService {
+          @Transactional(
+              propagation = TransactionPropagation.REQUIRES_NEW,
+              isolation = TransactionIsolation.READ_COMMITTED,
+              readOnly = true,
+              timeoutMillis = 500,
+              rollbackFor = IllegalStateException.class,
+              noRollbackFor = IllegalArgumentException.class)
+          public void first() {}
+          @Transactional
+          public String second(String value) { return value; }
+          public String plain() { return "plain"; }
+        }
+        """;
+    Result result = compile("com/example/TxService.java", source);
+    assertTrue(result.success(), result.diagnostics());
+    String proxy =
+        Files.readString(result.generated().resolve("com/example/TxService_NovaTxProxy.java"));
+    assertTrue(proxy.contains("extends com.example.TxService"), proxy);
+    assertTrue(proxy.contains("novaTxDataAccess"), proxy);
+    assertTrue(proxy.contains("TransactionSupport.execute"), proxy);
+    assertTrue(proxy.contains("TransactionPropagation.REQUIRES_NEW"), proxy);
+    assertTrue(proxy.contains("TransactionIsolation.READ_COMMITTED"), proxy);
+    assertTrue(proxy.contains(".readOnly(true)"), proxy);
+    assertTrue(proxy.contains("Duration.ofMillis(500)"), proxy);
+    assertTrue(proxy.contains("IllegalStateException.class"), proxy);
+    assertTrue(proxy.contains("IllegalArgumentException.class"), proxy);
+    assertTrue(proxy.contains("super.second(value)"), proxy);
+    assertFalse(proxy.contains("plain()"), proxy);
+    String definition =
+        Files.readString(
+            result.generated().resolve("com/example/TxService_NovaBeanDefinition.java"));
+    assertTrue(definition.contains("new TxService_NovaTxProxy("), definition);
+    assertTrue(definition.contains("factory.getBean(io.nova.data.DataAccess.class)"), definition);
+  }
+
+  @Test
+  void reportsTransactionalProxyErrors() throws Exception {
+    assertFails(
+        """
+        package com.example;
+        import io.nova.aot.*;
+        import io.nova.data.*;
+        @Component
+        public final class Bad {
+          @Transactional public void work() {}
+        }
+        """,
+        "requires a non-final bean class");
+    assertFails(
+        """
+        package com.example;
+        import io.nova.aot.*;
+        import io.nova.data.*;
+        @Component
+        public class Bad {
+          @Transactional private void work() {}
+        }
+        """,
+        "cannot be applied to a private method");
+    assertFails(
+        """
+        package com.example;
+        import io.nova.aot.*;
+        import io.nova.data.*;
+        @Component
+        public class Bad {
+          @Transactional public static void work() {}
+        }
+        """,
+        "cannot be applied to a static method");
+    assertFails(
+        """
+        package com.example;
+        import io.nova.aot.*;
+        import io.nova.data.*;
+        @Component
+        public class Bad {
+          @Transactional public final void work() {}
+        }
+        """,
+        "must not be final or native");
+    assertFails(
+        """
+        package com.example;
+        import io.nova.aot.*;
+        import io.nova.data.*;
+        @Component
+        public class Bad {
+          @Transactional(timeoutMillis = 0) public void work() {}
+        }
+        """,
+        "timeoutMillis must be positive or -1");
+    assertFails(
+        """
+        package com.example;
+        import io.nova.data.*;
+        @Transactional
+        public class Bad {
+          public void work() {}
+        }
+        """,
+        "requires a @Component or @Controller bean class");
   }
 
   @Test
@@ -359,6 +484,10 @@ class AotProcessorEdgeTest {
               @QueryParam("l") Long l,
               @QueryParam("d") double d,
               @QueryParam("b") Boolean b,
+              @QueryParam(value = "o", required = false) String o,
+              @QueryParam(value = "oi", required = false) Integer oi,
+              @QueryParam(value = "di", defaultValue = "42") int di,
+              @QueryParam(value = "ds", defaultValue = "def") String ds,
               @Header("h") String h,
               RequestContext request,
               ResponseContext response) {
@@ -374,10 +503,12 @@ class AotProcessorEdgeTest {
     assertTrue(result.success(), result.diagnostics());
     String routes =
         Files.readString(result.generated().resolve("com/example/Good_NovaRoutes.java"));
-    assertTrue(routes.contains("AotBindings.toInt"), routes);
-    assertTrue(routes.contains("AotBindings.toLong"), routes);
-    assertTrue(routes.contains("AotBindings.toDouble"), routes);
-    assertTrue(routes.contains("AotBindings.toBoolean"), routes);
+    assertTrue(routes.contains("AotBindings.requiredInt"), routes);
+    assertTrue(routes.contains("AotBindings.longOr"), routes);
+    assertTrue(routes.contains("AotBindings.requiredDouble"), routes);
+    assertTrue(routes.contains("AotBindings.booleanOr"), routes);
+    assertTrue(routes.contains("AotBindings.stringOr"), routes);
+    assertTrue(routes.contains("AotBindings.integerOr"), routes);
     assertTrue(routes.contains("TypeRef"), routes);
     assertTrue(routes.contains("ReqValidator.validate"), routes);
   }

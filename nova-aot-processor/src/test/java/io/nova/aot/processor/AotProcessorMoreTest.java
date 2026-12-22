@@ -45,7 +45,9 @@ class AotProcessorMoreTest {
             io.nova.json.TypeRef.class,
             io.nova.validation.Valid.class,
             io.nova.aot.AotRouteRegistrar.class,
-            io.nova.router.Router.class)) {
+            io.nova.router.Router.class,
+            io.nova.data.Transactional.class,
+            io.nova.data.DataAccess.class)) {
       if (cp.length() > 0) cp.append(File.pathSeparatorChar);
       cp.append(Path.of(type.getProtectionDomain().getCodeSource().getLocation().toURI()));
     }

@@ -5,7 +5,11 @@ import io.nova.json.NovaJsonException;
 import io.nova.json.TypeRef;
 import io.nova.router.PathParams;
 import java.lang.reflect.Type;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 /** Per-request read context, valid only during the current handler execution. */
 public interface RequestContext {
@@ -30,6 +34,38 @@ public interface RequestContext {
   String header(String name);
 
   List<String> headers(String name);
+
+  /** Returns the first cookie value with the given name, or null when absent. */
+  default String cookie(String name) {
+    Objects.requireNonNull(name, "name");
+    return cookies().get(name);
+  }
+
+  /** Parses all Cookie header values; the first occurrence of a name wins. */
+  default Map<String, String> cookies() {
+    Map<String, String> result = new LinkedHashMap<>();
+    for (String header : headers("Cookie")) {
+      if (header == null || header.isEmpty()) {
+        continue;
+      }
+      for (String segment : header.split(";")) {
+        int equals = segment.indexOf('=');
+        if (equals <= 0) {
+          continue;
+        }
+        String name = segment.substring(0, equals).trim();
+        if (name.isEmpty() || result.containsKey(name)) {
+          continue;
+        }
+        String value = segment.substring(equals + 1).trim();
+        if (value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"")) {
+          value = value.substring(1, value.length() - 1);
+        }
+        result.put(name, value);
+      }
+    }
+    return Collections.unmodifiableMap(result);
+  }
 
   long contentLength();
 

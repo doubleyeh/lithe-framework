@@ -34,6 +34,28 @@ class SecurityCryptoTest {
   }
 
   @Test
+  void bcryptEncoderHashesAndVerifiesPasswords() {
+    BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(4);
+    assertEquals(4, encoder.cost());
+    String first = encoder.encode("s3cret-pass");
+    String second = encoder.encode("s3cret-pass");
+    assertTrue(first.startsWith("$2a$04$"), first);
+    assertFalse(first.equals(second));
+    assertTrue(encoder.matches("s3cret-pass", first));
+    assertTrue(encoder.matches("s3cret-pass", second));
+    assertFalse(encoder.matches("wrong", first));
+    assertFalse(encoder.matches("s3cret-pass", "invalid"));
+    assertFalse(encoder.matches("s3cret-pass", null));
+    assertFalse(encoder.matches(null, first));
+    assertFalse(encoder.matches("", first));
+    assertThrows(NullPointerException.class, () -> encoder.encode(null));
+    assertThrows(IllegalArgumentException.class, () -> encoder.encode(""));
+    assertThrows(IllegalArgumentException.class, () -> new BCryptPasswordEncoder(3));
+    assertThrows(IllegalArgumentException.class, () -> new BCryptPasswordEncoder(32));
+    assertEquals(10, new BCryptPasswordEncoder().cost());
+  }
+
+  @Test
   void jwtIssuesAndVerifiesTokensWithExpirySignatureAndClaims() {
     Clock clock = Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC);
     JwtConfig config =

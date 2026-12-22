@@ -10,18 +10,23 @@ import io.nova.aot.PostConstruct;
 import io.nova.aot.PreDestroy;
 import io.nova.aot.QueryParam;
 import io.nova.aot.Route;
+import io.nova.data.Transactional;
 import io.nova.validation.Valid;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import javax.annotation.processing.AbstractProcessor;
 import javax.annotation.processing.RoundEnvironment;
 import javax.annotation.processing.SupportedAnnotationTypes;
 import javax.lang.model.SourceVersion;
+import javax.lang.model.element.AnnotationMirror;
+import javax.lang.model.element.AnnotationValue;
 import javax.lang.model.element.Element;
 import javax.lang.model.element.ElementKind;
 import javax.lang.model.element.ExecutableElement;
@@ -30,6 +35,7 @@ import javax.lang.model.element.PackageElement;
 import javax.lang.model.element.RecordComponentElement;
 import javax.lang.model.element.TypeElement;
 import javax.lang.model.element.VariableElement;
+import javax.lang.model.type.ArrayType;
 import javax.lang.model.type.DeclaredType;
 import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
@@ -42,7 +48,8 @@ import javax.tools.StandardLocation;
   "io.nova.aot.Component",
   "io.nova.aot.Controller",
   "io.nova.aot.Route",
-  "io.nova.validation.Valid"
+  "io.nova.validation.Valid",
+  "io.nova.data.Transactional"
 })
 public final class AotProcessor extends AbstractProcessor {
 
@@ -73,6 +80,14 @@ public final class AotProcessor extends AbstractProcessor {
       if (!(enclosing instanceof TypeElement owner)
           || owner.getAnnotation(Controller.class) == null) {
         error("@Route methods must be declared inside a @Controller class", element);
+      }
+    }
+    for (Element element : roundEnv.getElementsAnnotatedWith(Transactional.class)) {
+      Element owner = element instanceof TypeElement ? element : element.getEnclosingElement();
+      if (owner instanceof TypeElement type
+          && type.getAnnotation(Component.class) == null
+          && type.getAnnotation(Controller.class) == null) {
+        error("@Transactional requires a @Component or @Controller bean class", element);
       }
     }
     if (roundEnv.processingOver()) {
@@ -136,6 +151,17 @@ public final class AotProcessor extends AbstractProcessor {
     String postConstruct = lifecycleMethod(type, PostConstruct.class);
     String preDestroy = lifecycleMethod(type, PreDestroy.class);
     String packageName = packageName(type);
+    List<TxMethod> txMethods = transactionalMethods(type);
+    if (txMethods == null) {
+      return;
+    }
+    String proxySimple = null;
+    if (!txMethods.isEmpty()) {
+      proxySimple = generatedSimpleName(type, "TxProxy");
+      if (!generateTransactionProxy(type, packageName, proxySimple, params, txMethods)) {
+        return;
+      }
+    }
     String generatedSimple = generatedSimpleName(type, "BeanDefinition");
     String generatedFqn = qualified(packageName, generatedSimple);
     String typeName = type.getQualifiedName().toString();
@@ -174,12 +200,23 @@ public final class AotProcessor extends AbstractProcessor {
     for (String dependency : dependsOn) {
       source.append("        .dependsOn(").append(quote(dependency)).append(")\n");
     }
-    source
-        .append("        .creator(factory -> new ")
-        .append(typeName)
-        .append("(")
-        .append(args)
-        .append("))\n");
+    if (proxySimple != null) {
+      source
+          .append("        .creator(factory -> new ")
+          .append(proxySimple)
+          .append("(factory.getBean(io.nova.data.DataAccess.class)");
+      if (!args.isEmpty()) {
+        source.append(", ").append(args);
+      }
+      source.append("))\n");
+    } else {
+      source
+          .append("        .creator(factory -> new ")
+          .append(typeName)
+          .append("(")
+          .append(args)
+          .append("))\n");
+    }
     if (postConstruct != null) {
       source.append("        .init(bean -> bean.").append(postConstruct).append("())\n");
     }
@@ -190,6 +227,307 @@ public final class AotProcessor extends AbstractProcessor {
 
     writeSource(generatedFqn, type, source.toString());
     beanProviders.add(generatedFqn);
+  }
+
+  private List<TxMethod> transactionalMethods(TypeElement type) {
+    AnnotationMirror typeMirror = findAnnotation(type, Transactional.class.getName());
+    List<TxMethod> methods = new ArrayList<>();
+    boolean failed = false;
+    for (ExecutableElement method : ElementFilter.methodsIn(type.getEnclosedElements())) {
+      AnnotationMirror methodMirror = findAnnotation(method, Transactional.class.getName());
+      AnnotationMirror effective = methodMirror != null ? methodMirror : typeMirror;
+      if (effective == null) {
+        continue;
+      }
+      Set<Modifier> modifiers = method.getModifiers();
+      if (modifiers.contains(Modifier.STATIC)) {
+        if (methodMirror != null) {
+          error("@Transactional cannot be applied to a static method", method);
+          failed = true;
+        }
+        continue;
+      }
+      if (modifiers.contains(Modifier.PRIVATE)) {
+        if (methodMirror != null) {
+          error("@Transactional cannot be applied to a private method", method);
+          failed = true;
+        }
+        continue;
+      }
+      if (modifiers.contains(Modifier.FINAL) || modifiers.contains(Modifier.NATIVE)) {
+        error(
+            "@Transactional method must not be final or native: " + method.getSimpleName(), method);
+        failed = true;
+        continue;
+      }
+      TxConfig config = transactionConfig(effective);
+      if (config == null) {
+        failed = true;
+        continue;
+      }
+      methods.add(new TxMethod(method, config));
+    }
+    if (failed) {
+      return null;
+    }
+    if (!methods.isEmpty() || typeMirror != null) {
+      if (type.getModifiers().contains(Modifier.FINAL)) {
+        error("@Transactional requires a non-final bean class: " + type.getQualifiedName(), type);
+        return null;
+      }
+    }
+    return methods;
+  }
+
+  private TxConfig transactionConfig(AnnotationMirror mirror) {
+    Map<String, AnnotationValue> values = new LinkedHashMap<>();
+    for (Map.Entry<? extends ExecutableElement, ? extends AnnotationValue> entry :
+        processingEnv.getElementUtils().getElementValuesWithDefaults(mirror).entrySet()) {
+      values.put(entry.getKey().getSimpleName().toString(), entry.getValue());
+    }
+    String propagation = enumValue(values.get("propagation"), "REQUIRED");
+    String isolation = enumValue(values.get("isolation"), "DEFAULT");
+    boolean readOnly = booleanValue(values.get("readOnly"), false);
+    long timeoutMillis = longValue(values.get("timeoutMillis"), -1L);
+    if (timeoutMillis == 0 || timeoutMillis < -1) {
+      error("timeoutMillis must be positive or -1", mirror.getAnnotationType().asElement());
+      return null;
+    }
+    List<String> rollbackFor = classValues(values.get("rollbackFor"));
+    List<String> noRollbackFor = classValues(values.get("noRollbackFor"));
+    return new TxConfig(
+        propagation, isolation, readOnly, timeoutMillis, rollbackFor, noRollbackFor);
+  }
+
+  private static String enumValue(AnnotationValue value, String fallback) {
+    if (value == null) {
+      return fallback;
+    }
+    Object raw = value.getValue();
+    if (raw instanceof VariableElement element) {
+      return element.getSimpleName().toString();
+    }
+    return raw == null ? fallback : raw.toString();
+  }
+
+  private static boolean booleanValue(AnnotationValue value, boolean fallback) {
+    if (value == null || !(value.getValue() instanceof Boolean result)) {
+      return fallback;
+    }
+    return result;
+  }
+
+  private static long longValue(AnnotationValue value, long fallback) {
+    if (value == null || !(value.getValue() instanceof Number number)) {
+      return fallback;
+    }
+    return number.longValue();
+  }
+
+  private List<String> classValues(AnnotationValue value) {
+    if (value == null || !(value.getValue() instanceof List<?> list)) {
+      return List.of();
+    }
+    List<String> result = new ArrayList<>();
+    for (Object item : list) {
+      if (!(item instanceof AnnotationValue entry)) {
+        continue;
+      }
+      if (!(entry.getValue() instanceof TypeMirror type)) {
+        continue;
+      }
+      if (type instanceof DeclaredType declared
+          && declared.asElement() instanceof TypeElement element) {
+        result.add(element.getQualifiedName().toString());
+      } else {
+        result.add(type.toString());
+      }
+    }
+    return result;
+  }
+
+  private static AnnotationMirror findAnnotation(Element element, String annotationName) {
+    for (AnnotationMirror mirror : element.getAnnotationMirrors()) {
+      if (mirror.getAnnotationType().toString().equals(annotationName)) {
+        return mirror;
+      }
+    }
+    return null;
+  }
+
+  private boolean generateTransactionProxy(
+      TypeElement type,
+      String packageName,
+      String proxySimple,
+      List<ConstructorParam> params,
+      List<TxMethod> txMethods) {
+    String generatedFqn = qualified(packageName, proxySimple);
+    String typeName = type.getQualifiedName().toString();
+    StringBuilder source = new StringBuilder();
+    if (!packageName.isEmpty()) {
+      source.append("package ").append(packageName).append(";\n\n");
+    }
+    source
+        .append("public class ")
+        .append(proxySimple)
+        .append(" extends ")
+        .append(typeName)
+        .append(" {\n")
+        .append("  private final io.nova.data.DataAccess novaTxDataAccess;\n\n")
+        .append("  public ")
+        .append(proxySimple)
+        .append("(io.nova.data.DataAccess novaTxDataAccess");
+    for (int i = 0; i < params.size(); i++) {
+      source.append(", ").append(params.get(i).type()).append(" arg").append(i);
+    }
+    source.append(") {\n    super(");
+    for (int i = 0; i < params.size(); i++) {
+      if (i > 0) {
+        source.append(", ");
+      }
+      source.append("arg").append(i);
+    }
+    source.append(");\n    this.novaTxDataAccess = novaTxDataAccess;\n  }\n");
+    for (TxMethod txMethod : txMethods) {
+      appendTransactionalMethod(source, txMethod);
+    }
+    source.append("}\n");
+    writeSource(generatedFqn, type, source.toString());
+    return true;
+  }
+
+  private void appendTransactionalMethod(StringBuilder source, TxMethod txMethod) {
+    ExecutableElement method = txMethod.method();
+    Set<Modifier> modifiers = method.getModifiers();
+    source.append("\n  @Override\n  ");
+    if (modifiers.contains(Modifier.PUBLIC)) {
+      source.append("public ");
+    } else if (modifiers.contains(Modifier.PROTECTED)) {
+      source.append("protected ");
+    }
+    if (modifiers.contains(Modifier.SYNCHRONIZED)) {
+      source.append("synchronized ");
+    }
+    if (!method.getTypeParameters().isEmpty()) {
+      source.append("<");
+      for (int i = 0; i < method.getTypeParameters().size(); i++) {
+        if (i > 0) {
+          source.append(", ");
+        }
+        source.append(method.getTypeParameters().get(i).toString());
+      }
+      source.append("> ");
+    }
+    source.append(method.getReturnType()).append(" ").append(method.getSimpleName()).append("(");
+    List<String> argNames = new ArrayList<>();
+    List<? extends VariableElement> parameters = method.getParameters();
+    for (int i = 0; i < parameters.size(); i++) {
+      if (i > 0) {
+        source.append(", ");
+      }
+      VariableElement parameter = parameters.get(i);
+      String typeName;
+      if (method.isVarArgs() && i == parameters.size() - 1) {
+        if (parameter.asType() instanceof ArrayType array) {
+          typeName = array.getComponentType().toString() + "...";
+        } else {
+          typeName = parameter.asType().toString();
+        }
+      } else {
+        typeName = parameter.asType().toString();
+      }
+      String name = parameter.getSimpleName().toString();
+      argNames.add(name);
+      source.append(typeName).append(" ").append(name);
+    }
+    source.append(")");
+    if (!method.getThrownTypes().isEmpty()) {
+      source.append(" throws ");
+      for (int i = 0; i < method.getThrownTypes().size(); i++) {
+        if (i > 0) {
+          source.append(", ");
+        }
+        source.append(method.getThrownTypes().get(i).toString());
+      }
+    }
+    source.append(" {\n");
+    String definition = transactionDefinition(txMethod.config());
+    String rollbackFor = classArray(txMethod.config().rollbackFor());
+    String noRollbackFor = classArray(txMethod.config().noRollbackFor());
+    String callArgs = String.join(", ", argNames);
+    if (method.getReturnType().getKind() == TypeKind.VOID) {
+      source
+          .append("    io.nova.data.TransactionSupport.execute(\n")
+          .append("        this.novaTxDataAccess,\n")
+          .append("        ")
+          .append(definition)
+          .append(",\n")
+          .append("        ")
+          .append(rollbackFor)
+          .append(",\n")
+          .append("        ")
+          .append(noRollbackFor)
+          .append(",\n")
+          .append("        () -> {\n")
+          .append("          super.")
+          .append(method.getSimpleName())
+          .append("(")
+          .append(callArgs)
+          .append(");\n")
+          .append("          return null;\n")
+          .append("        });\n")
+          .append("  }\n");
+    } else {
+      source
+          .append("    return io.nova.data.TransactionSupport.execute(\n")
+          .append("        this.novaTxDataAccess,\n")
+          .append("        ")
+          .append(definition)
+          .append(",\n")
+          .append("        ")
+          .append(rollbackFor)
+          .append(",\n")
+          .append("        ")
+          .append(noRollbackFor)
+          .append(",\n")
+          .append("        () -> super.")
+          .append(method.getSimpleName())
+          .append("(")
+          .append(callArgs)
+          .append("));\n")
+          .append("  }\n");
+    }
+  }
+
+  private static String transactionDefinition(TxConfig config) {
+    StringBuilder text = new StringBuilder("io.nova.data.TransactionDefinition.builder()");
+    text.append(".propagation(io.nova.data.TransactionPropagation.")
+        .append(config.propagation())
+        .append(")");
+    text.append(".isolation(io.nova.data.TransactionIsolation.")
+        .append(config.isolation())
+        .append(")");
+    text.append(".readOnly(").append(config.readOnly()).append(")");
+    if (config.timeoutMillis() > 0) {
+      text.append(".timeout(java.time.Duration.ofMillis(")
+          .append(config.timeoutMillis())
+          .append("))");
+    }
+    return text.append(".build()").toString();
+  }
+
+  private static String classArray(List<String> classNames) {
+    if (classNames.isEmpty()) {
+      return "new Class<?>[] {}";
+    }
+    StringBuilder text = new StringBuilder("new Class<?>[] { ");
+    for (int i = 0; i < classNames.size(); i++) {
+      if (i > 0) {
+        text.append(", ");
+      }
+      text.append(classNames.get(i)).append(".class");
+    }
+    return text.append(" }").toString();
   }
 
   private List<ConstructorParam> constructorParameters(TypeElement type) {
@@ -479,19 +817,66 @@ public final class AotProcessor extends AbstractProcessor {
       }
       return "request.jsonBody(new io.nova.json.TypeRef<" + typeName + ">() {})";
     }
+    if (queryParam != null) {
+      String name = queryParam.value();
+      String rawExpression = "request.queryParam(" + quote(name) + ")";
+      boolean required = queryParam.required();
+      String defaultValue = queryParam.defaultValue();
+      boolean hasDefault = !QueryParam.NO_DEFAULT.equals(defaultValue);
+      if (!hasDefault && !required && isPrimitive(typeName)) {
+        error(
+            "@QueryParam of primitive type " + typeName + " requires defaultValue or required=true",
+            parameter);
+        return null;
+      }
+      String defaultExpression = hasDefault ? quote(defaultValue) : "null";
+      return convertQueryParam(
+          typeName, rawExpression, name, defaultExpression, required, parameter);
+    }
     String name;
     String rawExpression;
     if (pathParam != null) {
       name = pathParam.value();
       rawExpression = "request.pathParam(" + quote(name) + ")";
-    } else if (queryParam != null) {
-      name = queryParam.value();
-      rawExpression = "request.queryParam(" + quote(name) + ")";
-    } else {
+    } else if (header != null) {
       name = header.value();
       rawExpression = "request.header(" + quote(name) + ")";
+    } else {
+      return null;
     }
     return convertBoundValue(typeName, rawExpression, name, parameter);
+  }
+
+  private String convertQueryParam(
+      String typeName,
+      String rawExpression,
+      String name,
+      String defaultExpression,
+      boolean required,
+      VariableElement parameter) {
+    String args = rawExpression + ", " + defaultExpression + ", " + quote(name) + ", " + required;
+    return switch (typeName) {
+      case "java.lang.String" -> "io.nova.aot.AotBindings.stringOr(" + args + ")";
+      case "java.lang.Integer" -> "io.nova.aot.AotBindings.integerOr(" + args + ")";
+      case "int" -> "io.nova.aot.AotBindings.requiredInt(" + args + ")";
+      case "java.lang.Long" -> "io.nova.aot.AotBindings.longOr(" + args + ")";
+      case "long" -> "io.nova.aot.AotBindings.requiredLong(" + args + ")";
+      case "java.lang.Double" -> "io.nova.aot.AotBindings.doubleOr(" + args + ")";
+      case "double" -> "io.nova.aot.AotBindings.requiredDouble(" + args + ")";
+      case "java.lang.Boolean" -> "io.nova.aot.AotBindings.booleanOr(" + args + ")";
+      case "boolean" -> "io.nova.aot.AotBindings.requiredBoolean(" + args + ")";
+      default -> {
+        error("unsupported route parameter type: " + typeName, parameter);
+        yield null;
+      }
+    };
+  }
+
+  private static boolean isPrimitive(String typeName) {
+    return switch (typeName) {
+      case "int", "long", "double", "boolean" -> true;
+      default -> false;
+    };
   }
 
   private String convertBoundValue(
@@ -671,4 +1056,14 @@ public final class AotProcessor extends AbstractProcessor {
   }
 
   private record ConstructorParam(String name, TypeMirror type, String qualifier) {}
+
+  private record TxConfig(
+      String propagation,
+      String isolation,
+      boolean readOnly,
+      long timeoutMillis,
+      List<String> rollbackFor,
+      List<String> noRollbackFor) {}
+
+  private record TxMethod(ExecutableElement method, TxConfig config) {}
 }

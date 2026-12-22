@@ -9,5 +9,15 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.PARAMETER)
 public @interface QueryParam {
+
+  /** Sentinel indicating no default value was configured. */
+  String NO_DEFAULT = "\u0000nova-no-default";
+
   String value();
+
+  /** Whether the query parameter is mandatory; defaults to true. */
+  boolean required() default true;
+
+  /** Value used when the query parameter is absent; takes precedence over required. */
+  String defaultValue() default NO_DEFAULT;
 }

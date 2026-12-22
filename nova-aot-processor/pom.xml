@@ -11,6 +11,7 @@
     <dependency><groupId>io.nova</groupId><artifactId>nova-di</artifactId></dependency>
     <dependency><groupId>io.nova</groupId><artifactId>nova-common</artifactId></dependency>
     <dependency><groupId>io.nova</groupId><artifactId>nova-validation</artifactId></dependency>
+    <dependency><groupId>io.nova</groupId><artifactId>nova-data-api</artifactId></dependency>
     <dependency><groupId>io.nova</groupId><artifactId>nova-web</artifactId><scope>test</scope></dependency>
     <dependency><groupId>io.nova</groupId><artifactId>nova-json</artifactId><scope>test</scope></dependency>
     <dependency><groupId>io.nova</groupId><artifactId>nova-router</artifactId><scope>test</scope></dependency>
