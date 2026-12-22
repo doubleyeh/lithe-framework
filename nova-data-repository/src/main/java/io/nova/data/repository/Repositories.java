@@ -1,6 +1,7 @@
 package io.nova.data.repository;
 
 import io.nova.data.orm.EntityManager;
+import io.nova.data.orm.EntityManagerFactory;
 import java.util.Objects;
 
 /** Factory for EntityManager-bound repositories. */
@@ -11,5 +12,11 @@ public final class Repositories {
     return new SimpleRepository<>(
         Objects.requireNonNull(entityManager, "entityManager"),
         Objects.requireNonNull(type, "type"));
+  }
+
+  /** Creates a repository that resolves the current transaction-bound EntityManager per call. */
+  public static <T, ID> Repository<T, ID> transactional(
+      EntityManagerFactory entityManagerFactory, Class<T> type) {
+    return new TransactionBoundRepository<>(entityManagerFactory, type);
   }
 }

@@ -2,6 +2,8 @@ package io.nova.data.starter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.nova.data.dialect.mysql.MySqlDataSources;
@@ -35,6 +37,16 @@ class NovaDataIntegrationTest {
     String name;
   }
 
+  @Entity
+  @Table(name = "starter_tx_widgets")
+  public static class TxWidget {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    Long id;
+
+    String name;
+  }
+
   @BeforeAll
   static void env() {
     url = System.getenv("NOVA_TEST_MYSQL_URL");
@@ -44,6 +56,50 @@ class NovaDataIntegrationTest {
         url != null && !url.isBlank() && user != null,
         "Set NOVA_TEST_MYSQL_* env for starter Data test");
     if (password == null) password = "";
+  }
+
+  @Test
+  void transactionalRepositoryBindsEntityManagerFlushesAndRollsBackWithTransaction() {
+    DataSource ds = MySqlDataSources.create(url, user, password);
+    try (NovaData data = NovaData.create(ds)) {
+      data.dataAccess().sql().execute("DROP TABLE IF EXISTS starter_tx_widgets");
+      data.dataAccess()
+          .sql()
+          .execute(
+              "CREATE TABLE starter_tx_widgets (id BIGINT AUTO_INCREMENT PRIMARY KEY,"
+                  + " name VARCHAR(100))");
+      try {
+        data.dataAccess()
+            .transaction()
+            .required(
+                session -> {
+                  Repository<TxWidget, Long> repository = data.repository(TxWidget.class);
+                  TxWidget widget = new TxWidget();
+                  widget.name = "committed";
+                  repository.save(widget);
+                  assertNotNull(data.currentEntityManager());
+                  return null;
+                });
+        assertEquals(1L, data.dataAccess().queryForLong("SELECT COUNT(*) FROM starter_tx_widgets"));
+        assertThrows(
+            IllegalStateException.class,
+            () ->
+                data.dataAccess()
+                    .transaction()
+                    .required(
+                        session -> {
+                          Repository<TxWidget, Long> repository = data.repository(TxWidget.class);
+                          TxWidget widget = new TxWidget();
+                          widget.name = "rolled-back";
+                          repository.save(widget);
+                          throw new IllegalStateException("rollback");
+                        }));
+        assertEquals(1L, data.dataAccess().queryForLong("SELECT COUNT(*) FROM starter_tx_widgets"));
+        assertThrows(io.nova.data.PersistenceException.class, () -> data.currentEntityManager());
+      } finally {
+        data.dataAccess().sql().execute("DROP TABLE IF EXISTS starter_tx_widgets");
+      }
+    }
   }
 
   @Test

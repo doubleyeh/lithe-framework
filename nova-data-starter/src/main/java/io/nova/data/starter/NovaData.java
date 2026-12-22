@@ -71,6 +71,19 @@ public final class NovaData implements AutoCloseable {
     return Repositories.create(entityManager, type);
   }
 
+  /**
+   * Returns a repository bound to the current transaction's EntityManager; requires an active
+   * transaction when invoked.
+   */
+  public <T, ID> Repository<T, ID> repository(Class<T> type) {
+    return Repositories.transactional(entityManagerFactory, type);
+  }
+
+  /** Returns the EntityManager bound to the current transaction, opening it on first use. */
+  public io.nova.data.orm.EntityManager currentEntityManager() {
+    return entityManagerFactory.currentEntityManager();
+  }
+
   public QueryBuilder selectQuery(String... columns) {
     return QueryBuilder.select(dialect, columns);
   }

@@ -8,18 +8,23 @@ import io.nova.data.SqlExecutionException;
 import io.nova.data.SqlListener;
 import io.nova.data.SqlOperations;
 import io.nova.data.TransactionCallback;
+import io.nova.data.TransactionContext;
 import io.nova.data.TransactionDefinition;
 import io.nova.data.TransactionException;
 import io.nova.data.TransactionIsolation;
 import io.nova.data.TransactionPropagation;
+import io.nova.data.TransactionSynchronization;
 import io.nova.data.TypeHandlerRegistry;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Savepoint;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javax.sql.DataSource;
 
@@ -83,6 +88,15 @@ public final class JdbcDataAccess implements DataAccess {
       return transactionalOperations(context);
     }
     return sql();
+  }
+
+  @Override
+  public Optional<TransactionContext> currentTransaction() {
+    TxContext context = active.get();
+    if (context != null && context.active) {
+      return Optional.of(context);
+    }
+    return Optional.empty();
   }
 
   @Override
@@ -222,6 +236,7 @@ public final class JdbcDataAccess implements DataAccess {
     active.set(context);
     JdbcDataSession session = new JdbcDataSession(this, context);
     boolean settled = false;
+    boolean committed = false;
     Throwable failure = null;
     try {
       T result = callback.execute(session);
@@ -236,9 +251,11 @@ public final class JdbcDataAccess implements DataAccess {
         failure = rollbackOnly;
         throw rollbackOnly;
       }
+      invokeBeforeCommit(context);
       try {
         connection.commit();
         settled = true;
+        committed = true;
       } catch (SQLException commitEx) {
         TransactionException wrapped =
             new TransactionException(
@@ -270,12 +287,24 @@ public final class JdbcDataAccess implements DataAccess {
     } finally {
       context.active = false;
       if (active.get() == context) active.remove();
-      restoreTransactionState(connection, original, failure != null ? failure : null);
+      Throwable completionFailure = null;
+      try {
+        invokeAfterCompletion(context, committed);
+      } catch (RuntimeException | Error ex) {
+        completionFailure = ex;
+        if (failure != null) {
+          failure.addSuppressed(ex);
+        }
+      }
+      restoreTransactionState(connection, original, failure != null ? failure : completionFailure);
       try {
         connection.close();
       } catch (SQLException closeEx) {
-        if (failure != null) failure.addSuppressed(closeEx);
-        else {
+        if (failure != null) {
+          failure.addSuppressed(closeEx);
+        } else if (completionFailure != null) {
+          completionFailure.addSuppressed(closeEx);
+        } else {
           throw new TransactionException(
               "failed to close transaction connection",
               closeEx,
@@ -283,6 +312,39 @@ public final class JdbcDataAccess implements DataAccess {
               closeEx.getErrorCode());
         }
       }
+      if (completionFailure != null && failure == null) {
+        if (completionFailure instanceof Error error) {
+          throw error;
+        }
+        throw (RuntimeException) completionFailure;
+      }
+    }
+  }
+
+  private static void invokeBeforeCommit(TxContext context) {
+    for (TransactionSynchronization synchronization : context.synchronizationsSnapshot()) {
+      synchronization.beforeCommit(context.readOnly);
+    }
+  }
+
+  private static void invokeAfterCompletion(TxContext context, boolean committed) {
+    Throwable firstFailure = null;
+    for (TransactionSynchronization synchronization : context.synchronizationsSnapshot()) {
+      try {
+        synchronization.afterCompletion(committed);
+      } catch (RuntimeException | Error ex) {
+        if (firstFailure == null) {
+          firstFailure = ex;
+        } else {
+          firstFailure.addSuppressed(ex);
+        }
+      }
+    }
+    if (firstFailure instanceof Error error) {
+      throw error;
+    }
+    if (firstFailure != null) {
+      throw (RuntimeException) firstFailure;
     }
   }
 
@@ -461,7 +523,7 @@ public final class JdbcDataAccess implements DataAccess {
     boolean readOnlyChanged;
   }
 
-  static final class TxContext {
+  static final class TxContext implements TransactionContext {
     final Connection connection;
     final TransactionState original;
     final Duration timeout;
@@ -469,6 +531,8 @@ public final class JdbcDataAccess implements DataAccess {
     final TypeHandlerRegistry typeHandlers;
     final boolean readOnly;
     final Map<String, Savepoint> savepoints = new LinkedHashMap<>();
+    private final Map<Class<?>, Object> resources = new LinkedHashMap<>();
+    private final List<TransactionSynchronization> synchronizations = new ArrayList<>();
     int nestedCounter;
     int depth = 1;
     boolean rollbackOnly;
@@ -487,6 +551,37 @@ public final class JdbcDataAccess implements DataAccess {
       this.fetchSize = fetchSize;
       this.typeHandlers = typeHandlers;
       this.readOnly = readOnly;
+    }
+
+    @Override
+    public boolean isReadOnly() {
+      return readOnly;
+    }
+
+    @Override
+    public synchronized <T> Optional<T> getResource(Class<T> type) {
+      Objects.requireNonNull(type, "type");
+      return Optional.ofNullable(type.cast(resources.get(type)));
+    }
+
+    @Override
+    public synchronized <T> void setResource(Class<T> type, T resource) {
+      Objects.requireNonNull(type, "type");
+      Objects.requireNonNull(resource, "resource");
+      resources.put(type, resource);
+    }
+
+    @Override
+    public synchronized void registerSynchronization(TransactionSynchronization synchronization) {
+      Objects.requireNonNull(synchronization, "synchronization");
+      if (!active) {
+        throw new TransactionException("transaction is no longer active");
+      }
+      synchronizations.add(synchronization);
+    }
+
+    synchronized List<TransactionSynchronization> synchronizationsSnapshot() {
+      return List.copyOf(synchronizations);
     }
   }
 

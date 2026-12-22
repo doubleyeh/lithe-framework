@@ -57,6 +57,19 @@
 - ORM batch inserts/updates group consecutive statements with identical SQL up to the configured
   `batchSize`; identity inserts retrieve generated keys in row order.
 
+## Declarative transaction integration
+
+- Inside an active NOVA transaction, `EntityManagerFactory.currentEntityManager()` lazily opens one
+  `EntityManager` bound to the transaction in the `TransactionContext`; repeated calls within the
+  same transaction return the same instance and `PersistenceContext`.
+- `FlushMode.COMMIT` flushes bound entity managers before commit; `MANUAL` leaves flushing to the
+  application. Bound entity managers are closed after transaction completion (commit or rollback).
+- `REQUIRES_NEW` binds a separate entity manager to the new transaction and restores the outer
+  bound entity manager when it completes.
+- `NovaData.repository(Class)` and `Repositories.transactional(...)` resolve the current
+  transaction-bound entity manager per repository operation; they require an active transaction.
+- Calling `currentEntityManager()` without an active transaction throws `PersistenceException`.
+
 ## Connection pool
 
 `NovaConnectionPool` is an optional JDK-only `DataSource` module. Returning a connection rolls back

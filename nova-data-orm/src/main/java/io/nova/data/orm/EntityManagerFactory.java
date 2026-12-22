@@ -1,11 +1,15 @@
 package io.nova.data.orm;
 
 import io.nova.data.DataAccess;
+import io.nova.data.PersistenceException;
 import io.nova.data.TransactionCallback;
+import io.nova.data.TransactionContext;
+import io.nova.data.TransactionSynchronization;
 import io.nova.data.dialect.Dialect;
 import io.nova.data.orm.cache.SecondLevelCache;
 import io.nova.data.orm.metadata.EntityMetadataRegistry;
 import java.util.Objects;
+import java.util.Optional;
 
 /** Factory assembling ORM EntityManagers over a NOVA DataAccess and Dialect. */
 public final class EntityManagerFactory {
@@ -74,6 +78,56 @@ public final class EntityManagerFactory {
                 }
               }
             });
+  }
+
+  /**
+   * Returns the EntityManager bound to the current transaction, opening it on first access.
+   *
+   * <p>The EntityManager shares the active transaction's SQL session, flushes before commit when
+   * its FlushMode is COMMIT, and is closed after transaction completion. Repeated calls within the
+   * same transaction return the same instance and PersistenceContext.
+   */
+  public EntityManager currentEntityManager() {
+    Optional<TransactionContext> current = dataAccess.currentTransaction();
+    if (current == null || current.isEmpty()) {
+      throw new PersistenceException(
+          "currentEntityManager requires an active transaction on the current thread");
+    }
+    TransactionContext transaction = current.get();
+    synchronized (transaction) {
+      Optional<EntityManager> existing = transaction.getResource(EntityManager.class);
+      if (existing != null && existing.isPresent()) {
+        return existing.get();
+      }
+      SimpleEntityManager entityManager =
+          new SimpleEntityManager(this, dataAccess.operations(), false);
+      transaction.registerSynchronization(
+          new TransactionSynchronization() {
+            @Override
+            public void beforeCommit(boolean readOnly) {
+              if (entityManager.flushMode() == FlushMode.COMMIT) {
+                entityManager.flush();
+              }
+            }
+
+            @Override
+            public void afterCompletion(boolean committed) {
+              entityManager.close();
+            }
+          });
+      transaction.setResource(EntityManager.class, entityManager);
+      return entityManager;
+    }
+  }
+
+  /** Returns the EntityManager already bound to the active transaction, if any. */
+  public Optional<EntityManager> currentEntityManagerIfPresent() {
+    Optional<TransactionContext> current = dataAccess.currentTransaction();
+    if (current == null || current.isEmpty()) {
+      return Optional.empty();
+    }
+    Optional<EntityManager> existing = current.get().getResource(EntityManager.class);
+    return existing == null ? Optional.empty() : existing;
   }
 
   public EntityManager createEntityManager(io.nova.data.DataSession session) {

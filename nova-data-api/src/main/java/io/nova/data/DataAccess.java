@@ -21,6 +21,13 @@ public interface DataAccess extends AutoCloseable {
     return sql();
   }
 
+  /**
+   * Returns the transaction context active on the current thread/task, if a transaction is active.
+   */
+  default Optional<TransactionContext> currentTransaction() {
+    return Optional.empty();
+  }
+
   DataTransaction transaction();
 
   default <T> Optional<T> queryOne(String sql, RowMapper<T> mapper, Object... params) {
