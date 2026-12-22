@@ -5,6 +5,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.library.dependencies.SlicesRuleDefinition;
 
 @AnalyzeClasses(packages = "io.nova")
 class ArchitectureTest {
@@ -100,8 +101,7 @@ class ArchitectureTest {
               "io.nova.http..",
               "io.nova.json..",
               "io.nova.security..",
-              "io.nova.jdbc..",
-              "io.nova.transaction..",
+              "io.nova.data..",
               "io.nova.starter..",
               "com.fasterxml..",
               "com.sun.net.httpserver..",
@@ -210,4 +210,110 @@ class ArchitectureTest {
           .should()
           .dependOnClassesThat()
           .resideInAnyPackage("com.sun.net.httpserver..");
+
+  @ArchTest
+  static final ArchRule dataIsIndependentFromWebAndRuntime =
+      noClasses()
+          .that()
+          .resideInAPackage("io.nova.data..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "io.nova.core..",
+              "io.nova.di..",
+              "io.nova.config..",
+              "io.nova.web..",
+              "io.nova.router..",
+              "io.nova.http..",
+              "io.nova.json..",
+              "io.nova.starter..",
+              "com.fasterxml..",
+              "com.sun.net.httpserver..",
+              "io.netty..",
+              "org.yaml.snakeyaml..");
+
+  @ArchTest
+  static final ArchRule dataApiIsLowestLayer =
+      noClasses()
+          .that()
+          .resideInAPackage("io.nova.data")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "io.nova.data.jdbc..",
+              "io.nova.data.orm..",
+              "io.nova.data.query..",
+              "io.nova.data.mapping..",
+              "io.nova.data.repository..",
+              "io.nova.data.pool..",
+              "io.nova.data.dialect..",
+              "io.nova.data.starter..",
+              "io.nova.data.processor..");
+
+  @ArchTest
+  static final ArchRule dataJdbcDoesNotDependOnHigherLayers =
+      noClasses()
+          .that()
+          .resideInAPackage("io.nova.data.jdbc..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "io.nova.data.orm..",
+              "io.nova.data.query..",
+              "io.nova.data.repository..",
+              "io.nova.data.pool..",
+              "io.nova.data.starter..",
+              "io.nova.data.processor..")
+          .allowEmptyShould(true);
+
+  @ArchTest
+  static final ArchRule dataOrmDoesNotDependOnJdbcOrRepository =
+      noClasses()
+          .that()
+          .resideInAPackage("io.nova.data.orm..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "io.nova.data.jdbc..",
+              "io.nova.data.repository..",
+              "io.nova.data.starter..",
+              "io.nova.data.processor..")
+          .allowEmptyShould(true);
+
+  @ArchTest
+  static final ArchRule onlyDataDialectMysqlUsesMySqlDriver =
+      noClasses()
+          .that()
+          .resideOutsideOfPackage("io.nova.data.dialect.mysql..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage("com.mysql..");
+
+  @ArchTest
+  static final ArchRule validationIsIndependent =
+      noClasses()
+          .that()
+          .resideInAPackage("io.nova.validation..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "io.nova.core..",
+              "io.nova.di..",
+              "io.nova.config..",
+              "io.nova.web..",
+              "io.nova.router..",
+              "io.nova.http..",
+              "io.nova.json..",
+              "io.nova.data..",
+              "io.nova.starter..",
+              "com.fasterxml..",
+              "com.sun.net.httpserver..",
+              "io.netty..");
+
+  @ArchTest
+  static final ArchRule noPackageCyclesWithinNova =
+      SlicesRuleDefinition.slices()
+          .matching("io.nova.(*)..")
+          .should()
+          .beFreeOfCycles();
 }
