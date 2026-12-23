@@ -3,11 +3,11 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
-  <parent><groupId>io.github.doubleyeh</groupId><artifactId>nova-framework</artifactId><version>0.1.0-SNAPSHOT</version></parent>
-  <artifactId>nova-data-mapping</artifactId>
+  <parent><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-framework</artifactId><version>0.1.0-SNAPSHOT</version></parent>
+  <artifactId>lithe-data-mapping</artifactId>
   <name>NOVA Data Mapping</name>
   <dependencies>
-    <dependency><groupId>io.github.doubleyeh</groupId><artifactId>nova-data-api</artifactId></dependency>
+    <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-data-api</artifactId></dependency>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter-api</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter-engine</artifactId><scope>test</scope></dependency>
   </dependencies>

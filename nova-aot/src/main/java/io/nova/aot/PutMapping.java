@@ -5,9 +5,9 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/** Binds a controller method parameter from a route path parameter. */
+/** Maps a controller method to an HTTP PUT route at compile time. */
 @Retention(RetentionPolicy.RUNTIME)
-@Target(ElementType.PARAMETER)
-public @interface PathParam {
-  String value();
+@Target(ElementType.METHOD)
+public @interface PutMapping {
+  String value() default "";
 }

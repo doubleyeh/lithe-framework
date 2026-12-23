@@ -4,11 +4,11 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent>
-    <groupId>io.github.doubleyeh</groupId>
-    <artifactId>nova-framework</artifactId>
+    <groupId>io.github.doubleyeh.lithe</groupId>
+    <artifactId>lithe-framework</artifactId>
     <version>0.1.0-SNAPSHOT</version>
   </parent>
-  <artifactId>nova-validation</artifactId>
+  <artifactId>lithe-validation</artifactId>
   <name>NOVA Validation Annotations</name>
   <dependencies>
     <dependency>

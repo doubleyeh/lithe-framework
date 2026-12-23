@@ -5,7 +5,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/** Selects the constructor to use for compile-time generated bean creation. */
+/** Selects the constructor used for compile-time dependency injection. */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.CONSTRUCTOR)
-public @interface Inject {}
+public @interface Autowired {}

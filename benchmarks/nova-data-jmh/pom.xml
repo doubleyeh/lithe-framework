@@ -4,8 +4,8 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>io.github.doubleyeh</groupId>
-  <artifactId>nova-data-jmh</artifactId>
+  <groupId>io.github.doubleyeh.lithe</groupId>
+  <artifactId>lithe-data-jmh</artifactId>
   <version>0.1.0-SNAPSHOT</version>
   <packaging>jar</packaging>
   <name>NOVA Data JMH Benchmarks</name>
@@ -18,28 +18,28 @@
 
   <dependencies>
     <dependency>
-      <groupId>io.github.doubleyeh</groupId>
-      <artifactId>nova-data-api</artifactId>
+      <groupId>io.github.doubleyeh.lithe</groupId>
+      <artifactId>lithe-data-api</artifactId>
       <version>0.1.0-SNAPSHOT</version>
     </dependency>
     <dependency>
-      <groupId>io.github.doubleyeh</groupId>
-      <artifactId>nova-data-dialect-mysql</artifactId>
+      <groupId>io.github.doubleyeh.lithe</groupId>
+      <artifactId>lithe-data-dialect-mysql</artifactId>
       <version>0.1.0-SNAPSHOT</version>
     </dependency>
     <dependency>
-      <groupId>io.github.doubleyeh</groupId>
-      <artifactId>nova-data-jdbc</artifactId>
+      <groupId>io.github.doubleyeh.lithe</groupId>
+      <artifactId>lithe-data-jdbc</artifactId>
       <version>0.1.0-SNAPSHOT</version>
     </dependency>
     <dependency>
-      <groupId>io.github.doubleyeh</groupId>
-      <artifactId>nova-data-orm</artifactId>
+      <groupId>io.github.doubleyeh.lithe</groupId>
+      <artifactId>lithe-data-orm</artifactId>
       <version>0.1.0-SNAPSHOT</version>
     </dependency>
     <dependency>
-      <groupId>io.github.doubleyeh</groupId>
-      <artifactId>nova-data-pool</artifactId>
+      <groupId>io.github.doubleyeh.lithe</groupId>
+      <artifactId>lithe-data-pool</artifactId>
       <version>0.1.0-SNAPSHOT</version>
     </dependency>
     <dependency>

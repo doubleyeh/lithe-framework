@@ -145,35 +145,30 @@ class StarterAotIntegrationTest {
             "com/example/aot/HelloController.java",
             """
             package com.example.aot;
-            import io.nova.aot.Body;
-            import io.nova.aot.Controller;
-            import io.nova.aot.Header;
-            import io.nova.aot.PathParam;
-            import io.nova.aot.QueryParam;
-            import io.nova.aot.Route;
+            import io.nova.aot.*;
             import io.nova.common.HttpMethod;
             import java.util.Map;
-            @Controller("/api")
+            @RestController("/api")
             public class HelloController {
               private final GreetingService service;
               public HelloController(GreetingService service) {
                 this.service = service;
               }
-              @Route(method = HttpMethod.GET, path = "/hello/{name}")
+              @GetMapping("/hello/{name}")
               public Map<String, Object> hello(
-                  @PathParam("name") String name,
-                  @QueryParam("punct") String punct,
-                  @Header("X-Tag") String tag) {
+                  @PathVariable("name") String name,
+                  @RequestParam("punct") String punct,
+                  @RequestHeader("X-Tag") String tag) {
                 return Map.of(
                     "message", service.greet(name) + (punct == null ? "" : punct),
                     "tag", tag == null ? "" : tag);
               }
-              @Route(method = HttpMethod.GET, path = "/number/{n}")
-              public Map<String, Object> number(@PathParam("n") int n) {
+              @GetMapping("/number/{n}")
+              public Map<String, Object> number(@PathVariable("n") int n) {
                 return Map.of("n", n);
               }
-              @Route(method = HttpMethod.POST, path = "/echo")
-              public Map<String, Object> echo(@Body EchoRequest body) {
+              @PostMapping("/echo")
+              public Map<String, Object> echo(@RequestBody EchoRequest body) {
                 return Map.of("value", body.value());
               }
             }
@@ -255,12 +250,10 @@ class StarterAotIntegrationTest {
             "com/example/bad/BadController.java",
             """
             package com.example.bad;
-            import io.nova.aot.Controller;
-            import io.nova.aot.Route;
-            import io.nova.common.HttpMethod;
-            @Controller("/bad")
+            import io.nova.aot.*;
+            @RestController("/bad")
             public class BadController {
-              @Route(method = HttpMethod.GET, path = "/x")
+              @GetMapping("/x")
               public String x(String missing) {
                 return "x";
               }
@@ -273,6 +266,6 @@ class StarterAotIntegrationTest {
             .anyMatch(
                 d ->
                     d.getKind() == Diagnostic.Kind.ERROR
-                        && d.getMessage(null).contains("requires @PathParam")));
+                        && d.getMessage(null).contains("requires @PathVariable")));
   }
 }

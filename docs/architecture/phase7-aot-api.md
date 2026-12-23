@@ -9,16 +9,17 @@ Status: Implemented and verified (no GraalVM Native Image installation required 
 
 ## Annotations (`io.nova.aot`)
 
-- `@Component(name, qualifiers, scope, lazy, order, dependsOn)` — generates a `BeanDefinition`.
-- `@Controller("/basePath")` — generates a bean definition and route registrar for `@Route` methods.
-- `@Route(method = HttpMethod.GET, path = "/path")` — controller method route mapping.
-- `@Inject` — selects a constructor when multiple constructors exist.
+Spring-Boot-style annotations drive compile-time generation:
+
+- Bean stereotypes: `@Component`, `@Service`, `@Repository`, `@RestController` (all accept `name`, `qualifiers`, `scope`, `lazy`, `order`, `dependsOn`; `@RestController` additionally accepts `value` as base path).
+- Route mappings: `@RequestMapping(value, method)` (class or method), `@GetMapping`, `@PostMapping`, `@PutMapping`, `@PatchMapping`, `@DeleteMapping` (method, `value` path).
+- Constructor selection: `@Autowired` — selects a constructor when multiple constructors exist.
 - `@PostConstruct` / `@PreDestroy` — no-arg lifecycle callbacks emitted into generated definition.
-- Parameter bindings: `@PathParam`, `@QueryParam`, `@Header`, `@Body`; controller parameters may also be `RequestContext` / `ResponseContext`.
+- Parameter bindings: `@PathVariable("name")`, `@RequestParam(value, required, defaultValue)`, `@RequestHeader("name")`, `@RequestBody`; controller parameters may also be `RequestContext` / `ResponseContext`.
 
 ## Generated output
 
-For each `@Component` / `@Controller`:
+For each `@Component` / `@Service` / `@Repository` / `@RestController`:
 - `<Type>_NovaBeanDefinition implements AotBeanDefinitionProvider`
   - explicit name/qualifiers/scope/lazy/order/dependsOn
   - generated `BeanCreator` resolves constructor parameters directly via `BeanFactory` (class, `@Qualifier`, or generated `TypeRef` for generic injection), constructs with `new Type(args)` (no runtime constructor reflection)
@@ -29,7 +30,7 @@ For each bean declaring `@Transactional` (`io.nova.data.Transactional`) methods:
 - `<Type>_NovaBeanDefinition` creator instantiates the proxy instead of the target, resolving `DataAccess` via `factory.getBean(DataAccess.class)` or, when `@Transactional(dataSource = "name")` is set, `factory.getBean(DataAccess.class, "name")`
 - class/method-level attributes (`propagation`, `isolation`, `readOnly`, `timeoutMillis`, `rollbackFor`, `noRollbackFor`) are emitted into `TransactionDefinition`; target class must not be final, transactional methods must not be private/static/final/native
 
-For each `@Controller` with routes:
+For each `@RestController` with mapping methods:
 - `<Type>_NovaRoutes implements AotRouteRegistrar`
   - generated `RouteDefinition` with deterministic route id
   - generated handler obtains controller from `BeanFactory`, binds path/query/header/body parameters, converts primitive types with `AotBindings` (invalid/missing -> `NovaWebException(INVALID_PARAMETER)` -> HTTP 400), invokes controller method; non-void return serialized with `ResponseContext.json`

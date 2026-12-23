@@ -1,15 +1,22 @@
 package io.nova.aot.processor;
 
-import io.nova.aot.Body;
+import io.nova.aot.Autowired;
 import io.nova.aot.Component;
-import io.nova.aot.Controller;
-import io.nova.aot.Header;
-import io.nova.aot.Inject;
-import io.nova.aot.PathParam;
+import io.nova.aot.DeleteMapping;
+import io.nova.aot.GetMapping;
+import io.nova.aot.PatchMapping;
+import io.nova.aot.PathVariable;
 import io.nova.aot.PostConstruct;
+import io.nova.aot.PostMapping;
 import io.nova.aot.PreDestroy;
-import io.nova.aot.QueryParam;
-import io.nova.aot.Route;
+import io.nova.aot.PutMapping;
+import io.nova.aot.Repository;
+import io.nova.aot.RequestBody;
+import io.nova.aot.RequestHeader;
+import io.nova.aot.RequestMapping;
+import io.nova.aot.RequestParam;
+import io.nova.aot.RestController;
+import io.nova.aot.Service;
 import io.nova.data.Transactional;
 import io.nova.validation.Valid;
 import java.io.IOException;
@@ -46,8 +53,15 @@ import javax.tools.StandardLocation;
 /** Compile-time generator for bean definitions, controller routes and AOT indexes. */
 @SupportedAnnotationTypes({
   "io.nova.aot.Component",
-  "io.nova.aot.Controller",
-  "io.nova.aot.Route",
+  "io.nova.aot.Service",
+  "io.nova.aot.Repository",
+  "io.nova.aot.RestController",
+  "io.nova.aot.RequestMapping",
+  "io.nova.aot.GetMapping",
+  "io.nova.aot.PostMapping",
+  "io.nova.aot.PutMapping",
+  "io.nova.aot.PatchMapping",
+  "io.nova.aot.DeleteMapping",
   "io.nova.validation.Valid",
   "io.nova.data.Transactional"
 })
@@ -66,28 +80,38 @@ public final class AotProcessor extends AbstractProcessor {
   @Override
   public boolean process(Set<? extends TypeElement> annotations, RoundEnvironment roundEnv) {
     for (Element element : roundEnv.getElementsAnnotatedWith(Component.class)) {
-      if (element instanceof TypeElement type) {
-        processType(type);
-      }
+      if (element instanceof TypeElement type) processType(type);
     }
-    for (Element element : roundEnv.getElementsAnnotatedWith(Controller.class)) {
-      if (element instanceof TypeElement type) {
-        processType(type);
-      }
+    for (Element element : roundEnv.getElementsAnnotatedWith(Service.class)) {
+      if (element instanceof TypeElement type) processType(type);
     }
-    for (Element element : roundEnv.getElementsAnnotatedWith(Route.class)) {
-      Element enclosing = element.getEnclosingElement();
-      if (!(enclosing instanceof TypeElement owner)
-          || owner.getAnnotation(Controller.class) == null) {
-        error("@Route methods must be declared inside a @Controller class", element);
+    for (Element element : roundEnv.getElementsAnnotatedWith(Repository.class)) {
+      if (element instanceof TypeElement type) processType(type);
+    }
+    for (Element element : roundEnv.getElementsAnnotatedWith(RestController.class)) {
+      if (element instanceof TypeElement type) processType(type);
+    }
+    for (Class<? extends java.lang.annotation.Annotation> mapping :
+        List.of(
+            RequestMapping.class,
+            GetMapping.class,
+            PostMapping.class,
+            PutMapping.class,
+            PatchMapping.class,
+            DeleteMapping.class)) {
+      for (Element element : roundEnv.getElementsAnnotatedWith(mapping)) {
+        if (element.getEnclosingElement() instanceof TypeElement owner
+            && owner.getAnnotation(RestController.class) == null) {
+          error("mapping methods must be declared inside a @RestController class", element);
+        }
       }
     }
     for (Element element : roundEnv.getElementsAnnotatedWith(Transactional.class)) {
       Element owner = element instanceof TypeElement ? element : element.getEnclosingElement();
-      if (owner instanceof TypeElement type
-          && type.getAnnotation(Component.class) == null
-          && type.getAnnotation(Controller.class) == null) {
-        error("@Transactional requires a @Component or @Controller bean class", element);
+      if (owner instanceof TypeElement type && beanAttrs(type) == null) {
+        error(
+            "@Transactional requires a @Component/@Service/@Repository/@RestController bean class",
+            element);
       }
     }
     if (roundEnv.processingOver()) {
@@ -96,13 +120,66 @@ public final class AotProcessor extends AbstractProcessor {
     return true;
   }
 
+  /** Unified view over the Spring-Boot-style bean stereotype annotations. */
+  private record BeanAttrs(
+      String name,
+      List<String> qualifiers,
+      String scope,
+      boolean lazy,
+      int order,
+      List<String> dependsOn) {}
+
+  private static BeanAttrs beanAttrs(TypeElement type) {
+    Component component = type.getAnnotation(Component.class);
+    if (component != null) {
+      return new BeanAttrs(
+          component.name(),
+          List.of(component.qualifiers()),
+          component.scope().name(),
+          component.lazy(),
+          component.order(),
+          List.of(component.dependsOn()));
+    }
+    Service service = type.getAnnotation(Service.class);
+    if (service != null) {
+      return new BeanAttrs(
+          service.name(),
+          List.of(service.qualifiers()),
+          service.scope().name(),
+          service.lazy(),
+          service.order(),
+          List.of(service.dependsOn()));
+    }
+    Repository repository = type.getAnnotation(Repository.class);
+    if (repository != null) {
+      return new BeanAttrs(
+          repository.name(),
+          List.of(repository.qualifiers()),
+          repository.scope().name(),
+          repository.lazy(),
+          repository.order(),
+          List.of(repository.dependsOn()));
+    }
+    RestController rest = type.getAnnotation(RestController.class);
+    if (rest != null) {
+      return new BeanAttrs(
+          rest.name(),
+          List.of(rest.qualifiers()),
+          rest.scope().name(),
+          rest.lazy(),
+          rest.order(),
+          List.of(rest.dependsOn()));
+    }
+    return null;
+  }
+
   private void processType(TypeElement type) {
     String fqn = type.getQualifiedName().toString();
     if (!processedTypes.add(fqn)) {
       return;
     }
     if (type.getKind() != ElementKind.CLASS && type.getKind() != ElementKind.RECORD) {
-      error("@Component/@Controller can only be applied to classes or records", type);
+      error("AOT bean annotations can only be applied to classes or records", type);
       return;
     }
     if (type.getModifiers().contains(Modifier.ABSTRACT)) {
@@ -115,22 +192,22 @@ public final class AotProcessor extends AbstractProcessor {
     }
     reflectionTypes.add(fqn);
     generateBeanDefinition(type);
-    if (type.getAnnotation(Controller.class) != null) {
+    if (type.getAnnotation(RestController.class) != null) {
       generateRoutes(type);
     }
   }
 
   private void generateBeanDefinition(TypeElement type) {
-    Component component = type.getAnnotation(Component.class);
+    BeanAttrs attrs = beanAttrs(type);
     String beanName =
-        component != null && !component.name().isBlank()
-            ? component.name()
+        attrs != null && !attrs.name().isBlank()
+            ? attrs.name()
             : type.getQualifiedName().toString();
-    List<String> qualifiers = component == null ? List.of() : List.of(component.qualifiers());
-    String scope = component == null ? "SINGLETON" : component.scope().name();
-    boolean lazy = component != null && component.lazy();
-    int order = component == null ? 0 : component.order();
-    List<String> dependsOn = component == null ? List.of() : List.of(component.dependsOn());
+    List<String> qualifiers = attrs == null ? List.of() : attrs.qualifiers();
+    String scope = attrs == null ? "SINGLETON" : attrs.scope();
+    boolean lazy = attrs != null && attrs.lazy();
+    int order = attrs == null ? 0 : attrs.order();
+    List<String> dependsOn = attrs == null ? List.of() : attrs.dependsOn();
 
     List<ConstructorParam> params = constructorParameters(type);
     if (params == null) {
@@ -574,9 +651,9 @@ public final class AotProcessor extends AbstractProcessor {
       selected = constructors.get(0);
     } else {
       for (ExecutableElement constructor : constructors) {
-        if (constructor.getAnnotation(Inject.class) != null) {
+        if (constructor.getAnnotation(Autowired.class) != null) {
           if (selected != null) {
-            error("multiple @Inject constructors on " + type.getQualifiedName(), type);
+            error("multiple @Autowired constructors on " + type.getQualifiedName(), type);
             return null;
           }
           selected = constructor;
@@ -586,7 +663,7 @@ public final class AotProcessor extends AbstractProcessor {
     if (selected == null) {
       error(
           type.getQualifiedName()
-              + " must have a single constructor or one constructor annotated @Inject",
+              + " must have a single constructor or one constructor annotated @Autowired",
           type);
       return null;
     }
@@ -670,16 +747,37 @@ public final class AotProcessor extends AbstractProcessor {
     return found.isEmpty() ? null : found.get(0);
   }
 
+  private record RouteMapping(io.nova.common.HttpMethod method, String path) {}
+
+  private static RouteMapping methodMapping(ExecutableElement method) {
+    GetMapping get = method.getAnnotation(GetMapping.class);
+    if (get != null) return new RouteMapping(io.nova.common.HttpMethod.GET, get.value());
+    PostMapping post = method.getAnnotation(PostMapping.class);
+    if (post != null) return new RouteMapping(io.nova.common.HttpMethod.POST, post.value());
+    PutMapping put = method.getAnnotation(PutMapping.class);
+    if (put != null) return new RouteMapping(io.nova.common.HttpMethod.PUT, put.value());
+    PatchMapping patch = method.getAnnotation(PatchMapping.class);
+    if (patch != null) return new RouteMapping(io.nova.common.HttpMethod.PATCH, patch.value());
+    DeleteMapping delete = method.getAnnotation(DeleteMapping.class);
+    if (delete != null) return new RouteMapping(io.nova.common.HttpMethod.DELETE, delete.value());
+    RequestMapping request = method.getAnnotation(RequestMapping.class);
+    if (request != null) return new RouteMapping(request.method(), request.value());
+    return null;
+  }
+
   private void generateRoutes(TypeElement controller) {
-    Controller controllerAnnotation = controller.getAnnotation(Controller.class);
-    String basePath = controllerAnnotation == null ? "" : controllerAnnotation.value();
+    RestController rest = controller.getAnnotation(RestController.class);
+    RequestMapping classMapping = controller.getAnnotation(RequestMapping.class);
+    String restPath = rest == null ? "" : rest.value();
+    String basePath =
+        !restPath.isEmpty() ? restPath : (classMapping == null ? "" : classMapping.value());
     if (!basePath.isEmpty() && !basePath.startsWith("/")) {
-      error("@Controller path must start with '/': " + basePath, controller);
+      error("@RestController/@RequestMapping path must start with '/': " + basePath, controller);
       return;
     }
     List<ExecutableElement> routeMethods = new ArrayList<>();
     for (ExecutableElement method : ElementFilter.methodsIn(controller.getEnclosedElements())) {
-      if (method.getAnnotation(Route.class) != null) {
+      if (methodMapping(method) != null) {
         routeMethods.add(method);
       }
     }
@@ -710,11 +808,11 @@ public final class AotProcessor extends AbstractProcessor {
     for (ExecutableElement method : routeMethods) {
       if (method.getModifiers().contains(Modifier.PRIVATE)
           || method.getModifiers().contains(Modifier.STATIC)) {
-        error("@Route method must be non-private and non-static", method);
+        error("mapping method must be non-private and non-static", method);
         continue;
       }
-      Route route = method.getAnnotation(Route.class);
-      String routePath = combinePaths(basePath, route.path(), controller);
+      RouteMapping mapping = methodMapping(method);
+      String routePath = combinePaths(basePath, mapping.path(), controller);
       if (routePath == null) {
         continue;
       }
@@ -765,7 +863,7 @@ public final class AotProcessor extends AbstractProcessor {
           .append("    registrar.accept(\n")
           .append("        new io.nova.router.RouteDefinition(\n")
           .append("            io.nova.common.HttpMethod.")
-          .append(route.method().name())
+          .append(mapping.method().name())
           .append(",\n")
           .append("            ")
           .append(quote(routePath))
@@ -803,15 +901,15 @@ public final class AotProcessor extends AbstractProcessor {
   }
 
   private String bindRouteParameter(VariableElement parameter, ExecutableElement method) {
-    PathParam pathParam = parameter.getAnnotation(PathParam.class);
-    QueryParam queryParam = parameter.getAnnotation(QueryParam.class);
-    Header header = parameter.getAnnotation(Header.class);
-    Body body = parameter.getAnnotation(Body.class);
+    PathVariable pathVar = parameter.getAnnotation(PathVariable.class);
+    RequestParam requestParam = parameter.getAnnotation(RequestParam.class);
+    RequestHeader requestHeader = parameter.getAnnotation(RequestHeader.class);
+    RequestBody requestBody = parameter.getAnnotation(RequestBody.class);
     int annotations =
-        (pathParam != null ? 1 : 0)
-            + (queryParam != null ? 1 : 0)
-            + (header != null ? 1 : 0)
-            + (body != null ? 1 : 0);
+        (pathVar != null ? 1 : 0)
+            + (requestParam != null ? 1 : 0)
+            + (requestHeader != null ? 1 : 0)
+            + (requestBody != null ? 1 : 0);
     if (annotations > 1) {
       error("route parameter must have at most one binding annotation", parameter);
       return null;
@@ -826,13 +924,13 @@ public final class AotProcessor extends AbstractProcessor {
         return "response";
       }
       error(
-          "route parameter requires @PathParam, @QueryParam, @Header, @Body or web context type",
+          "route parameter requires @PathVariable, @RequestParam, @RequestHeader, @RequestBody or web context type",
           parameter);
       return null;
     }
-    if (body != null) {
+    if (requestBody != null) {
       if (type.getKind() != TypeKind.DECLARED) {
-        error("@Body parameter must be a declared type", parameter);
+        error("@RequestBody parameter must be a declared type", parameter);
         return null;
       }
       addReflectionType(type);
@@ -841,20 +939,22 @@ public final class AotProcessor extends AbstractProcessor {
         return "request.jsonBody(" + typeName + ".class)";
       }
       if (typeName.contains("?")) {
-        error("wildcard @Body type is not supported", parameter);
+        error("wildcard @RequestBody type is not supported", parameter);
         return null;
       }
       return "request.jsonBody(new io.nova.json.TypeRef<" + typeName + ">() {})";
     }
-    if (queryParam != null) {
-      String name = queryParam.value();
+    if (requestParam != null) {
+      String name = requestParam.value();
       String rawExpression = "request.queryParam(" + quote(name) + ")";
-      boolean required = queryParam.required();
-      String defaultValue = queryParam.defaultValue();
-      boolean hasDefault = !QueryParam.NO_DEFAULT.equals(defaultValue);
+      boolean required = requestParam.required();
+      String defaultValue = requestParam.defaultValue();
+      boolean hasDefault = !RequestParam.NO_DEFAULT.equals(defaultValue);
       if (!hasDefault && !required && isPrimitive(typeName)) {
         error(
-            "@QueryParam of primitive type " + typeName + " requires defaultValue or required=true",
+            "@RequestParam of primitive type "
+                + typeName
+                + " requires defaultValue or required=true",
             parameter);
         return null;
       }
@@ -864,11 +964,11 @@ public final class AotProcessor extends AbstractProcessor {
     }
     String name;
     String rawExpression;
-    if (pathParam != null) {
-      name = pathParam.value();
+    if (pathVar != null) {
+      name = pathVar.value();
       rawExpression = "request.pathParam(" + quote(name) + ")";
-    } else if (header != null) {
-      name = header.value();
+    } else if (requestHeader != null) {
+      name = requestHeader.value();
       rawExpression = "request.header(" + quote(name) + ")";
     } else {
       return null;
@@ -941,7 +1041,7 @@ public final class AotProcessor extends AbstractProcessor {
 
   private String combinePaths(String base, String path, TypeElement controller) {
     if (path != null && !path.isEmpty() && !path.startsWith("/")) {
-      error("@Route path must start with '/': " + path, controller);
+      error("mapping path must start with '/': " + path, controller);
       return null;
     }
     if (base.isEmpty() && (path == null || path.isEmpty())) {

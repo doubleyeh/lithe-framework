@@ -102,10 +102,10 @@ class ValidationProcessorTest {
         import io.nova.aot.*;
         import io.nova.common.HttpMethod;
         import io.nova.validation.Valid;
-        @Controller("/api")
+        @RestController("/api")
         public class C {
-          @Route(method=HttpMethod.POST, path="/echo")
-          public String echo(@Body @Valid Req req) { return req.name(); }
+          @PostMapping("/echo")
+          public String echo(@RequestBody @Valid Req req) { return req.name(); }
         }
         """);
 

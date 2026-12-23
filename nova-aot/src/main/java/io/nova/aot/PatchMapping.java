@@ -5,9 +5,9 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/** Marks a route controller and optional base path for compile-time route generation. */
+/** Maps a controller method to an HTTP PATCH route at compile time. */
 @Retention(RetentionPolicy.RUNTIME)
-@Target(ElementType.TYPE)
-public @interface Controller {
+@Target(ElementType.METHOD)
+public @interface PatchMapping {
   String value() default "";
 }

@@ -4,30 +4,30 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent>
-    <groupId>io.github.doubleyeh</groupId>
-    <artifactId>nova-framework</artifactId>
+    <groupId>io.github.doubleyeh.lithe</groupId>
+    <artifactId>lithe-framework</artifactId>
     <version>0.1.0-SNAPSHOT</version>
   </parent>
-  <artifactId>nova-validation-processor</artifactId>
+  <artifactId>lithe-validation-processor</artifactId>
   <name>NOVA Compile-time Validation Processor</name>
   <dependencies>
     <dependency>
-      <groupId>io.github.doubleyeh</groupId>
-      <artifactId>nova-validation</artifactId>
+      <groupId>io.github.doubleyeh.lithe</groupId>
+      <artifactId>lithe-validation</artifactId>
     </dependency>
     <dependency>
-      <groupId>io.github.doubleyeh</groupId>
-      <artifactId>nova-aot</artifactId>
+      <groupId>io.github.doubleyeh.lithe</groupId>
+      <artifactId>lithe-aot</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
-      <groupId>io.github.doubleyeh</groupId>
-      <artifactId>nova-aot-processor</artifactId>
+      <groupId>io.github.doubleyeh.lithe</groupId>
+      <artifactId>lithe-aot-processor</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
-      <groupId>io.github.doubleyeh</groupId>
-      <artifactId>nova-common</artifactId>
+      <groupId>io.github.doubleyeh.lithe</groupId>
+      <artifactId>lithe-common</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>

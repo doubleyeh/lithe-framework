@@ -4,13 +4,13 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>io.github.doubleyeh</groupId>
-  <artifactId>nova-framework</artifactId>
+  <groupId>io.github.doubleyeh.lithe</groupId>
+  <artifactId>lithe-framework</artifactId>
   <version>0.1.0-SNAPSHOT</version>
   <packaging>pom</packaging>
 
-  <name>NOVA Framework</name>
-  <description>NOVA Framework build parent and aggregator</description>
+  <name>LITHE Framework</name>
+  <description>LITHE Framework — lightweight, compile-time-first Java web and ORM framework</description>
   <url>https://github.com/doubleyeh/nova-framework</url>
 
   <licenses>
@@ -100,8 +100,8 @@
   <dependencyManagement>
     <dependencies>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-bom</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-bom</artifactId>
         <version>${project.version}</version>
         <type>pom</type>
         <scope>import</scope>

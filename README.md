@@ -1,6 +1,6 @@
-# NOVA Framework
+# LITHE Framework
 
-> Java 21 + 编译期优先的轻量 Web/ORM 框架，零 Spring 依赖。下方是快速上手与当前功能状态；其后为完整架构规范。
+> Java 21 + 编译期优先的轻量 Web/ORM 框架，零 Spring 依赖，注解与开发体验对标 Spring Boot。Maven 坐标：`io.github.doubleyeh.lithe:lithe-*`。下方是快速上手与当前功能状态；其后为完整架构规范。
 
 ## 快速上手
 
@@ -11,7 +11,7 @@ mvn verify                 # 全量测试 + Spotless 格式检查 + 依赖分析
 mvn install -DskipTests    # 安装快照到本地仓库
 ```
 
-在应用中引入 `io.nova:nova-starter:0.1.0-SNAPSHOT`（BOM：`io.nova:nova-bom`）。
+在应用中引入 `io.github.doubleyeh.lithe:lithe-starter:0.1.0-SNAPSHOT`（BOM：`io.github.doubleyeh.lithe:lithe-bom`）。
 
 ### 最小 HTTP 应用
 

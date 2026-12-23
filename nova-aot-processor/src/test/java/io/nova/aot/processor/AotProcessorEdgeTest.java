@@ -167,11 +167,11 @@ class AotProcessorEdgeTest {
         import io.nova.aot.*;
         @Component public class Bad {
           public Bad() {}
-          @Inject public Bad(String s) {}
-          @Inject public Bad(int i) {}
+          @Autowired public Bad(String s) {}
+          @Autowired public Bad(int i) {}
         }
         """,
-        "multiple @Inject constructors");
+        "multiple @Autowired constructors");
     assertFails(
         """
         package com.example;
@@ -186,7 +186,7 @@ class AotProcessorEdgeTest {
         """
         package com.example;
         import io.nova.aot.*;
-        @Component public class Bad { @Inject private Bad() {} }
+        @Component public class Bad { @Autowired private Bad() {} }
         """,
         "constructor must not be private");
     assertFails(
@@ -243,17 +243,17 @@ class AotProcessorEdgeTest {
         package com.example;
         import io.nova.aot.*;
         public class Bad {
-          @Route(method = io.nova.common.HttpMethod.GET, path = "/x")
+          @GetMapping("/x")
           public String x() { return ""; }
         }
         """,
-        "must be declared inside a @Controller");
+        "must be declared inside a @RestController");
     assertFails(
         """
         package com.example;
         import io.nova.aot.*;
-        @Controller("api") public class Bad {
-          @Route(method = io.nova.common.HttpMethod.GET, path = "/x")
+        @RestController("api") public class Bad {
+          @GetMapping("/x")
           public String x() { return ""; }
         }
         """,
@@ -262,18 +262,18 @@ class AotProcessorEdgeTest {
         """
         package com.example;
         import io.nova.aot.*;
-        @Controller("/api") public class Bad {
-          @Route(method = io.nova.common.HttpMethod.GET, path = "x")
+        @RestController("/api") public class Bad {
+          @GetMapping("x")
           public String x() { return ""; }
         }
         """,
-        "@Route path must start with '/'");
+        "mapping path must start with '/'");
     assertFails(
         """
         package com.example;
         import io.nova.aot.*;
-        @Controller("/api") public class Bad {
-          @Route(method = io.nova.common.HttpMethod.GET, path = "/x")
+        @RestController("/api") public class Bad {
+          @GetMapping("/x")
           private String x() { return ""; }
         }
         """,
@@ -282,9 +282,9 @@ class AotProcessorEdgeTest {
         """
         package com.example;
         import io.nova.aot.*;
-        @Controller("/api") public class Bad {
-          @Route(method = io.nova.common.HttpMethod.GET, path = "/x")
-          public String x(@QueryParam("a") @Header("b") String v) { return v; }
+        @RestController("/api") public class Bad {
+          @GetMapping("/x")
+          public String x(@RequestParam("a") @RequestHeader("b") String v) { return v; }
         }
         """,
         "at most one binding annotation");
@@ -292,39 +292,39 @@ class AotProcessorEdgeTest {
         """
         package com.example;
         import io.nova.aot.*;
-        @Controller("/api") public class Bad {
-          @Route(method = io.nova.common.HttpMethod.GET, path = "/x")
+        @RestController("/api") public class Bad {
+          @GetMapping("/x")
           public String x(String v) { return v; }
         }
         """,
-        "requires @PathParam");
+        "requires @PathVariable");
     assertFails(
         """
         package com.example;
         import io.nova.aot.*;
-        @Controller("/api") public class Bad {
-          @Route(method = io.nova.common.HttpMethod.POST, path = "/x")
-          public String x(@Body int v) { return ""; }
+        @RestController("/api") public class Bad {
+          @PostMapping("/x")
+          public String x(@RequestBody int v) { return ""; }
         }
         """,
-        "@Body parameter must be a declared type");
+        "@RequestBody parameter must be a declared type");
     assertFails(
         """
         package com.example;
         import io.nova.aot.*;
-        @Controller("/api") public class Bad {
-          @Route(method = io.nova.common.HttpMethod.POST, path = "/x")
-          public String x(@Body java.util.List<?> v) { return ""; }
+        @RestController("/api") public class Bad {
+          @PostMapping("/x")
+          public String x(@RequestBody java.util.List<?> v) { return ""; }
         }
         """,
-        "wildcard @Body type");
+        "wildcard @RequestBody type");
     assertFails(
         """
         package com.example;
         import io.nova.aot.*;
-        @Controller("/api") public class Bad {
-          @Route(method = io.nova.common.HttpMethod.GET, path = "/x")
-          public String x(@QueryParam("d") java.util.Date d) { return ""; }
+        @RestController("/api") public class Bad {
+          @GetMapping("/x")
+          public String x(@RequestParam("d") java.util.Date d) { return ""; }
         }
         """,
         "unsupported route parameter type");
@@ -332,9 +332,9 @@ class AotProcessorEdgeTest {
         """
         package com.example;
         import io.nova.aot.*;
-        @Controller("/api") public class Bad {
-          @Route(method = io.nova.common.HttpMethod.GET, path = "/x")
-          public String x(@QueryParam(value = "n", required = false) int n) { return ""; }
+        @RestController("/api") public class Bad {
+          @GetMapping("/x")
+          public String x(@RequestParam(value = "n", required = false) int n) { return ""; }
         }
         """,
         "requires defaultValue or required=true");
@@ -491,7 +491,7 @@ class AotProcessorEdgeTest {
           public void work() {}
         }
         """,
-        "requires a @Component or @Controller bean class");
+        "@Transactional requires a @Component/@Service/@Repository/@RestController bean class");
   }
 
   @Test
@@ -515,29 +515,29 @@ class AotProcessorEdgeTest {
         import io.nova.web.RequestContext;
         import io.nova.web.ResponseContext;
         import io.nova.validation.Valid;
-        @Controller("/api")
+        @RestController("/api")
         public class Good {
           public record Req(@io.nova.validation.NotBlank String name) {}
-          @Route(method = HttpMethod.GET, path = "/x")
+          @GetMapping("/x")
           public String x(
-              @PathParam("p") String p,
-              @QueryParam("i") int i,
-              @QueryParam("l") Long l,
-              @QueryParam("d") double d,
-              @QueryParam("b") Boolean b,
-              @QueryParam(value = "o", required = false) String o,
-              @QueryParam(value = "oi", required = false) Integer oi,
-              @QueryParam(value = "di", defaultValue = "42") int di,
-              @QueryParam(value = "ds", defaultValue = "def") String ds,
-              @Header("h") String h,
+              @PathVariable("p") String p,
+              @RequestParam("i") int i,
+              @RequestParam("l") Long l,
+              @RequestParam("d") double d,
+              @RequestParam("b") Boolean b,
+              @RequestParam(value = "o", required = false) String o,
+              @RequestParam(value = "oi", required = false) Integer oi,
+              @RequestParam(value = "di", defaultValue = "42") int di,
+              @RequestParam(value = "ds", defaultValue = "def") String ds,
+              @RequestHeader("h") String h,
               RequestContext request,
               ResponseContext response) {
             return p;
           }
-          @Route(method = HttpMethod.POST, path = "/list")
-          public Object list(@Body java.util.List<String> names) { return names; }
-          @Route(method = HttpMethod.POST, path = "/v")
-          public Object valid(@Body @Valid Req req) { return req; }
+          @PostMapping("/list")
+          public Object list(@RequestBody java.util.List<String> names) { return names; }
+          @PostMapping("/v")
+          public Object valid(@RequestBody @Valid Req req) { return req; }
         }
         """;
     Result result = compile("com/example/Good.java", source);

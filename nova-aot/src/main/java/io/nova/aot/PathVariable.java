@@ -5,9 +5,9 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/** Binds a controller method parameter from a request header. */
+/** Binds a method parameter to a named path variable. */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.PARAMETER)
-public @interface Header {
-  String value();
+public @interface PathVariable {
+  String value() default "";
 }

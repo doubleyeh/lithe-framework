@@ -4,8 +4,8 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>io.github.doubleyeh</groupId>
-  <artifactId>nova-bom</artifactId>
+  <groupId>io.github.doubleyeh.lithe</groupId>
+  <artifactId>lithe-bom</artifactId>
   <version>0.1.0-SNAPSHOT</version>
   <packaging>pom</packaging>
 
@@ -27,28 +27,28 @@
   <dependencyManagement>
     <dependencies>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-common</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-common</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-di</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-di</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-config</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-config</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-config-yaml</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-config-yaml</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-config-processor</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-config-processor</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
@@ -57,103 +57,103 @@
         <version>${snakeyaml.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-router</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-router</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-http-api</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-http-api</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-json</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-json</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-core</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-core</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-json-jackson</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-json-jackson</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-http-jdk</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-http-jdk</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-web</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-web</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-security</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-security</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-data-api</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-data-api</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-data-dialect-api</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-data-dialect-api</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-data-dialect-mysql</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-data-dialect-mysql</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-data-dialect-postgresql</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-data-dialect-postgresql</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-data-mapping</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-data-mapping</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-data-jdbc</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-data-jdbc</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-data-pool</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-data-pool</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-data-query</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-data-query</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-data-orm</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-data-orm</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-data-repository</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-data-repository</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-data-processor</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-data-processor</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-data-starter</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-data-starter</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
@@ -177,33 +177,33 @@
         <version>${jbcrypt.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-observability</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-observability</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-aot</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-aot</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-aot-processor</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-aot-processor</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-validation</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-validation</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-validation-processor</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-validation-processor</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.github.doubleyeh</groupId>
-        <artifactId>nova-starter</artifactId>
+        <groupId>io.github.doubleyeh.lithe</groupId>
+        <artifactId>lithe-starter</artifactId>
         <version>${project.version}</version>
       </dependency>
 
