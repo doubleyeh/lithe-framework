@@ -106,8 +106,16 @@ class ArchitectureTest {
               "com.fasterxml..",
               "com.sun.net.httpserver..",
               "io.netty..",
-              "org.yaml.snakeyaml..",
-              "org.slf4j..");
+              "org.yaml.snakeyaml..");
+
+  @ArchTest
+  static final ArchRule onlyLoggingBridgeUsesSlf4j =
+      noClasses()
+          .that()
+          .resideOutsideOfPackage("io.nova.observability.logging..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage("org.slf4j..");
 
   @ArchTest
   static final ArchRule aotDoesNotDependOnHigherLevelModules =

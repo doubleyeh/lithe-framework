@@ -11,6 +11,7 @@
     <dependency><groupId>io.nova</groupId><artifactId>nova-config</artifactId></dependency>
     <dependency><groupId>io.nova</groupId><artifactId>nova-web</artifactId></dependency>
     <dependency><groupId>io.nova</groupId><artifactId>nova-core</artifactId></dependency>
+    <dependency><groupId>org.slf4j</groupId><artifactId>slf4j-api</artifactId><optional>true</optional></dependency>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter-api</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter-engine</artifactId><scope>test</scope></dependency>
       <dependency><groupId>io.nova</groupId><artifactId>nova-router</artifactId><scope>test</scope></dependency>

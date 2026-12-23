@@ -1,0 +1,32 @@
+package io.nova.observability;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import io.nova.observability.logging.NovaLogger;
+import io.nova.observability.logging.Slf4jLoggerFactory;
+import org.junit.jupiter.api.Test;
+
+class Slf4jLoggerFactoryTest {
+
+  @Test
+  void bridgesAllLevelsWithoutSlf4jBinding() {
+    Slf4jLoggerFactory factory = Slf4jLoggerFactory.INSTANCE;
+    NovaLogger logger = factory.getLogger("io.nova.test.slf4j");
+    assertNotNull(logger);
+    RuntimeException cause = new RuntimeException("boom");
+    assertDoesNotThrow(
+        () -> {
+          logger.debug("d");
+          logger.debug("d", cause);
+          logger.info("i");
+          logger.info("i", cause);
+          logger.warn("w");
+          logger.warn("w", cause);
+          logger.error("e");
+          logger.error("e", cause);
+        });
+    assertThrows(NullPointerException.class, () -> factory.getLogger(null));
+  }
+}

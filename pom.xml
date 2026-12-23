@@ -29,6 +29,7 @@
     <module>nova-security</module>
     <module>nova-data-dialect-api</module>
     <module>nova-data-dialect-mysql</module>
+    <module>nova-data-dialect-postgresql</module>
     <module>nova-data-api</module>
     <module>nova-data-mapping</module>
     <module>nova-data-query</module>
