@@ -9,8 +9,44 @@
   <version>0.1.0</version>
   <packaging>pom</packaging>
 
-  <name>NOVA Framework BOM</name>
-  <description>Central dependency version management for NOVA modules and third-party libraries</description>
+  <name>LITHE Framework BOM</name>
+  <description>Central dependency version management for LITHE modules and third-party libraries</description>
+  <url>https://github.com/doubleyeh/lithe-framework</url>
+
+  <licenses>
+    <license>
+      <name>Apache License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+
+  <developers>
+    <developer>
+      <id>doubleyeh</id>
+      <name>doubleyeh</name>
+      <url>https://github.com/doubleyeh</url>
+    </developer>
+  </developers>
+
+  <scm>
+    <connection>scm:git:https://github.com/doubleyeh/lithe-framework.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/doubleyeh/lithe-framework.git</developerConnection>
+    <url>https://github.com/doubleyeh/lithe-framework</url>
+  </scm>
+
+  <distributionManagement>
+    <repository>
+      <id>github</id>
+      <name>GitHub Packages</name>
+      <url>https://maven.pkg.github.com/doubleyeh/lithe-framework</url>
+    </repository>
+    <snapshotRepository>
+      <id>github</id>
+      <name>GitHub Packages Snapshots</name>
+      <url>https://maven.pkg.github.com/doubleyeh/lithe-framework</url>
+    </snapshotRepository>
+  </distributionManagement>
 
   <properties>
     <junit.version>5.12.2</junit.version>
