@@ -4,17 +4,17 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent>
-    <groupId>io.nova</groupId>
+    <groupId>io.github.doubleyeh</groupId>
     <artifactId>nova-framework</artifactId>
     <version>0.1.0-SNAPSHOT</version>
   </parent>
   <artifactId>nova-web</artifactId>
   <name>NOVA Web</name>
   <dependencies>
-    <dependency><groupId>io.nova</groupId><artifactId>nova-common</artifactId></dependency>
-    <dependency><groupId>io.nova</groupId><artifactId>nova-router</artifactId></dependency>
-    <dependency><groupId>io.nova</groupId><artifactId>nova-http-api</artifactId></dependency>
-    <dependency><groupId>io.nova</groupId><artifactId>nova-json</artifactId></dependency>
+    <dependency><groupId>io.github.doubleyeh</groupId><artifactId>nova-common</artifactId></dependency>
+    <dependency><groupId>io.github.doubleyeh</groupId><artifactId>nova-router</artifactId></dependency>
+    <dependency><groupId>io.github.doubleyeh</groupId><artifactId>nova-http-api</artifactId></dependency>
+    <dependency><groupId>io.github.doubleyeh</groupId><artifactId>nova-json</artifactId></dependency>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter-api</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter-engine</artifactId><scope>test</scope></dependency>
   </dependencies>

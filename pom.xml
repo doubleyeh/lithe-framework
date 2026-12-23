@@ -4,13 +4,49 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>io.nova</groupId>
+  <groupId>io.github.doubleyeh</groupId>
   <artifactId>nova-framework</artifactId>
   <version>0.1.0-SNAPSHOT</version>
   <packaging>pom</packaging>
 
   <name>NOVA Framework</name>
   <description>NOVA Framework build parent and aggregator</description>
+  <url>https://github.com/doubleyeh/nova-framework</url>
+
+  <licenses>
+    <license>
+      <name>Apache License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+
+  <developers>
+    <developer>
+      <id>doubleyeh</id>
+      <name>doubleyeh</name>
+      <url>https://github.com/doubleyeh</url>
+    </developer>
+  </developers>
+
+  <scm>
+    <connection>scm:git:https://github.com/doubleyeh/nova-framework.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/doubleyeh/nova-framework.git</developerConnection>
+    <url>https://github.com/doubleyeh/nova-framework</url>
+  </scm>
+
+  <distributionManagement>
+    <repository>
+      <id>github</id>
+      <name>GitHub Packages</name>
+      <url>https://maven.pkg.github.com/doubleyeh/nova-framework</url>
+    </repository>
+    <snapshotRepository>
+      <id>github</id>
+      <name>GitHub Packages Snapshots</name>
+      <url>https://maven.pkg.github.com/doubleyeh/nova-framework</url>
+    </snapshotRepository>
+  </distributionManagement>
 
   <modules>
     <module>nova-bom</module>
@@ -64,7 +100,7 @@
   <dependencyManagement>
     <dependencies>
       <dependency>
-        <groupId>io.nova</groupId>
+        <groupId>io.github.doubleyeh</groupId>
         <artifactId>nova-bom</artifactId>
         <version>${project.version}</version>
         <type>pom</type>
@@ -181,6 +217,32 @@
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-source-plugin</artifactId>
+        <version>3.3.1</version>
+        <executions>
+          <execution>
+            <id>attach-sources</id>
+            <goals><goal>jar-no-fork</goal></goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-javadoc-plugin</artifactId>
+        <version>3.11.2</version>
+        <configuration>
+          <doclint>none</doclint>
+          <quiet>true</quiet>
+        </configuration>
+        <executions>
+          <execution>
+            <id>attach-javadocs</id>
+            <goals><goal>jar</goal></goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-dependency-plugin</artifactId>
         <executions>
           <execution>
@@ -198,4 +260,27 @@
       </plugin>
     </plugins>
   </build>
+
+  <!-- 公开仓库（Maven Central 标准）发布时启用 GPG 签名：mvn -Prelease-gpg deploy -->
+  <profiles>
+    <profile>
+      <id>release-gpg</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-gpg-plugin</artifactId>
+            <version>3.2.7</version>
+            <executions>
+              <execution>
+                <id>sign-artifacts</id>
+                <phase>verify</phase>
+                <goals><goal>sign</goal></goals>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>
