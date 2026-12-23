@@ -6,7 +6,7 @@
 
   <groupId>io.github.doubleyeh.lithe</groupId>
   <artifactId>lithe-data-jmh</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
   <packaging>jar</packaging>
   <name>NOVA Data JMH Benchmarks</name>
 
@@ -20,27 +20,27 @@
     <dependency>
       <groupId>io.github.doubleyeh.lithe</groupId>
       <artifactId>lithe-data-api</artifactId>
-      <version>0.1.0</version>
+      <version>0.1.1</version>
     </dependency>
     <dependency>
       <groupId>io.github.doubleyeh.lithe</groupId>
       <artifactId>lithe-data-dialect-mysql</artifactId>
-      <version>0.1.0</version>
+      <version>0.1.1</version>
     </dependency>
     <dependency>
       <groupId>io.github.doubleyeh.lithe</groupId>
       <artifactId>lithe-data-jdbc</artifactId>
-      <version>0.1.0</version>
+      <version>0.1.1</version>
     </dependency>
     <dependency>
       <groupId>io.github.doubleyeh.lithe</groupId>
       <artifactId>lithe-data-orm</artifactId>
-      <version>0.1.0</version>
+      <version>0.1.1</version>
     </dependency>
     <dependency>
       <groupId>io.github.doubleyeh.lithe</groupId>
       <artifactId>lithe-data-pool</artifactId>
-      <version>0.1.0</version>
+      <version>0.1.1</version>
     </dependency>
     <dependency>
       <groupId>org.openjdk.jmh</groupId>
