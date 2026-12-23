@@ -3,7 +3,7 @@ package io.lithe.aot.processor;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.lithe.aot.AotRegistry;
-import io.lithe.aot.NovaAotException;
+import io.lithe.aot.LitheAotException;
 import java.io.File;
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -120,14 +120,14 @@ class AotProcessorEdgeTest {
     StringBuilder beans = new StringBuilder();
     try (var stream = Files.list(generatedDir)) {
       for (Path f :
-          stream.filter(p -> p.toString().endsWith("_NovaBeanDefinition.java")).toList()) {
+          stream.filter(p -> p.toString().endsWith("_LitheBeanDefinition.java")).toList()) {
         beans.append(Files.readString(f));
       }
     }
     String bean = beans.toString();
     assertTrue(
         Files.list(generatedDir)
-                .filter(p -> p.toString().endsWith("_NovaBeanDefinition.java"))
+                .filter(p -> p.toString().endsWith("_LitheBeanDefinition.java"))
                 .count()
             >= 3);
     assertTrue(bean.contains("getBean("), bean);
@@ -135,7 +135,7 @@ class AotProcessorEdgeTest {
     assertTrue(bean.contains("TypeRef"), bean);
     assertTrue(bean.contains(".init("), bean);
     assertTrue(bean.contains(".destroy("), bean);
-    assertEquals(true, Files.exists(result.classes().resolve("META-INF/nova/aot/beans.index")));
+    assertEquals(true, Files.exists(result.classes().resolve("META-INF/lithe/aot/beans.index")));
   }
 
   @Test
@@ -365,9 +365,9 @@ class AotProcessorEdgeTest {
     Result result = compile("com/example/TxService.java", source);
     assertTrue(result.success(), result.diagnostics());
     String proxy =
-        Files.readString(result.generated().resolve("com/example/TxService_NovaTxProxy.java"));
+        Files.readString(result.generated().resolve("com/example/TxService_LitheTxProxy.java"));
     assertTrue(proxy.contains("extends com.example.TxService"), proxy);
-    assertTrue(proxy.contains("novaTxDataAccess"), proxy);
+    assertTrue(proxy.contains("litheTxDataAccess"), proxy);
     assertTrue(proxy.contains("TransactionSupport.execute"), proxy);
     assertTrue(proxy.contains("TransactionPropagation.REQUIRES_NEW"), proxy);
     assertTrue(proxy.contains("TransactionIsolation.READ_COMMITTED"), proxy);
@@ -379,8 +379,8 @@ class AotProcessorEdgeTest {
     assertFalse(proxy.contains("plain()"), proxy);
     String definition =
         Files.readString(
-            result.generated().resolve("com/example/TxService_NovaBeanDefinition.java"));
-    assertTrue(definition.contains("new TxService_NovaTxProxy("), definition);
+            result.generated().resolve("com/example/TxService_LitheBeanDefinition.java"));
+    assertTrue(definition.contains("new TxService_LitheTxProxy("), definition);
     assertTrue(definition.contains("factory.getBean(io.lithe.data.DataAccess.class)"), definition);
   }
 
@@ -401,7 +401,7 @@ class AotProcessorEdgeTest {
     assertTrue(result.success(), result.diagnostics());
     String definition =
         Files.readString(
-            result.generated().resolve("com/example/AuditService_NovaBeanDefinition.java"));
+            result.generated().resolve("com/example/AuditService_LitheBeanDefinition.java"));
     assertTrue(
         definition.contains("factory.getBean(io.lithe.data.DataAccess.class, \"audit\")"),
         definition);
@@ -543,7 +543,7 @@ class AotProcessorEdgeTest {
     Result result = compile("com/example/Good.java", source);
     assertTrue(result.success(), result.diagnostics());
     String routes =
-        Files.readString(result.generated().resolve("com/example/Good_NovaRoutes.java"));
+        Files.readString(result.generated().resolve("com/example/Good_LitheRoutes.java"));
     assertTrue(routes.contains("AotBindings.requiredInt"), routes);
     assertTrue(routes.contains("AotBindings.longOr"), routes);
     assertTrue(routes.contains("AotBindings.requiredDouble"), routes);
@@ -557,18 +557,18 @@ class AotProcessorEdgeTest {
   @Test
   void registryReportsMissingAndCorruptIndexes() throws Exception {
     Path classes = tempDir.resolve("idx");
-    Path indexDir = classes.resolve("META-INF/nova/aot");
+    Path indexDir = classes.resolve("META-INF/lithe/aot");
     Files.createDirectories(indexDir);
     Files.writeString(
         indexDir.resolve("beans.index"), "com.example.MissingBean\n", StandardCharsets.UTF_8);
     try (URLClassLoader loader = new URLClassLoader(new URL[] {classes.toUri().toURL()}, null)) {
-      assertThrows(NovaAotException.class, () -> AotRegistry.load(loader));
+      assertThrows(LitheAotException.class, () -> AotRegistry.load(loader));
     }
     Files.writeString(indexDir.resolve("beans.index"), "", StandardCharsets.UTF_8);
     Files.writeString(
         indexDir.resolve("routes.index"), "com.example.MissingRoutes\n", StandardCharsets.UTF_8);
     try (URLClassLoader loader = new URLClassLoader(new URL[] {classes.toUri().toURL()}, null)) {
-      assertThrows(NovaAotException.class, () -> AotRegistry.load(loader));
+      assertThrows(LitheAotException.class, () -> AotRegistry.load(loader));
     }
     Path empty = tempDir.resolve("empty-index");
     Files.createDirectories(empty);

@@ -6,7 +6,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Declarative transaction boundary for NOVA AOT beans.
+ * Declarative transaction boundary for LITHE AOT beans.
  *
  * <p>Applied on a class, the annotation applies to all eligible instance methods declared by that
  * class. Applied on a method, it overrides class-level attributes for that method. The AOT

@@ -1,6 +1,6 @@
 package io.lithe.core;
 
-/** Unified lifecycle states of a NOVA application. */
+/** Unified lifecycle states of a LITHE application. */
 public enum ApplicationState {
   NEW,
   INITIALIZING,

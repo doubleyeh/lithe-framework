@@ -15,8 +15,8 @@ import io.lithe.observability.ObservabilityContextHolder;
 import io.lithe.observability.ObservabilityMiddleware;
 import io.lithe.observability.RequestIds;
 import io.lithe.observability.RuntimeStatusTracker;
-import io.lithe.observability.logging.NovaLogger;
-import io.lithe.observability.logging.NovaLoggerFactory;
+import io.lithe.observability.logging.LitheLogger;
+import io.lithe.observability.logging.LitheLoggerFactory;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -30,12 +30,12 @@ class StarterObservabilityIntegrationTest {
 
   record LogEntry(String level, String message, Throwable cause) {}
 
-  static final class RecordingFactory implements NovaLoggerFactory {
+  static final class RecordingFactory implements LitheLoggerFactory {
     final List<LogEntry> entries = new CopyOnWriteArrayList<>();
 
     @Override
-    public NovaLogger getLogger(String name) {
-      return new NovaLogger() {
+    public LitheLogger getLogger(String name) {
+      return new LitheLogger() {
         @Override
         public void debug(String message) {
           entries.add(new LogEntry("DEBUG", message, null));

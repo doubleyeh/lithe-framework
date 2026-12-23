@@ -43,7 +43,7 @@ class SecurityMiscEdgeTest {
     request.headers.put("Authorization", List.of("Basic abc"));
     assertTrue(authenticator.authenticate(request).isEmpty());
     request.headers.put("Authorization", List.of("Bearer "));
-    assertThrows(NovaSecurityException.class, () -> authenticator.authenticate(request));
+    assertThrows(LitheSecurityException.class, () -> authenticator.authenticate(request));
     request.headers.put("Authorization", List.of("Bearer " + jwt.issue("u", Map.of())));
     assertEquals("u", authenticator.authenticate(request).orElseThrow().name());
   }
@@ -113,7 +113,7 @@ class SecurityMiscEdgeTest {
     SecurityMiddleware mw = SecurityMiddleware.builder(cfg).build();
     SecurityEdgeTest.FakeRequest req = new SecurityEdgeTest.FakeRequest();
     req.method = HttpMethod.POST;
-    req.headers.put("Cookie", List.of("bad; XSRF-TOKEN=", "novalue"));
+    req.headers.put("Cookie", List.of("bad; XSRF-TOKEN=", "lithelue"));
     req.headers.put("X-CSRF-Token", List.of("t"));
     SecurityEdgeTest.FakeResponse res = new SecurityEdgeTest.FakeResponse();
     mw.apply(req, res, () -> {});

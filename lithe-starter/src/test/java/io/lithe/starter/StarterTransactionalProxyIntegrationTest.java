@@ -223,7 +223,7 @@ class StarterTransactionalProxyIntegrationTest {
   @Test
   void proxyBeanCommitsOnSuccessAndRollsBackRuntimeFailure() throws Exception {
     Harness h = harness();
-    assertEquals("TxService_NovaTxProxy", h.proxy.getClass().getSimpleName());
+    assertEquals("TxService_LitheTxProxy", h.proxy.getClass().getSimpleName());
 
     assertEquals("ok", h.proxy.getClass().getMethod("commit").invoke(h.proxy));
     assertTrue(h.ds.calls.contains("commit"), h.ds.calls.toString());

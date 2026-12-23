@@ -5,7 +5,7 @@ import io.lithe.common.HttpMethod;
 import io.lithe.http.Header;
 import io.lithe.http.Headers;
 import io.lithe.http.HttpRequest;
-import io.lithe.http.NovaHttpException;
+import io.lithe.http.LitheHttpException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
@@ -144,9 +144,9 @@ final class JdkHttpRequest implements HttpRequest {
       return read;
     }
 
-    private NovaHttpException tooLarge() {
-      return new NovaHttpException(
-          NovaHttpException.Reason.PAYLOAD_TOO_LARGE,
+    private LitheHttpException tooLarge() {
+      return new LitheHttpException(
+          LitheHttpException.Reason.PAYLOAD_TOO_LARGE,
           "request body exceeds maximum size of " + limit + " bytes");
     }
 

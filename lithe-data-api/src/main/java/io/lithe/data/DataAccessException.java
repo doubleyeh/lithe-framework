@@ -1,10 +1,10 @@
 package io.lithe.data;
 
-import io.lithe.common.NovaException;
+import io.lithe.common.LitheException;
 import java.util.Objects;
 
-/** Base exception for all NOVA Data failures; never exposes SQLException as a declared type. */
-public class DataAccessException extends NovaException {
+/** Base exception for all LITHE Data failures; never exposes SQLException as a declared type. */
+public class DataAccessException extends LitheException {
 
   private final String sqlState;
   private final int vendorCode;

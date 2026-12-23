@@ -40,13 +40,14 @@ class ConfigEdgeTest {
   void typeConverterCoversErrorsAndDurations() {
     assertEquals("******", ConfigTypeConverter.display("db.password", "secret"));
     assertEquals("'x'", ConfigTypeConverter.display("app.name", "x"));
-    assertThrows(NovaConfigException.class, () -> ConfigTypeConverter.convert(int.class, "k", "x"));
     assertThrows(
-        NovaConfigException.class, () -> ConfigTypeConverter.convert(long.class, "k", "x"));
+        LitheConfigException.class, () -> ConfigTypeConverter.convert(int.class, "k", "x"));
     assertThrows(
-        NovaConfigException.class, () -> ConfigTypeConverter.convert(double.class, "k", "x"));
+        LitheConfigException.class, () -> ConfigTypeConverter.convert(long.class, "k", "x"));
     assertThrows(
-        NovaConfigException.class, () -> ConfigTypeConverter.convert(boolean.class, "k", "maybe"));
+        LitheConfigException.class, () -> ConfigTypeConverter.convert(double.class, "k", "x"));
+    assertThrows(
+        LitheConfigException.class, () -> ConfigTypeConverter.convert(boolean.class, "k", "maybe"));
     assertEquals(true, ConfigTypeConverter.convert(boolean.class, "k", " TRUE "));
     assertEquals(false, ConfigTypeConverter.convert(boolean.class, "k", " false "));
     assertEquals("s", ConfigTypeConverter.convert(String.class, "k", "s"));
@@ -56,9 +57,9 @@ class ConfigEdgeTest {
     assertEquals(Mode.FAST, ConfigTypeConverter.convert(Mode.class, "k", "FAST"));
     assertEquals(Mode.SLOW, ConfigTypeConverter.convert(Mode.class, "k", "slow"));
     assertThrows(
-        NovaConfigException.class, () -> ConfigTypeConverter.convert(Mode.class, "k", "nope"));
+        LitheConfigException.class, () -> ConfigTypeConverter.convert(Mode.class, "k", "nope"));
     assertThrows(
-        NovaConfigException.class, () -> ConfigTypeConverter.convert(byte[].class, "k", "x"));
+        LitheConfigException.class, () -> ConfigTypeConverter.convert(byte[].class, "k", "x"));
 
     ParameterizedType mapType =
         new ParameterizedType() {
@@ -74,7 +75,7 @@ class ConfigEdgeTest {
             return null;
           }
         };
-    assertThrows(NovaConfigException.class, () -> ConfigTypeConverter.convert(mapType, "k", "x"));
+    assertThrows(LitheConfigException.class, () -> ConfigTypeConverter.convert(mapType, "k", "x"));
     ParameterizedType wrongList =
         new ParameterizedType() {
           public Type[] getActualTypeArguments() {
@@ -89,7 +90,8 @@ class ConfigEdgeTest {
             return null;
           }
         };
-    assertThrows(NovaConfigException.class, () -> ConfigTypeConverter.convert(wrongList, "k", "x"));
+    assertThrows(
+        LitheConfigException.class, () -> ConfigTypeConverter.convert(wrongList, "k", "x"));
     ParameterizedType goodList =
         new ParameterizedType() {
           public Type[] getActualTypeArguments() {
@@ -114,11 +116,11 @@ class ConfigEdgeTest {
     assertEquals(Duration.ofDays(5), ConfigTypeConverter.convert(Duration.class, "k", "5d"));
     assertEquals(Duration.ofSeconds(5), ConfigTypeConverter.convert(Duration.class, "k", "PT5S"));
     assertThrows(
-        NovaConfigException.class, () -> ConfigTypeConverter.convert(Duration.class, "k", " "));
+        LitheConfigException.class, () -> ConfigTypeConverter.convert(Duration.class, "k", " "));
     assertThrows(
-        NovaConfigException.class, () -> ConfigTypeConverter.convert(Duration.class, "k", "10x"));
+        LitheConfigException.class, () -> ConfigTypeConverter.convert(Duration.class, "k", "10x"));
     assertThrows(
-        NovaConfigException.class, () -> ConfigTypeConverter.convert(Duration.class, "k", "Pbad"));
+        LitheConfigException.class, () -> ConfigTypeConverter.convert(Duration.class, "k", "Pbad"));
   }
 
   @Test
@@ -127,7 +129,7 @@ class ConfigEdgeTest {
     assertThrows(
         NullPointerException.class, () -> ConfigBinder.bind(Config.builder().build(), null, ""));
     assertThrows(
-        NovaConfigException.class,
+        LitheConfigException.class,
         () -> ConfigBinder.bind(Config.builder().build(), NotRecord.class, ""));
 
     Config defaults = Config.builder().build();
@@ -155,29 +157,29 @@ class ConfigEdgeTest {
     // validation failures
     Config minFail =
         Config.builder().addSource(ConfigSources.programmatic(Map.of("app.level", "0"))).build();
-    NovaConfigException minEx =
+    LitheConfigException minEx =
         assertThrows(
-            NovaConfigException.class, () -> ConfigBinder.bind(minFail, Validated.class, "app"));
+            LitheConfigException.class, () -> ConfigBinder.bind(minFail, Validated.class, "app"));
     assertTrue(minEx.getMessage().contains("must be >="), minEx.getMessage());
     Config maxFail =
         Config.builder().addSource(ConfigSources.programmatic(Map.of("app.level", "99"))).build();
     assertThrows(
-        NovaConfigException.class, () -> ConfigBinder.bind(maxFail, Validated.class, "app"));
+        LitheConfigException.class, () -> ConfigBinder.bind(maxFail, Validated.class, "app"));
     Config blankFail =
         Config.builder().addSource(ConfigSources.programmatic(Map.of("app.title", " "))).build();
     assertThrows(
-        NovaConfigException.class, () -> ConfigBinder.bind(blankFail, Validated.class, "app"));
+        LitheConfigException.class, () -> ConfigBinder.bind(blankFail, Validated.class, "app"));
 
     // missing required primitive
     record PrimitiveRequired(@ConfigProperty(required = false) int value) {}
     assertThrows(
-        NovaConfigException.class,
+        LitheConfigException.class,
         () -> ConfigBinder.bind(Config.builder().build(), PrimitiveRequired.class, ""));
 
     // missing required property without default/required false
     record RequiredString(String value) {}
     assertThrows(
-        NovaConfigException.class,
+        LitheConfigException.class,
         () -> ConfigBinder.bind(Config.builder().build(), RequiredString.class, ""));
 
     // constructor validation failure
@@ -186,24 +188,24 @@ class ConfigEdgeTest {
         throw new IllegalArgumentException("ctor failed");
       }
     }
-    NovaConfigException ctorEx =
+    LitheConfigException ctorEx =
         assertThrows(
-            NovaConfigException.class,
+            LitheConfigException.class,
             () -> ConfigBinder.bind(Config.builder().build(), InvalidCtor.class, ""));
     assertTrue(ctorEx.getMessage().contains("ctor failed"), ctorEx.getMessage());
     assertThrows(
-        NovaConfigException.class,
+        LitheConfigException.class,
         () -> ConfigBinder.bind(Config.builder().build(), InvalidCtor.class, "my.prefix"));
 
     // @Min on non numeric
     record MinNonNumeric(@ConfigProperty(defaultValue = "x") @Min(1) String value) {}
     assertThrows(
-        NovaConfigException.class,
+        LitheConfigException.class,
         () -> ConfigBinder.bind(Config.builder().build(), MinNonNumeric.class, ""));
     // @NotBlank on non string
     record BlankNonString(@ConfigProperty(defaultValue = "1") @NotBlank int value) {}
     assertThrows(
-        NovaConfigException.class,
+        LitheConfigException.class,
         () -> ConfigBinder.bind(Config.builder().build(), BlankNonString.class, ""));
   }
 
@@ -234,7 +236,7 @@ class ConfigEdgeTest {
     assertEquals(Duration.ofSeconds(7), config.getDuration("missing", Duration.ofSeconds(7)));
     assertTrue(config.contains("str"));
     assertFalse(config.contains("missing"));
-    assertThrows(NovaConfigException.class, () -> config.getRequired("missing"));
-    assertThrows(NovaConfigException.class, () -> config.requireInt("missing"));
+    assertThrows(LitheConfigException.class, () -> config.getRequired("missing"));
+    assertThrows(LitheConfigException.class, () -> config.requireInt("missing"));
   }
 }

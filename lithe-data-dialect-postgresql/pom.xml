@@ -6,10 +6,10 @@
   <parent>
     <groupId>io.github.doubleyeh.lithe</groupId>
     <artifactId>lithe-framework</artifactId>
-    <version>0.1.2</version>
+    <version>0.1.3</version>
   </parent>
   <artifactId>lithe-data-dialect-postgresql</artifactId>
-  <name>NOVA Data Dialect PostgreSQL</name>
+  <name>LITHE Data Dialect PostgreSQL</name>
   <dependencies>
     <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-data-dialect-api</artifactId></dependency>
     <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-data-api</artifactId></dependency>

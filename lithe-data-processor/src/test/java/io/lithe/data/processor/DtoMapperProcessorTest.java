@@ -85,7 +85,7 @@ class DtoMapperProcessorTest {
             ResultRow.class,
             RowMapper.class,
             MappingException.class,
-            io.lithe.common.NovaException.class)) {
+            io.lithe.common.LitheException.class)) {
       jars.add(Path.of(type.getProtectionDomain().getCodeSource().getLocation().toURI()));
     }
     StringBuilder path = new StringBuilder();
@@ -160,14 +160,14 @@ class DtoMapperProcessorTest {
     assertTrue(result.success(), result.diagnostics());
 
     String index =
-        Files.readString(result.classes().resolve("META-INF/nova/data/dto-mappers.index"));
-    assertTrue(index.contains("com.example.Models_UserView_NovaDtoMapper"), index);
-    assertTrue(index.contains("com.example.Models_BeanDto_NovaDtoMapper"), index);
-    assertTrue(index.contains("com.example.Models_CtorDto_NovaDtoMapper"), index);
-    assertTrue(index.contains("com.example.Models_PublicFieldBean_NovaDtoMapper"), index);
+        Files.readString(result.classes().resolve("META-INF/lithe/data/dto-mappers.index"));
+    assertTrue(index.contains("com.example.Models_UserView_LitheDtoMapper"), index);
+    assertTrue(index.contains("com.example.Models_BeanDto_LitheDtoMapper"), index);
+    assertTrue(index.contains("com.example.Models_CtorDto_LitheDtoMapper"), index);
+    assertTrue(index.contains("com.example.Models_PublicFieldBean_LitheDtoMapper"), index);
     String generated =
         Files.readString(
-            result.generated().resolve("com/example/Models_UserView_NovaDtoMapper.java"));
+            result.generated().resolve("com/example/Models_UserView_LitheDtoMapper.java"));
     assertTrue(generated.contains("DtoMapperSupport.read"), generated);
     assertTrue(generated.contains("Kind.RECORD"), generated);
 

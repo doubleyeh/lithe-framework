@@ -6,7 +6,7 @@ import io.lithe.common.HttpMethod;
 import io.lithe.http.HttpHandler;
 import io.lithe.http.HttpServerConfig;
 import io.lithe.http.HttpServerState;
-import io.lithe.http.NovaHttpException;
+import io.lithe.http.LitheHttpException;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
@@ -71,8 +71,8 @@ final class JdkHttpServer implements io.lithe.http.HttpServer {
         createdExecutor.shutdownNow();
       }
       this.state = HttpServerState.FAILED;
-      throw new NovaHttpException(
-          NovaHttpException.Reason.START_FAILED, "failed to start JDK HTTP server", ex);
+      throw new LitheHttpException(
+          LitheHttpException.Reason.START_FAILED, "failed to start JDK HTTP server", ex);
     }
   }
 
@@ -143,7 +143,7 @@ final class JdkHttpServer implements io.lithe.http.HttpServer {
           (int) Math.max(1L, (long) Math.ceil(config.shutdownTimeout().toMillis() / 1000.0));
       Thread thread =
           Thread.ofVirtual()
-              .name("nova-jdk-http-stop")
+              .name("lithe-jdk-http-stop")
               .start(
                   () -> {
                     try {

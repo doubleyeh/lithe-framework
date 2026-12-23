@@ -134,16 +134,16 @@ final class ConfigTypeConverter {
     return List.copyOf(values);
   }
 
-  private static NovaConfigException invalid(String key, String detail) {
-    return new NovaConfigException(
-        NovaConfigException.Reason.INVALID_VALUE,
+  private static LitheConfigException invalid(String key, String detail) {
+    return new LitheConfigException(
+        LitheConfigException.Reason.INVALID_VALUE,
         key,
         "configuration error at '" + key + "': " + detail);
   }
 
-  private static NovaConfigException unsupported(Type type, String key) {
-    return new NovaConfigException(
-        NovaConfigException.Reason.UNSUPPORTED_TYPE,
+  private static LitheConfigException unsupported(Type type, String key) {
+    return new LitheConfigException(
+        LitheConfigException.Reason.UNSUPPORTED_TYPE,
         key,
         "unsupported configuration type '" + type.getTypeName() + "' at key '" + key + "'");
   }

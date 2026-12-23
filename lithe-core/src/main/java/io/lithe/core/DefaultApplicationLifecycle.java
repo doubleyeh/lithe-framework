@@ -93,7 +93,7 @@ public final class DefaultApplicationLifecycle implements ApplicationLifecycle {
         if (failure instanceof Error error) {
           throw error;
         }
-        throw new NovaLifecycleException("application startup failed", failure);
+        throw new LitheLifecycleException("application startup failed", failure);
       }
     } finally {
       lock.unlock();

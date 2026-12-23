@@ -21,7 +21,7 @@ final class PathParser {
   /**
    * Validates raw path syntax and encoding and returns decoded path segments.
    *
-   * @throws NovaRouterException with INVALID_PATH on any violation
+   * @throws LitheRouterException with INVALID_PATH on any violation
    */
   static ParsedPath parseAndValidate(String rawPath, boolean pattern) {
     if (!rawPath.startsWith("/")) {
@@ -104,9 +104,9 @@ final class PathParser {
     return -1;
   }
 
-  private static NovaRouterException invalidPath(String rawPath, String reason) {
-    return new NovaRouterException(
-        NovaRouterException.Reason.INVALID_PATH, "invalid path '" + rawPath + "': " + reason);
+  private static LitheRouterException invalidPath(String rawPath, String reason) {
+    return new LitheRouterException(
+        LitheRouterException.Reason.INVALID_PATH, "invalid path '" + rawPath + "': " + reason);
   }
 
   record ParsedPath(String[] rawSegments, String[] decodedSegments) {}

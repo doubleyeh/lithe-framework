@@ -1,7 +1,7 @@
 package io.lithe.web;
 
 import io.lithe.common.HttpMethod;
-import io.lithe.json.NovaJsonException;
+import io.lithe.json.LitheJsonException;
 import io.lithe.json.TypeRef;
 import io.lithe.router.PathParams;
 import java.lang.reflect.Type;
@@ -92,10 +92,10 @@ public interface RequestContext {
   }
 
   /** Reads body and decodes JSON using the configured codec. */
-  <T> T jsonBody(Type type) throws NovaJsonException;
+  <T> T jsonBody(Type type) throws LitheJsonException;
 
   /** Convenience overload using a captured type reference. */
-  default <T> T jsonBody(TypeRef<T> type) throws NovaJsonException {
+  default <T> T jsonBody(TypeRef<T> type) throws LitheJsonException {
     return jsonBody(type.type());
   }
 

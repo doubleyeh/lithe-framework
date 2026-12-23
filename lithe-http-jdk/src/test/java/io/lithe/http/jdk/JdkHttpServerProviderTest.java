@@ -8,7 +8,7 @@ import io.lithe.http.HttpHandler;
 import io.lithe.http.HttpServer;
 import io.lithe.http.HttpServerConfig;
 import io.lithe.http.HttpServerState;
-import io.lithe.http.NovaHttpException;
+import io.lithe.http.LitheHttpException;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -64,12 +64,12 @@ class JdkHttpServerProviderTest {
 
   @Test
   void bodyLimitThrowsPayloadTooLarge() throws Exception {
-    AtomicReference<NovaHttpException> failure = new AtomicReference<>();
+    AtomicReference<LitheHttpException> failure = new AtomicReference<>();
     HttpHandler handler =
         (request, response) -> {
           try {
             request.body().readAllBytes();
-          } catch (NovaHttpException ex) {
+          } catch (LitheHttpException ex) {
             failure.set(ex);
             throw ex;
           }
@@ -96,7 +96,7 @@ class JdkHttpServerProviderTest {
     } finally {
       server.abort();
     }
-    assertEquals(NovaHttpException.Reason.PAYLOAD_TOO_LARGE, failure.get().reason());
+    assertEquals(LitheHttpException.Reason.PAYLOAD_TOO_LARGE, failure.get().reason());
   }
 
   private static final class Objects {

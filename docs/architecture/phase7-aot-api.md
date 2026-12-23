@@ -1,4 +1,4 @@
-# NOVA Phase 7 — AOT Compile-Time Generation API
+# LITHE Phase 7 — AOT Compile-Time Generation API
 
 Status: Implemented and verified (no GraalVM Native Image installation required for generation/tests).
 
@@ -20,25 +20,25 @@ Spring-Boot-style annotations drive compile-time generation:
 ## Generated output
 
 For each `@Component` / `@Service` / `@Repository` / `@RestController`:
-- `<Type>_NovaBeanDefinition implements AotBeanDefinitionProvider`
+- `<Type>_LitheBeanDefinition implements AotBeanDefinitionProvider`
   - explicit name/qualifiers/scope/lazy/order/dependsOn
   - generated `BeanCreator` resolves constructor parameters directly via `BeanFactory` (class, `@Qualifier`, or generated `TypeRef` for generic injection), constructs with `new Type(args)` (no runtime constructor reflection)
   - generated init/destroy callbacks
 
 For each bean declaring `@Transactional` (`io.lithe.data.Transactional`) methods:
-- `<Type>_NovaTxProxy extends <Type>` overrides each transactional method with `TransactionSupport.execute(novaTxDataAccess, TransactionDefinition, rollbackFor, noRollbackFor, () -> super.method(args))`
-- `<Type>_NovaBeanDefinition` creator instantiates the proxy instead of the target, resolving `DataAccess` via `factory.getBean(DataAccess.class)` or, when `@Transactional(dataSource = "name")` is set, `factory.getBean(DataAccess.class, "name")`
+- `<Type>_LitheTxProxy extends <Type>` overrides each transactional method with `TransactionSupport.execute(litheTxDataAccess, TransactionDefinition, rollbackFor, noRollbackFor, () -> super.method(args))`
+- `<Type>_LitheBeanDefinition` creator instantiates the proxy instead of the target, resolving `DataAccess` via `factory.getBean(DataAccess.class)` or, when `@Transactional(dataSource = "name")` is set, `factory.getBean(DataAccess.class, "name")`
 - class/method-level attributes (`propagation`, `isolation`, `readOnly`, `timeoutMillis`, `rollbackFor`, `noRollbackFor`) are emitted into `TransactionDefinition`; target class must not be final, transactional methods must not be private/static/final/native
 
 For each `@RestController` with mapping methods:
-- `<Type>_NovaRoutes implements AotRouteRegistrar`
+- `<Type>_LitheRoutes implements AotRouteRegistrar`
   - generated `RouteDefinition` with deterministic route id
-  - generated handler obtains controller from `BeanFactory`, binds path/query/header/body parameters, converts primitive types with `AotBindings` (invalid/missing -> `NovaWebException(INVALID_PARAMETER)` -> HTTP 400), invokes controller method; non-void return serialized with `ResponseContext.json`
+  - generated handler obtains controller from `BeanFactory`, binds path/query/header/body parameters, converts primitive types with `AotBindings` (invalid/missing -> `LitheWebException(INVALID_PARAMETER)` -> HTTP 400), invokes controller method; non-void return serialized with `ResponseContext.json`
   - method body parameters support generic types via generated `TypeRef`
 
 Indexes and native metadata written at compile time:
-- `META-INF/nova/aot/beans.index`
-- `META-INF/nova/aot/routes.index`
+- `META-INF/lithe/aot/beans.index`
+- `META-INF/lithe/aot/routes.index`
 - `META-INF/native-image/io.lithe/lithe-aot/reflect-config.json` for bean/controller and DTO types
 
 ## Runtime loading

@@ -61,7 +61,7 @@ class SecurityCryptoTest {
     JwtConfig config =
         JwtConfig.builder()
             .secret("0123456789abcdef0123456789abcdef")
-            .issuer("nova-test")
+            .issuer("lithe-test")
             .defaultTtl(Duration.ofMinutes(5))
             .build();
     JwtService service =
@@ -70,7 +70,7 @@ class SecurityCryptoTest {
         service.issue("alice", Map.of("authorities", List.of("ROLE_USER"), "tenant", "t1"));
     JwtClaims claims = service.verify(token);
     assertEquals("alice", claims.subject());
-    assertEquals("nova-test", claims.issuer());
+    assertEquals("lithe-test", claims.issuer());
     assertEquals(Instant.parse("2026-01-01T00:00:00Z"), claims.issuedAt());
     assertEquals(Instant.parse("2026-01-01T00:05:00Z"), claims.expiresAt());
     assertEquals("t1", claims.claims().get("tenant"));
@@ -80,32 +80,32 @@ class SecurityCryptoTest {
         new HmacJwtService(
             JwtConfig.builder()
                 .secret("fedcba9876543210fedcba9876543210")
-                .issuer("nova-test")
+                .issuer("lithe-test")
                 .build(),
             new JacksonJsonCodec(JsonConfig.builder().build()),
             clock);
-    NovaSecurityException signature =
-        assertThrows(NovaSecurityException.class, () -> wrongSecret.verify(token));
-    assertEquals(NovaSecurityException.Reason.INVALID_SIGNATURE, signature.reason());
+    LitheSecurityException signature =
+        assertThrows(LitheSecurityException.class, () -> wrongSecret.verify(token));
+    assertEquals(LitheSecurityException.Reason.INVALID_SIGNATURE, signature.reason());
 
     CloudClock afterExpiry = new CloudClock(clock);
     afterExpiry.advance(Duration.ofMinutes(6));
     JwtService expiredService =
         new HmacJwtService(config, new JacksonJsonCodec(JsonConfig.builder().build()), afterExpiry);
-    NovaSecurityException expired =
-        assertThrows(NovaSecurityException.class, () -> expiredService.verify(token));
-    assertEquals(NovaSecurityException.Reason.TOKEN_EXPIRED, expired.reason());
+    LitheSecurityException expired =
+        assertThrows(LitheSecurityException.class, () -> expiredService.verify(token));
+    assertEquals(LitheSecurityException.Reason.TOKEN_EXPIRED, expired.reason());
 
-    assertThrows(NovaSecurityException.class, () -> service.verify("not-a-token"));
+    assertThrows(LitheSecurityException.class, () -> service.verify("not-a-token"));
     String[] parts = token.split("\\.");
     String tampered = parts[0] + ".AAAA." + parts[2];
-    NovaSecurityException tamperedError =
-        assertThrows(NovaSecurityException.class, () -> service.verify(tampered));
-    assertEquals(NovaSecurityException.Reason.INVALID_SIGNATURE, tamperedError.reason());
+    LitheSecurityException tamperedError =
+        assertThrows(LitheSecurityException.class, () -> service.verify(tampered));
+    assertEquals(LitheSecurityException.Reason.INVALID_SIGNATURE, tamperedError.reason());
 
     assertThrows(IllegalArgumentException.class, () -> JwtConfig.builder().secret("short").build());
     assertThrows(
-        NovaSecurityException.class, () -> service.issue("alice", Map.of("sub", "override")));
+        LitheSecurityException.class, () -> service.issue("alice", Map.of("sub", "override")));
   }
 
   private static final class CloudClock extends Clock {

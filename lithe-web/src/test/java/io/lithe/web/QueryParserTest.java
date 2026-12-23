@@ -28,11 +28,11 @@ class QueryParserTest {
 
   @Test
   void rejectsInvalidEncoding() {
-    NovaWebException badPercent =
-        assertThrows(NovaWebException.class, () -> QueryParser.parse("a=%ZZ"));
-    assertEquals(NovaWebException.Reason.INVALID_QUERY, badPercent.reason());
-    NovaWebException badUtf8 =
-        assertThrows(NovaWebException.class, () -> QueryParser.parse("a=%C3%28"));
-    assertEquals(NovaWebException.Reason.INVALID_QUERY, badUtf8.reason());
+    LitheWebException badPercent =
+        assertThrows(LitheWebException.class, () -> QueryParser.parse("a=%ZZ"));
+    assertEquals(LitheWebException.Reason.INVALID_QUERY, badPercent.reason());
+    LitheWebException badUtf8 =
+        assertThrows(LitheWebException.class, () -> QueryParser.parse("a=%C3%28"));
+    assertEquals(LitheWebException.Reason.INVALID_QUERY, badUtf8.reason());
   }
 }

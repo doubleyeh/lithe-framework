@@ -79,8 +79,8 @@ final class DefaultConfig implements Config {
     return get(key)
         .orElseThrow(
             () ->
-                new NovaConfigException(
-                    NovaConfigException.Reason.MISSING_REQUIRED,
+                new LitheConfigException(
+                    LitheConfigException.Reason.MISSING_REQUIRED,
                     key,
                     "missing required configuration key '" + key + "'"));
   }

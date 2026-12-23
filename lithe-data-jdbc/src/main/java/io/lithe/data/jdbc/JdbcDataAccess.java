@@ -381,7 +381,7 @@ public final class JdbcDataAccess implements DataAccess {
     if (!context.active) {
       throw new TransactionException("transaction is not active");
     }
-    String name = "nova_nested_" + (++context.nestedCounter);
+    String name = "lithe_nested_" + (++context.nestedCounter);
     Savepoint savepoint;
     try {
       savepoint = context.connection.setSavepoint(name);

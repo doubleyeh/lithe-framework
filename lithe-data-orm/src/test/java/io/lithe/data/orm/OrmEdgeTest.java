@@ -225,7 +225,7 @@ class OrmEdgeTest {
 
     // corrupt generated index
     Path dir = Files.createTempDirectory("ormidx");
-    Path index = dir.resolve("META-INF/nova/data/entities.index");
+    Path index = dir.resolve("META-INF/lithe/data/entities.index");
     Files.createDirectories(index.getParent());
     Files.writeString(index, "com.example.Missing\n", StandardCharsets.UTF_8);
     try (URLClassLoader loader = new URLClassLoader(new URL[] {dir.toUri().toURL()}, null)) {

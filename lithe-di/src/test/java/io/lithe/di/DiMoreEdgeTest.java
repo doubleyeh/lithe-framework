@@ -84,7 +84,7 @@ class DiMoreEdgeTest {
                           throw new AssertionError("fatal");
                         })
                     .build());
-    NovaBeanException errorEx = assertThrows(NovaBeanException.class, errorFactory::initialize);
+    LitheBeanException errorEx = assertThrows(LitheBeanException.class, errorFactory::initialize);
     assertInstanceOf(AssertionError.class, errorEx.getCause());
     assertEquals(BeanFactoryState.FAILED, errorFactory.state());
 
@@ -92,12 +92,12 @@ class DiMoreEdgeTest {
         new DefaultBeanFactory()
             .register(BeanDefinition.builder(Service.class).creator(f -> new Service()).build());
     factory.initialize();
-    assertThrows(NovaBeanException.class, () -> factory.getBean((Type) java.util.List.class));
-    assertThrows(NovaBeanException.class, () -> factory.getBean((Type) java.util.Map.class));
-    assertThrows(NovaBeanException.class, () -> factory.getBean((Type) java.util.Optional.class));
-    assertThrows(NovaBeanException.class, () -> factory.getBean((Type) new Type() {}));
-    assertThrows(NovaBeanException.class, () -> factory.getBean((Type) void.class));
-    assertThrows(NovaBeanException.class, () -> factory.getBean(MissingService.class));
+    assertThrows(LitheBeanException.class, () -> factory.getBean((Type) java.util.List.class));
+    assertThrows(LitheBeanException.class, () -> factory.getBean((Type) java.util.Map.class));
+    assertThrows(LitheBeanException.class, () -> factory.getBean((Type) java.util.Optional.class));
+    assertThrows(LitheBeanException.class, () -> factory.getBean((Type) new Type() {}));
+    assertThrows(LitheBeanException.class, () -> factory.getBean((Type) void.class));
+    assertThrows(LitheBeanException.class, () -> factory.getBean(MissingService.class));
 
     BeanDefinition<Service> unnamed =
         BeanDefinition.builder(Service.class).name("custom").creator(f -> new Service()).build();

@@ -6,10 +6,10 @@ import io.lithe.common.HttpMethod;
 import io.lithe.http.Headers;
 import io.lithe.http.HttpRequest;
 import io.lithe.http.HttpResponse;
-import io.lithe.http.NovaHttpException;
+import io.lithe.http.LitheHttpException;
 import io.lithe.json.JsonCodec;
-import io.lithe.json.NovaJsonException;
-import io.lithe.router.NovaRouterException;
+import io.lithe.json.LitheJsonException;
+import io.lithe.router.LitheRouterException;
 import io.lithe.router.RouteDefinition;
 import io.lithe.router.RouteTableBuilder;
 import java.io.ByteArrayInputStream;
@@ -358,64 +358,67 @@ class WebEdgeTest {
     assertMapping(
         routes,
         "/json",
-        () -> new NovaJsonException(NovaJsonException.Reason.ENCODE_FAILED, "x"),
+        () -> new LitheJsonException(LitheJsonException.Reason.ENCODE_FAILED, "x"),
         500);
     assertMapping(
         routes,
         "/json",
-        () -> new NovaJsonException(NovaJsonException.Reason.INPUT_TOO_LARGE, "x"),
+        () -> new LitheJsonException(LitheJsonException.Reason.INPUT_TOO_LARGE, "x"),
         413);
     assertMapping(
         routes,
         "/json",
-        () -> new NovaJsonException(NovaJsonException.Reason.MALFORMED_JSON, "x"),
+        () -> new LitheJsonException(LitheJsonException.Reason.MALFORMED_JSON, "x"),
         400);
     assertMapping(
         routes,
         "/json",
-        () -> new NovaJsonException(NovaJsonException.Reason.TYPE_MISMATCH, "x"),
+        () -> new LitheJsonException(LitheJsonException.Reason.TYPE_MISMATCH, "x"),
         400);
     assertMapping(
         routes,
         "/json",
-        () -> new NovaJsonException(NovaJsonException.Reason.UNSUPPORTED_TYPE, "x"),
+        () -> new LitheJsonException(LitheJsonException.Reason.UNSUPPORTED_TYPE, "x"),
         400);
     assertMapping(
         routes,
         "/http",
-        () -> new NovaHttpException(NovaHttpException.Reason.BODY_READ_FAILED, "x"),
+        () -> new LitheHttpException(LitheHttpException.Reason.BODY_READ_FAILED, "x"),
         400);
     assertMapping(
         routes,
         "/http",
-        () -> new NovaHttpException(NovaHttpException.Reason.PAYLOAD_TOO_LARGE, "x"),
+        () -> new LitheHttpException(LitheHttpException.Reason.PAYLOAD_TOO_LARGE, "x"),
         413);
     assertMapping(
         routes,
         "/http",
-        () -> new NovaHttpException(NovaHttpException.Reason.CONNECTION_ABORTED, "x"),
+        () -> new LitheHttpException(LitheHttpException.Reason.CONNECTION_ABORTED, "x"),
         500);
     assertMapping(
         routes,
         "/web",
-        () -> new NovaWebException(NovaWebException.Reason.INVALID_QUERY, "x"),
+        () -> new LitheWebException(LitheWebException.Reason.INVALID_QUERY, "x"),
         400);
-    assertMapping(
-        routes, "/web", () -> new NovaWebException(NovaWebException.Reason.INVALID_BODY, "x"), 400);
     assertMapping(
         routes,
         "/web",
-        () -> new NovaWebException(NovaWebException.Reason.NEXT_ALREADY_CALLED, "x"),
+        () -> new LitheWebException(LitheWebException.Reason.INVALID_BODY, "x"),
+        400);
+    assertMapping(
+        routes,
+        "/web",
+        () -> new LitheWebException(LitheWebException.Reason.NEXT_ALREADY_CALLED, "x"),
         500);
     assertMapping(
         routes,
         "/router",
-        () -> new NovaRouterException(NovaRouterException.Reason.INVALID_PATH, "x"),
+        () -> new LitheRouterException(LitheRouterException.Reason.INVALID_PATH, "x"),
         400);
     assertMapping(
         routes,
         "/router",
-        () -> new NovaRouterException(NovaRouterException.Reason.DUPLICATE_ROUTE_ID, "x"),
+        () -> new LitheRouterException(LitheRouterException.Reason.DUPLICATE_ROUTE_ID, "x"),
         500);
   }
 
@@ -558,7 +561,7 @@ class WebEdgeTest {
 
     // JSON encode failure while writing error -> abort
     DummyCodec failingCodec = new DummyCodec();
-    failingCodec.onEncode = new NovaJsonException(NovaJsonException.Reason.ENCODE_FAILED, "fail");
+    failingCodec.onEncode = new LitheJsonException(LitheJsonException.Reason.ENCODE_FAILED, "fail");
     FakeResponse encodeRes = new FakeResponse();
     WebApplication web6 =
         WebApplication.builder()
@@ -595,9 +598,9 @@ class WebEdgeTest {
                 .build());
 
     assertThrows(
-        NovaWebException.class, () -> MultipartParser.parse("multipart/form-data", new byte[0]));
+        LitheWebException.class, () -> MultipartParser.parse("multipart/form-data", new byte[0]));
     assertThrows(
-        NovaWebException.class,
+        LitheWebException.class,
         () ->
             MultipartParser.parse(
                 "multipart/form-data; boundary=b",

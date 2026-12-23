@@ -479,10 +479,10 @@ public final class AotProcessor extends AbstractProcessor {
         .append(" extends ")
         .append(typeName)
         .append(" {\n")
-        .append("  private final io.lithe.data.DataAccess novaTxDataAccess;\n\n")
+        .append("  private final io.lithe.data.DataAccess litheTxDataAccess;\n\n")
         .append("  public ")
         .append(proxySimple)
-        .append("(io.lithe.data.DataAccess novaTxDataAccess");
+        .append("(io.lithe.data.DataAccess litheTxDataAccess");
     for (int i = 0; i < params.size(); i++) {
       source.append(", ").append(params.get(i).type()).append(" arg").append(i);
     }
@@ -493,7 +493,7 @@ public final class AotProcessor extends AbstractProcessor {
       }
       source.append("arg").append(i);
     }
-    source.append(");\n    this.novaTxDataAccess = novaTxDataAccess;\n  }\n");
+    source.append(");\n    this.litheTxDataAccess = litheTxDataAccess;\n  }\n");
     for (TxMethod txMethod : txMethods) {
       appendTransactionalMethod(source, txMethod);
     }
@@ -564,7 +564,7 @@ public final class AotProcessor extends AbstractProcessor {
     if (method.getReturnType().getKind() == TypeKind.VOID) {
       source
           .append("    io.lithe.data.TransactionSupport.execute(\n")
-          .append("        this.novaTxDataAccess,\n")
+          .append("        this.litheTxDataAccess,\n")
           .append("        ")
           .append(definition)
           .append(",\n")
@@ -586,7 +586,7 @@ public final class AotProcessor extends AbstractProcessor {
     } else {
       source
           .append("    return io.lithe.data.TransactionSupport.execute(\n")
-          .append("        this.novaTxDataAccess,\n")
+          .append("        this.litheTxDataAccess,\n")
           .append("        ")
           .append(definition)
           .append(",\n")
@@ -1081,8 +1081,8 @@ public final class AotProcessor extends AbstractProcessor {
   }
 
   private void writeIndexResources() {
-    writeIndex("META-INF/nova/aot/beans.index", beanProviders);
-    writeIndex("META-INF/nova/aot/routes.index", routeRegistrars);
+    writeIndex("META-INF/lithe/aot/beans.index", beanProviders);
+    writeIndex("META-INF/lithe/aot/routes.index", routeRegistrars);
     writeNativeImageMetadata();
   }
 
@@ -1109,7 +1109,7 @@ public final class AotProcessor extends AbstractProcessor {
               .createResource(
                   StandardLocation.CLASS_OUTPUT,
                   "",
-                  "META-INF/native-image/io.lithe/nova-aot/reflect-config.json");
+                  "META-INF/native-image/io.lithe/lithe-aot/reflect-config.json");
       try (Writer writer = file.openWriter()) {
         writer.write(json.toString());
       }
@@ -1162,7 +1162,7 @@ public final class AotProcessor extends AbstractProcessor {
     String packageName = packageName(type);
     String fqn = type.getQualifiedName().toString();
     String simple = packageName.isEmpty() ? fqn : fqn.substring(packageName.length() + 1);
-    return simple.replace('.', '_').replace('$', '_') + "_Nova" + suffix;
+    return simple.replace('.', '_').replace('$', '_') + "_Lithe" + suffix;
   }
 
   private static String qualified(String packageName, String simple) {

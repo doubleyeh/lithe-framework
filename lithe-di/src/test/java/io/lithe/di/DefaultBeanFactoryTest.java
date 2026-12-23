@@ -191,7 +191,7 @@ class DefaultBeanFactoryTest {
             .init(s -> events.add("init-service"))
             .destroy(s -> events.add("destroy-service"))
             .build());
-    assertThrows(NovaBeanException.class, () -> factory.getBean(Service.class));
+    assertThrows(LitheBeanException.class, () -> factory.getBean(Service.class));
     factory.initialize();
     assertEquals(BeanFactoryState.READY, factory.state());
     Service service = factory.getBean(Service.class);
@@ -202,9 +202,9 @@ class DefaultBeanFactoryTest {
     factory.close();
     assertEquals(BeanFactoryState.STOPPED, factory.state());
     assertEquals(List.of("init-service", "destroy-service", "destroy-greeter"), events);
-    NovaBeanException stopped =
-        assertThrows(NovaBeanException.class, () -> factory.getBean(Service.class));
-    assertEquals(NovaBeanException.Reason.CONTAINER_STOPPED, stopped.reason());
+    LitheBeanException stopped =
+        assertThrows(LitheBeanException.class, () -> factory.getBean(Service.class));
+    assertEquals(LitheBeanException.Reason.CONTAINER_STOPPED, stopped.reason());
     factory.close();
   }
 
@@ -262,11 +262,11 @@ class DefaultBeanFactoryTest {
     factory.register(BeanDefinition.builder(GreeterImpl.class).name("one").build());
     factory.register(BeanDefinition.builder(FastGreeter.class).name("two").build());
     factory.initialize();
-    NovaBeanException multiple =
-        assertThrows(NovaBeanException.class, () -> factory.getBean(Greeter.class));
-    assertEquals(NovaBeanException.Reason.MULTIPLE_CANDIDATES, multiple.reason());
-    assertThrows(NovaBeanException.class, () -> factory.getBean(Ping.class));
-    assertThrows(NovaBeanException.class, () -> factory.getBean("missing"));
+    LitheBeanException multiple =
+        assertThrows(LitheBeanException.class, () -> factory.getBean(Greeter.class));
+    assertEquals(LitheBeanException.Reason.MULTIPLE_CANDIDATES, multiple.reason());
+    assertThrows(LitheBeanException.class, () -> factory.getBean(Ping.class));
+    assertThrows(LitheBeanException.class, () -> factory.getBean("missing"));
   }
 
   @Test
@@ -283,12 +283,12 @@ class DefaultBeanFactoryTest {
     DefaultBeanFactory cycleFactory = new DefaultBeanFactory();
     cycleFactory.register(BeanDefinition.builder(PlainA.class).build());
     cycleFactory.register(BeanDefinition.builder(PlainB.class).build());
-    NovaBeanException cycle = assertThrows(NovaBeanException.class, cycleFactory::initialize);
-    assertEquals(NovaBeanException.Reason.CIRCULAR_DEPENDENCY, cycle.reason());
+    LitheBeanException cycle = assertThrows(LitheBeanException.class, cycleFactory::initialize);
+    assertEquals(LitheBeanException.Reason.CIRCULAR_DEPENDENCY, cycle.reason());
     assertEquals(BeanFactoryState.FAILED, cycleFactory.state());
-    NovaBeanException failed =
-        assertThrows(NovaBeanException.class, () -> cycleFactory.getBean(PlainA.class));
-    assertEquals(NovaBeanException.Reason.CONTAINER_FAILED, failed.reason());
+    LitheBeanException failed =
+        assertThrows(LitheBeanException.class, () -> cycleFactory.getBean(PlainA.class));
+    assertEquals(LitheBeanException.Reason.CONTAINER_FAILED, failed.reason());
   }
 
   @Test
@@ -305,7 +305,7 @@ class DefaultBeanFactoryTest {
     assertEquals(1L, users.item().id());
     assertEquals(2L, orders.item().id());
     assertTrue(factory.getBean(UserService.class).repo instanceof UserRepo);
-    assertThrows(NovaBeanException.class, () -> factory.getBean(Repo.class));
+    assertThrows(LitheBeanException.class, () -> factory.getBean(Repo.class));
   }
 
   @Test
@@ -350,7 +350,7 @@ class DefaultBeanFactoryTest {
     DefaultBeanFactory bad = new DefaultBeanFactory();
     bad.register(
         BeanDefinition.builder(DependsSecond.class).name("second2").dependsOn("missing").build());
-    assertThrows(NovaBeanException.class, bad::initialize);
+    assertThrows(LitheBeanException.class, bad::initialize);
     factory.register(BeanDefinition.builder(DependsFirst.class).name("first").build());
     factory.initialize();
     assertEquals(0, prototypeCount.get());
@@ -368,12 +368,12 @@ class DefaultBeanFactoryTest {
     factory.register(
         BeanDefinition.builder(GoodBean.class).destroy(g -> destroyed.add("good")).build());
     factory.register(BeanDefinition.builder(FailingInit.class).build());
-    NovaBeanException ex = assertThrows(NovaBeanException.class, factory::initialize);
-    assertEquals(NovaBeanException.Reason.CREATION_FAILED, ex.reason());
+    LitheBeanException ex = assertThrows(LitheBeanException.class, factory::initialize);
+    assertEquals(LitheBeanException.Reason.CREATION_FAILED, ex.reason());
     assertEquals("boom", ex.getCause().getMessage());
     assertEquals(List.of("good"), destroyed);
     assertEquals(BeanFactoryState.FAILED, factory.state());
-    assertThrows(NovaBeanException.class, () -> factory.getBean(GoodBean.class));
+    assertThrows(LitheBeanException.class, () -> factory.getBean(GoodBean.class));
   }
 
   @Test
@@ -381,7 +381,7 @@ class DefaultBeanFactoryTest {
     DefaultBeanFactory factory = new DefaultBeanFactory();
     factory.register(BeanDefinition.builder(GoodBean.class).name("same").build());
     assertThrows(
-        NovaBeanException.class,
+        LitheBeanException.class,
         () -> factory.register(BeanDefinition.builder(GoodBean.class).name("same").build()));
     factory.initialize();
     assertThrows(

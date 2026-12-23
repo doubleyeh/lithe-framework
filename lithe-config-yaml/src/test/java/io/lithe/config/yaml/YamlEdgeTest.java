@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.lithe.config.Config;
 import io.lithe.config.ConfigSource;
-import io.lithe.config.NovaConfigException;
+import io.lithe.config.LitheConfigException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -45,8 +45,9 @@ class YamlEdgeTest {
     assertEquals("2", config.get("items[1].count", ""));
     assertEquals("2", config.get("items[1].count", ""));
     assertEquals("", config.get("empty", ""));
-    assertThrows(NovaConfigException.class, () -> YamlConfigSources.of("x", 100, "- just\n- list"));
-    assertThrows(NovaConfigException.class, () -> YamlConfigSources.of("x", 100, "a: [unclosed"));
+    assertThrows(
+        LitheConfigException.class, () -> YamlConfigSources.of("x", 100, "- just\n- list"));
+    assertThrows(LitheConfigException.class, () -> YamlConfigSources.of("x", 100, "a: [unclosed"));
     ConfigSource inline = YamlConfigSources.of("inline", 150, "k: v");
     Config merged =
         Config.builder()
@@ -63,7 +64,7 @@ class YamlEdgeTest {
     Config config = Config.builder().addSource(YamlConfigSources.file(file)).build();
     assertEquals("from-file", config.get("app.name", ""));
     assertThrows(
-        NovaConfigException.class, () -> YamlConfigSources.file(tempDir.resolve("missing.yml")));
+        LitheConfigException.class, () -> YamlConfigSources.file(tempDir.resolve("missing.yml")));
 
     Config emptyClasspath =
         Config.builder().addSource(YamlConfigSources.classpath("no-such-resource.yml")).build();

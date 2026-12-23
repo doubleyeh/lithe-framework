@@ -1,4 +1,4 @@
-# NOVA Phase 3 — Configuration System API Contract
+# LITHE Phase 3 — Configuration System API Contract
 
 Status: Implemented and verified.
 
@@ -28,7 +28,7 @@ Only `lithe-config` reads environment/system properties; other modules do not.
 - `bind(Class<T> recordType)` and `bind(recordType, prefix)`
 - Config object is immutable; builder accepts `ConfigSource` instances
 
-Conversion errors throw `NovaConfigException` with `Reason`, `key` and a message containing the key path. Values of sensitive keys (password/secret/token/credential/api-key/private-key/access-key) are masked in error messages.
+Conversion errors throw `LitheConfigException` with `Reason`, `key` and a message containing the key path. Values of sensitive keys (password/secret/token/credential/api-key/private-key/access-key) are masked in error messages.
 
 ## Validation and binding
 
@@ -43,13 +43,13 @@ Conversion errors throw `NovaConfigException` with `Reason`, `key` and a message
 
 - `ApplicationBuilder.config(Config)` sets the application configuration; default is an empty config (no implicit reads).
 - `Application.config()` exposes it.
-- Config is registered as a singleton bean named `nova.config`, injectable as `Config` through DI.
+- Config is registered as a singleton bean named `lithe.config`, injectable as `Config` through DI.
 ## YAML Adapter (`lithe-config-yaml`)
 
 - Depends on `lithe-config` and SnakeYAML (safe constructor, no arbitrary type instantiation).
 - `YamlConfigSources.file(Path)` / `file(Path, priority)` / `yaml(String)` / `of(name, priority, content)`.
 - Nested mappings flatten to dot-separated keys (`server.max-connections`); scalar lists flatten to comma-separated strings; multiple YAML documents are merged.
-- Missing files, invalid YAML, non-mapping roots and unsafe tags fail with `NovaConfigException(SOURCE_LOAD_FAILED)`.
+- Missing files, invalid YAML, non-mapping roots and unsafe tags fail with `LitheConfigException(SOURCE_LOAD_FAILED)`.
 
 ## Metadata Generation (`lithe-config-processor`)
 

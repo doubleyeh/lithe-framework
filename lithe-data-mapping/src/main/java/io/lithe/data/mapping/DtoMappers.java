@@ -105,7 +105,7 @@ public final class DtoMappers {
 
   private static void loadGenerated(ClassLoader loader) {
     try {
-      Enumeration<URL> resources = loader.getResources("META-INF/nova/data/dto-mappers.index");
+      Enumeration<URL> resources = loader.getResources("META-INF/lithe/data/dto-mappers.index");
       while (resources.hasMoreElements()) {
         URL resource = resources.nextElement();
         try (BufferedReader reader =

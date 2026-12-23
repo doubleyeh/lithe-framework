@@ -3,7 +3,7 @@ package io.lithe.json.jackson;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.lithe.json.JsonConfig;
-import io.lithe.json.NovaJsonException;
+import io.lithe.json.LitheJsonException;
 import io.lithe.json.TypeRef;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -19,37 +19,37 @@ class JsonCodecEdgeTest {
     // self-referencing object -> encode failure
     List<Object> loop = new ArrayList<>();
     loop.add(loop);
-    NovaJsonException encodeEx = assertThrows(NovaJsonException.class, () -> codec.encode(loop));
-    assertEquals(NovaJsonException.Reason.ENCODE_FAILED, encodeEx.reason());
+    LitheJsonException encodeEx = assertThrows(LitheJsonException.class, () -> codec.encode(loop));
+    assertEquals(LitheJsonException.Reason.ENCODE_FAILED, encodeEx.reason());
 
     assertEquals(
-        NovaJsonException.Reason.INPUT_TOO_LARGE,
+        LitheJsonException.Reason.INPUT_TOO_LARGE,
         assertThrows(
-                NovaJsonException.class,
+                LitheJsonException.class,
                 () ->
                     new JacksonJsonCodec(JsonConfig.builder().maxInputSize(2).build())
                         .decode("long".getBytes(StandardCharsets.UTF_8), String.class))
             .reason());
     assertEquals(
-        NovaJsonException.Reason.MALFORMED_JSON,
+        LitheJsonException.Reason.MALFORMED_JSON,
         assertThrows(
-                NovaJsonException.class,
+                LitheJsonException.class,
                 () -> codec.decode("not-json".getBytes(StandardCharsets.UTF_8), Map.class))
             .reason());
     assertThrows(
-        NovaJsonException.class,
+        LitheJsonException.class,
         () -> codec.decode("   ".getBytes(StandardCharsets.UTF_8), Map.class));
     assertEquals(
-        NovaJsonException.Reason.TYPE_MISMATCH,
+        LitheJsonException.Reason.TYPE_MISMATCH,
         assertThrows(
-                NovaJsonException.class,
+                LitheJsonException.class,
                 () -> codec.decode("{\"a\":1}".getBytes(StandardCharsets.UTF_8), Integer.class))
             .reason());
     record Missing(String a, String b) {}
     assertEquals(
-        NovaJsonException.Reason.MALFORMED_JSON,
+        LitheJsonException.Reason.MALFORMED_JSON,
         assertThrows(
-                NovaJsonException.class,
+                LitheJsonException.class,
                 () -> codec.decode("{\"a\":".getBytes(StandardCharsets.UTF_8), Missing.class))
             .reason());
     assertNotNull(

@@ -97,9 +97,9 @@ class ConfigTest {
   @Test
   void failingFileSourceReportsExplicitError() {
     Path missing = tempDir.resolve("missing.properties");
-    NovaConfigException ex =
-        assertThrows(NovaConfigException.class, () -> ConfigSources.propertiesFile(missing));
-    assertEquals(NovaConfigException.Reason.SOURCE_LOAD_FAILED, ex.reason());
+    LitheConfigException ex =
+        assertThrows(LitheConfigException.class, () -> ConfigSources.propertiesFile(missing));
+    assertEquals(LitheConfigException.Reason.SOURCE_LOAD_FAILED, ex.reason());
     assertTrue(ex.getMessage().contains("missing.properties"));
   }
 
@@ -144,7 +144,7 @@ class ConfigTest {
     assertEquals(Mode.FAST, config.bind(ModeHolder.class, "").mode());
     assertEquals(10, config.getInt("server.max-connections", 0));
     assertEquals("fallback", config.get("missing", "fallback"));
-    assertThrows(NovaConfigException.class, () -> config.getRequired("missing"));
+    assertThrows(LitheConfigException.class, () -> config.getRequired("missing"));
   }
 
   record ModeHolder(Mode mode) {}
@@ -162,26 +162,26 @@ class ConfigTest {
                         "server.mode", "unknown",
                         "db.password", "super-secret-raw")))
             .build();
-    NovaConfigException intError =
-        assertThrows(NovaConfigException.class, () -> config.requireInt("server.port"));
-    assertEquals(NovaConfigException.Reason.INVALID_VALUE, intError.reason());
+    LitheConfigException intError =
+        assertThrows(LitheConfigException.class, () -> config.requireInt("server.port"));
+    assertEquals(LitheConfigException.Reason.INVALID_VALUE, intError.reason());
     assertEquals("server.port", intError.key());
     assertTrue(intError.getMessage().contains("server.port"));
     assertTrue(intError.getMessage().contains("abc"));
 
-    NovaConfigException boolError =
-        assertThrows(NovaConfigException.class, () -> config.requireBoolean("server.enabled"));
+    LitheConfigException boolError =
+        assertThrows(LitheConfigException.class, () -> config.requireBoolean("server.enabled"));
     assertEquals("server.enabled", boolError.key());
-    NovaConfigException durationError =
-        assertThrows(NovaConfigException.class, () -> config.requireDuration("server.timeout"));
+    LitheConfigException durationError =
+        assertThrows(LitheConfigException.class, () -> config.requireDuration("server.timeout"));
     assertEquals("server.timeout", durationError.key());
-    NovaConfigException enumError =
-        assertThrows(NovaConfigException.class, () -> config.bind(ModeHolder.class, "server"));
+    LitheConfigException enumError =
+        assertThrows(LitheConfigException.class, () -> config.bind(ModeHolder.class, "server"));
     assertEquals("server.mode", enumError.key());
 
-    NovaConfigException masked =
-        assertThrows(NovaConfigException.class, () -> config.bind(SecretSettings.class));
-    assertEquals(NovaConfigException.Reason.INVALID_VALUE, masked.reason());
+    LitheConfigException masked =
+        assertThrows(LitheConfigException.class, () -> config.bind(SecretSettings.class));
+    assertEquals(LitheConfigException.Reason.INVALID_VALUE, masked.reason());
     assertEquals("db.password", masked.key());
     assertFalse(masked.getMessage().contains("super-secret-raw"));
     assertTrue(masked.getMessage().contains("******"));
@@ -194,32 +194,32 @@ class ConfigTest {
             .addSource(
                 ConfigSources.programmatic(
                     Map.of(
-                        "nova.server.port", "8080",
-                        "nova.server.host", "127.0.0.1",
-                        "nova.server.shutdown-timeout", "15s",
-                        "nova.db.url", "jdbc:example",
-                        "nova.db.pool-size", "8")))
+                        "lithe.server.port", "8080",
+                        "lithe.server.host", "127.0.0.1",
+                        "lithe.server.shutdown-timeout", "15s",
+                        "lithe.db.url", "jdbc:example",
+                        "lithe.db.pool-size", "8")))
             .build();
-    AppSettings settings = config.bind(AppSettings.class, "nova");
+    AppSettings settings = config.bind(AppSettings.class, "lithe");
     assertEquals(8080, settings.server().port());
     assertEquals("127.0.0.1", settings.server().host());
     assertEquals(Duration.ofSeconds(15), settings.server().shutdownTimeout());
     assertFalse(settings.server().tls());
     assertEquals("jdbc:example", settings.db().url());
     assertEquals(8, settings.db().poolSize());
-    assertTrue(config.bind(AppSettings.class, "nova.").equals(settings));
+    assertTrue(config.bind(AppSettings.class, "lithe.").equals(settings));
 
     Config missing =
         Config.builder()
             .addSource(
                 ConfigSources.programmatic(
-                    Map.of("nova.server.port", "8080", "nova.server.host", "h")))
+                    Map.of("lithe.server.port", "8080", "lithe.server.host", "h")))
             .build();
-    NovaConfigException missingEx =
+    LitheConfigException missingEx =
         assertThrows(
-            NovaConfigException.class, () -> missing.bind(ServerSettings.class, "nova.server"));
-    assertEquals(NovaConfigException.Reason.MISSING_REQUIRED, missingEx.reason());
-    assertEquals("nova.server.shutdown-timeout", missingEx.key());
+            LitheConfigException.class, () -> missing.bind(ServerSettings.class, "lithe.server"));
+    assertEquals(LitheConfigException.Reason.MISSING_REQUIRED, missingEx.reason());
+    assertEquals("lithe.server.shutdown-timeout", missingEx.key());
 
     Config invalidPort =
         Config.builder()
@@ -230,10 +230,10 @@ class ConfigTest {
                         "server.host", "h",
                         "server.shutdown-timeout", "1s")))
             .build();
-    NovaConfigException minEx =
+    LitheConfigException minEx =
         assertThrows(
-            NovaConfigException.class, () -> invalidPort.bind(ServerSettings.class, "server"));
-    assertEquals(NovaConfigException.Reason.INVALID_VALUE, minEx.reason());
+            LitheConfigException.class, () -> invalidPort.bind(ServerSettings.class, "server"));
+    assertEquals(LitheConfigException.Reason.INVALID_VALUE, minEx.reason());
     assertEquals("server.port", minEx.key());
 
     Config blankHost =
@@ -245,9 +245,9 @@ class ConfigTest {
                         "server.host", "  ",
                         "server.shutdown-timeout", "1s")))
             .build();
-    NovaConfigException blankEx =
+    LitheConfigException blankEx =
         assertThrows(
-            NovaConfigException.class, () -> blankHost.bind(ServerSettings.class, "server"));
+            LitheConfigException.class, () -> blankHost.bind(ServerSettings.class, "server"));
     assertEquals("server.host", blankEx.key());
   }
 
@@ -257,12 +257,12 @@ class ConfigTest {
         Config.builder()
             .addSource(ConfigSources.programmatic(Map.of("range.min", "10", "range.max", "5")))
             .build();
-    NovaConfigException ex =
-        assertThrows(NovaConfigException.class, () -> config.bind(RangeSettings.class));
-    assertEquals(NovaConfigException.Reason.INVALID_VALUE, ex.reason());
+    LitheConfigException ex =
+        assertThrows(LitheConfigException.class, () -> config.bind(RangeSettings.class));
+    assertEquals(LitheConfigException.Reason.INVALID_VALUE, ex.reason());
     assertTrue(ex.getMessage().contains("min must be <= max"));
     assertTrue(ex.getCause() instanceof IllegalArgumentException);
 
-    assertThrows(NovaConfigException.class, () -> config.bind(String.class));
+    assertThrows(LitheConfigException.class, () -> config.bind(String.class));
   }
 }

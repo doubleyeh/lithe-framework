@@ -43,9 +43,9 @@ import org.junit.jupiter.api.Test;
 
 class MysqlOrmFeatureTest {
 
-  private static final String URL = System.getenv("NOVA_TEST_MYSQL_URL");
-  private static final String USER = System.getenv("NOVA_TEST_MYSQL_USER");
-  private static final String PASSWORD = System.getenv("NOVA_TEST_MYSQL_PASSWORD");
+  private static final String URL = System.getenv("LITHE_TEST_MYSQL_URL");
+  private static final String USER = System.getenv("LITHE_TEST_MYSQL_USER");
+  private static final String PASSWORD = System.getenv("LITHE_TEST_MYSQL_PASSWORD");
 
   private DataAccess data;
   private final List<SqlEvent> events = new ArrayList<>();

@@ -8,7 +8,7 @@ import io.lithe.http.Headers;
 import io.lithe.http.HttpPart;
 import io.lithe.http.HttpRequest;
 import io.lithe.http.HttpResponse;
-import io.lithe.http.NovaHttpException;
+import io.lithe.http.LitheHttpException;
 import io.lithe.router.RouteDefinition;
 import io.lithe.router.RouteTableBuilder;
 import java.io.ByteArrayOutputStream;
@@ -118,7 +118,7 @@ class WebMiscEdgeTest {
     assertEquals(List.of("v1", "v2"), ctx.headers("H"));
     assertEquals(7, ctx.contentLength());
     assertEquals("1.2.3.4", ctx.remoteAddress());
-    assertThrows(NovaHttpException.class, ctx::body);
+    assertThrows(LitheHttpException.class, ctx::body);
 
     HttpRequest limitRequest =
         new HttpRequest() {
@@ -165,7 +165,7 @@ class WebMiscEdgeTest {
           public InputStream body() {
             return new InputStream() {
               public int read() {
-                throw new NovaHttpException(NovaHttpException.Reason.PAYLOAD_TOO_LARGE, "big");
+                throw new LitheHttpException(LitheHttpException.Reason.PAYLOAD_TOO_LARGE, "big");
               }
             };
           }
@@ -177,8 +177,8 @@ class WebMiscEdgeTest {
     RequestContextImpl ctx2 =
         new RequestContextImpl(
             limitRequest, EmptyPathParams.INSTANCE, new WebEdgeTest.DummyCodec());
-    NovaHttpException ex = assertThrows(NovaHttpException.class, ctx2::body);
-    assertEquals(NovaHttpException.Reason.PAYLOAD_TOO_LARGE, ex.reason());
+    LitheHttpException ex = assertThrows(LitheHttpException.class, ctx2::body);
+    assertEquals(LitheHttpException.Reason.PAYLOAD_TOO_LARGE, ex.reason());
 
     // ResponseContextImpl addHeader content-type and other
     final Map<String, String> outHeaders = new LinkedHashMap<>();
@@ -297,8 +297,9 @@ class WebMiscEdgeTest {
     assertThrows(IndexOutOfBoundsException.class, () -> p.nameAt(0));
     assertThrows(IndexOutOfBoundsException.class, () -> p.valueAt(0));
     assertNull(p.get("x"));
-    NovaWebException ex =
-        new NovaWebException(NovaWebException.Reason.INVALID_QUERY, "m", new RuntimeException("c"));
+    LitheWebException ex =
+        new LitheWebException(
+            LitheWebException.Reason.INVALID_QUERY, "m", new RuntimeException("c"));
     assertEquals("c".length(), 1);
     assertEquals("c", ex.getCause().getMessage());
 
@@ -306,8 +307,8 @@ class WebMiscEdgeTest {
     assertEquals("J", parsed.get("a").get(0));
     assertEquals("j", parsed.get("d").get(0));
     assertEquals("hello world", parsed.get("c").get(0));
-    assertThrows(NovaWebException.class, () -> QueryParser.parse("a=%"));
-    assertThrows(NovaWebException.class, () -> QueryParser.parse("a=%ZZ"));
-    assertThrows(NovaWebException.class, () -> QueryParser.parse("a=%FF"));
+    assertThrows(LitheWebException.class, () -> QueryParser.parse("a=%"));
+    assertThrows(LitheWebException.class, () -> QueryParser.parse("a=%ZZ"));
+    assertThrows(LitheWebException.class, () -> QueryParser.parse("a=%FF"));
   }
 }

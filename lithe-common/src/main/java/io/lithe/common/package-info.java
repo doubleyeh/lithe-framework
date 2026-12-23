@@ -1,2 +1,2 @@
-/** Shared base types and exceptions for NOVA Framework. */
+/** Shared base types and exceptions for LITHE Framework. */
 package io.lithe.common;

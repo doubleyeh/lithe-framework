@@ -33,7 +33,7 @@ class ConfigMetadataEdgeTest {
         package com.example;
         import io.lithe.config.ConfigObject;
         import io.lithe.config.ConfigProperty;
-        @ConfigObject(prefix = "nova.app...")
+        @ConfigObject(prefix = "lithe.app...")
         public record EscapedConfig(
             @ConfigProperty(name = "custom_Key", defaultValue = "a\\\\b\\\"c\\nd\\te") String first_Value,
             @ConfigProperty(required = false) String simple) {}
@@ -71,11 +71,11 @@ class ConfigMetadataEdgeTest {
               Class.forName("com.example.EscapedConfigConfigMetadata", true, loader)
                   .getField("INSTANCE")
                   .get(null);
-      assertEquals("nova.app", metadata.prefix());
+      assertEquals("lithe.app", metadata.prefix());
       List<ConfigPropertyMetadata> props = metadata.properties();
       assertEquals("custom_Key", props.get(0).key());
       assertEquals("a" + "\\" + "b" + "\"" + "c\n" + "d\te", props.get(0).defaultValue());
-      assertEquals("nova.app.simple", props.get(1).key());
+      assertEquals("lithe.app.simple", props.get(1).key());
       assertFalse(props.get(1).required());
     }
   }

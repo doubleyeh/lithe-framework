@@ -1,6 +1,6 @@
 package io.lithe.aot;
 
-import io.lithe.web.NovaWebException;
+import io.lithe.web.LitheWebException;
 
 /** Runtime helpers used by generated controllers for parameter conversion. */
 public final class AotBindings {
@@ -143,7 +143,7 @@ public final class AotBindings {
     throw invalid("invalid boolean parameter '" + name + "': " + raw);
   }
 
-  private static NovaWebException invalid(String message) {
-    return new NovaWebException(NovaWebException.Reason.INVALID_PARAMETER, message);
+  private static LitheWebException invalid(String message) {
+    return new LitheWebException(LitheWebException.Reason.INVALID_PARAMETER, message);
   }
 }

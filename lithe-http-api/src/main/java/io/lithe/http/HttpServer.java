@@ -6,7 +6,7 @@ import java.time.Duration;
 public interface HttpServer {
 
   /** Starts listening and accepting requests synchronously. Supports port 0. */
-  void start() throws NovaHttpException;
+  void start() throws LitheHttpException;
 
   /** Returns the actual bound port; valid after successful start. */
   int port();

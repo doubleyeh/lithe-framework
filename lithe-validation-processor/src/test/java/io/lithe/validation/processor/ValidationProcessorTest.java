@@ -112,7 +112,7 @@ class ValidationProcessorTest {
     CompileResult result = compile(List.of(record, controller), tempDir.resolve("aot-out"));
     assertTrue(result.success(), result.diagnostics().getDiagnostics().toString());
     Path generated = result.classes().getParent().resolve("generated");
-    String routes = Files.readString(generated.resolve("com/example/C_NovaRoutes.java"));
+    String routes = Files.readString(generated.resolve("com/example/C_LitheRoutes.java"));
     assertTrue(routes.contains("com.example.ReqValidator.validate"), routes);
     assertFalse(routes.contains("java.lang.reflect"), routes);
   }

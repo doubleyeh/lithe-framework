@@ -21,16 +21,16 @@ class SecurityApiTest {
             .addSource(
                 ConfigSources.programmatic(
                     Map.of(
-                        "nova.security.cors-allowed-origins",
+                        "lithe.security.cors-allowed-origins",
                         "https://a.example, https://b.example",
-                        "nova.security.cors-allow-credentials",
+                        "lithe.security.cors-allow-credentials",
                         "true",
-                        "nova.security.csrf-enabled",
+                        "lithe.security.csrf-enabled",
                         "true",
-                        "nova.security.cors-allowed-headers",
+                        "lithe.security.cors-allowed-headers",
                         "X-One, X-Two")))
             .build();
-    SecurityConfig security = config.bind(SecurityConfig.class, "nova.security");
+    SecurityConfig security = config.bind(SecurityConfig.class, "lithe.security");
     assertTrue(security.securityHeaders());
     assertEquals(List.of("https://a.example", "https://b.example"), security.corsAllowedOrigins());
     assertTrue(security.corsAllowCredentials());

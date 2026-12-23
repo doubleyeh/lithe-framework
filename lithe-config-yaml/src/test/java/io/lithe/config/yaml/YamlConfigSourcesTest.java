@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.lithe.config.Config;
 import io.lithe.config.ConfigSource;
 import io.lithe.config.ConfigSources;
-import io.lithe.config.NovaConfigException;
+import io.lithe.config.LitheConfigException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -68,23 +68,23 @@ class YamlConfigSourcesTest {
   @Test
   void reportsMissingInvalidAndUnsafeYaml() {
     assertThrows(
-        NovaConfigException.class, () -> YamlConfigSources.file(tempDir.resolve("none.yaml")));
+        LitheConfigException.class, () -> YamlConfigSources.file(tempDir.resolve("none.yaml")));
 
-    NovaConfigException invalid =
-        assertThrows(NovaConfigException.class, () -> YamlConfigSources.yaml("a: [unclosed"));
-    assertEquals(NovaConfigException.Reason.SOURCE_LOAD_FAILED, invalid.reason());
+    LitheConfigException invalid =
+        assertThrows(LitheConfigException.class, () -> YamlConfigSources.yaml("a: [unclosed"));
+    assertEquals(LitheConfigException.Reason.SOURCE_LOAD_FAILED, invalid.reason());
 
-    NovaConfigException root =
-        assertThrows(NovaConfigException.class, () -> YamlConfigSources.yaml("- not-a-map"));
-    assertEquals(NovaConfigException.Reason.SOURCE_LOAD_FAILED, root.reason());
+    LitheConfigException root =
+        assertThrows(LitheConfigException.class, () -> YamlConfigSources.yaml("- not-a-map"));
+    assertEquals(LitheConfigException.Reason.SOURCE_LOAD_FAILED, root.reason());
 
-    NovaConfigException unsafe =
+    LitheConfigException unsafe =
         assertThrows(
-            NovaConfigException.class, () -> YamlConfigSources.yaml("x: !!java.io.File [/tmp]"));
-    assertEquals(NovaConfigException.Reason.SOURCE_LOAD_FAILED, unsafe.reason());
+            LitheConfigException.class, () -> YamlConfigSources.yaml("x: !!java.io.File [/tmp]"));
+    assertEquals(LitheConfigException.Reason.SOURCE_LOAD_FAILED, unsafe.reason());
 
-    NovaConfigException nullKey =
-        assertThrows(NovaConfigException.class, () -> YamlConfigSources.yaml("?\n: value"));
-    assertEquals(NovaConfigException.Reason.SOURCE_LOAD_FAILED, nullKey.reason());
+    LitheConfigException nullKey =
+        assertThrows(LitheConfigException.class, () -> YamlConfigSources.yaml("?\n: value"));
+    assertEquals(LitheConfigException.Reason.SOURCE_LOAD_FAILED, nullKey.reason());
   }
 }

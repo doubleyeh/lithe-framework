@@ -22,8 +22,8 @@ class RouterMiscEdgeTest {
     assertThrows(IndexOutOfBoundsException.class, () -> params.valueAt(2));
     assertThrows(NullPointerException.class, () -> params.get(null));
 
-    assertThrows(NovaRouterException.class, () -> PathParser.parseAndValidate("//", true));
-    assertThrows(NovaRouterException.class, () -> PathParser.parseAndValidate("/%0A", false));
+    assertThrows(LitheRouterException.class, () -> PathParser.parseAndValidate("//", true));
+    assertThrows(LitheRouterException.class, () -> PathParser.parseAndValidate("/%0A", false));
     assertNotNull(PathParser.parseAndValidate("/a/b", false));
   }
 
@@ -34,9 +34,9 @@ class RouterMiscEdgeTest {
     builder.add(new RouteDefinition(HttpMethod.GET, "/a", "r1"));
     assertEquals(1, builder.routeCount());
     builder.add(new RouteDefinition(HttpMethod.GET, "/b", "r1"));
-    assertThrows(NovaRouterException.class, builder::build);
+    assertThrows(LitheRouterException.class, builder::build);
     assertThrows(
-        NovaRouterException.class,
+        LitheRouterException.class,
         () ->
             new RouteTableBuilder().add(new RouteDefinition(HttpMethod.GET, "/x{a}", "r")).build());
     assertThrows(
@@ -48,10 +48,10 @@ class RouterMiscEdgeTest {
           frozen.add(new RouteDefinition(HttpMethod.GET, "/b", "r2"));
         });
 
-    NovaRouterException ex =
-        new NovaRouterException(
-            NovaRouterException.Reason.INVALID_PATH, "m", new RuntimeException("c"));
+    LitheRouterException ex =
+        new LitheRouterException(
+            LitheRouterException.Reason.INVALID_PATH, "m", new RuntimeException("c"));
     assertEquals("c", ex.getCause().getMessage());
-    assertEquals(NovaRouterException.Reason.INVALID_PATH, ex.reason());
+    assertEquals(LitheRouterException.Reason.INVALID_PATH, ex.reason());
   }
 }

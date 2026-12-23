@@ -143,20 +143,20 @@ class PoolEdgeTest {
 
   @Test
   void delegatesDataSourceMethodsAndUnwrap() throws Exception {
-    assertThrows(NullPointerException.class, () -> new NovaConnectionPool(null));
+    assertThrows(NullPointerException.class, () -> new LitheConnectionPool(null));
     assertThrows(
-        NullPointerException.class, () -> new NovaConnectionPool(new FakeDataSource(), null));
+        NullPointerException.class, () -> new LitheConnectionPool(new FakeDataSource(), null));
     FakeDataSource ds = new FakeDataSource();
-    NovaConnectionPool pool = new NovaConnectionPool(ds);
+    LitheConnectionPool pool = new LitheConnectionPool(ds);
     PrintWriter pw = new PrintWriter(System.out);
     pool.setLogWriter(pw);
     assertSame(pw, pool.getLogWriter());
     pool.setLoginTimeout(9);
     assertEquals(9, pool.getLoginTimeout());
     assertNull(pool.getParentLogger());
-    assertTrue(pool.isWrapperFor(NovaConnectionPool.class));
+    assertTrue(pool.isWrapperFor(LitheConnectionPool.class));
     assertFalse(pool.isWrapperFor(String.class));
-    assertSame(pool, pool.unwrap(NovaConnectionPool.class));
+    assertSame(pool, pool.unwrap(LitheConnectionPool.class));
     assertThrows(SQLException.class, () -> pool.unwrap(String.class));
     assertEquals(new PoolStats(0, 0, 0, 0, false), pool.stats());
   }
@@ -165,7 +165,7 @@ class PoolEdgeTest {
   void borrowFailuresTimeoutsAndCredentialConnections() throws Exception {
     FakeDataSource ds = new FakeDataSource();
     ds.throwOnGet = true;
-    NovaConnectionPool pool = new NovaConnectionPool(ds, PoolConfig.of(1));
+    LitheConnectionPool pool = new LitheConnectionPool(ds, PoolConfig.of(1));
     assertThrows(SQLException.class, pool::getConnection);
     assertEquals(0, pool.stats().active());
 
@@ -200,7 +200,7 @@ class PoolEdgeTest {
   @Test
   void pooledConnectionWrapperResetsStateAndHandlesBrokenOrInvalidConnections() throws Exception {
     FakeDataSource ds = new FakeDataSource();
-    NovaConnectionPool pool = new NovaConnectionPool(ds, PoolConfig.of(2));
+    LitheConnectionPool pool = new LitheConnectionPool(ds, PoolConfig.of(2));
     Connection conn = pool.getConnection();
     FakeConn raw = ds.created.get(0);
     raw.autoCommit = false;
@@ -227,7 +227,7 @@ class PoolEdgeTest {
 
     // invalid idle connection is discarded on next borrow
     FakeDataSource ds2 = new FakeDataSource();
-    NovaConnectionPool pool2 = new NovaConnectionPool(ds2, PoolConfig.of(2));
+    LitheConnectionPool pool2 = new LitheConnectionPool(ds2, PoolConfig.of(2));
     Connection c = pool2.getConnection();
     FakeConn raw3 = ds2.created.get(0);
     c.close();
@@ -240,7 +240,7 @@ class PoolEdgeTest {
 
     // validation throws -> discard
     FakeDataSource ds3 = new FakeDataSource();
-    NovaConnectionPool pool3 = new NovaConnectionPool(ds3, PoolConfig.of(2));
+    LitheConnectionPool pool3 = new LitheConnectionPool(ds3, PoolConfig.of(2));
     Connection c3 = pool3.getConnection();
     FakeConn raw4 = ds3.created.get(0);
     c3.close();
@@ -251,8 +251,9 @@ class PoolEdgeTest {
   @Test
   void interruptedWaitThrowsSqlException() throws Exception {
     FakeDataSource ds = new FakeDataSource();
-    NovaConnectionPool pool =
-        new NovaConnectionPool(ds, new PoolConfig(1, Duration.ofSeconds(1), Duration.ofSeconds(1)));
+    LitheConnectionPool pool =
+        new LitheConnectionPool(
+            ds, new PoolConfig(1, Duration.ofSeconds(1), Duration.ofSeconds(1)));
     Connection held = pool.getConnection();
     AtomicReference<Throwable> failure = new AtomicReference<>();
     Thread waiter =

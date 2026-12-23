@@ -319,6 +319,6 @@ class ArchitectureTest {
               "io.netty..");
 
   @ArchTest
-  static final ArchRule noPackageCyclesWithinNova =
+  static final ArchRule noPackageCyclesWithinLithe =
       SlicesRuleDefinition.slices().matching("io.lithe.(*)..").should().beFreeOfCycles();
 }

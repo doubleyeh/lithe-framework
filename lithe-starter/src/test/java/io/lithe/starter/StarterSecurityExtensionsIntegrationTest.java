@@ -43,7 +43,7 @@ class StarterSecurityExtensionsIntegrationTest {
         new HmacJwtService(
             JwtConfig.builder()
                 .secret("0123456789abcdef0123456789abcdef")
-                .issuer("nova-test")
+                .issuer("lithe-test")
                 .defaultTtl(Duration.ofMinutes(5))
                 .build(),
             new JacksonJsonCodec(JsonConfig.builder().build()));
@@ -137,7 +137,7 @@ class StarterSecurityExtensionsIntegrationTest {
       assertEquals(200, first.statusCode());
       assertEquals("1", first.body());
       String setCookie = first.headers().firstValue("Set-Cookie").orElse("");
-      assertTrue(setCookie.contains("NOVA_SESSION="));
+      assertTrue(setCookie.contains("LITHE_SESSION="));
       assertTrue(setCookie.contains("HttpOnly"));
       String cookie = setCookie.substring(0, setCookie.indexOf(';'));
 
@@ -169,7 +169,7 @@ class StarterSecurityExtensionsIntegrationTest {
               HttpResponse.BodyHandlers.ofString());
       assertEquals("1", afterLogout.body());
       assertTrue(
-          afterLogout.headers().firstValue("Set-Cookie").orElse("").contains("NOVA_SESSION="));
+          afterLogout.headers().firstValue("Set-Cookie").orElse("").contains("LITHE_SESSION="));
     } finally {
       app.stop();
     }

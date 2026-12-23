@@ -46,8 +46,8 @@ public final class RouteTableBuilder {
 
     for (RouteDefinition definition : definitions) {
       if (!routeIds.add(definition.routeId())) {
-        throw new NovaRouterException(
-            NovaRouterException.Reason.DUPLICATE_ROUTE_ID,
+        throw new LitheRouterException(
+            LitheRouterException.Reason.DUPLICATE_ROUTE_ID,
             "duplicate route id: " + definition.routeId());
       }
       CompiledRoute route = compile(definition);
@@ -55,8 +55,8 @@ public final class RouteTableBuilder {
           shapes.computeIfAbsent(definition.method(), unused -> new LinkedHashMap<>());
       RouteDefinition existing = methodShapes.putIfAbsent(route.shapeKey(), definition);
       if (existing != null) {
-        throw new NovaRouterException(
-            NovaRouterException.Reason.ROUTE_CONFLICT,
+        throw new LitheRouterException(
+            LitheRouterException.Reason.ROUTE_CONFLICT,
             "route conflict for method "
                 + definition.method()
                 + ": "
@@ -110,9 +110,9 @@ public final class RouteTableBuilder {
     return new CompiledRoute(definition, definition.method(), parsed, shape.toString());
   }
 
-  private static NovaRouterException invalidPattern(RouteDefinition definition, String reason) {
-    return new NovaRouterException(
-        NovaRouterException.Reason.INVALID_PATTERN,
+  private static LitheRouterException invalidPattern(RouteDefinition definition, String reason) {
+    return new LitheRouterException(
+        LitheRouterException.Reason.INVALID_PATTERN,
         "invalid route pattern '" + definition.pattern() + "': " + reason);
   }
 }

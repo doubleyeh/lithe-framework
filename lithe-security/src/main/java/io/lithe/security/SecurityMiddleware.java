@@ -45,7 +45,7 @@ public final class SecurityMiddleware implements Middleware {
       SecurityContext context;
       try {
         context = authenticate(request);
-      } catch (NovaSecurityException ex) {
+      } catch (LitheSecurityException ex) {
         writeError(response, 401, "UNAUTHORIZED", "Authentication failed");
         return;
       }
@@ -53,7 +53,7 @@ public final class SecurityMiddleware implements Middleware {
       boolean allowed;
       try {
         allowed = authorizationPolicy == null || authorizationPolicy.isAllowed(context, request);
-      } catch (NovaSecurityException ex) {
+      } catch (LitheSecurityException ex) {
         writeError(response, 403, "FORBIDDEN", "Access denied");
         return;
       }

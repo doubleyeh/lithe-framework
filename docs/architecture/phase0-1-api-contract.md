@@ -1,4 +1,4 @@
-# NOVA Phase 0 / Phase 1 — Public API Contract (Draft for Approval)
+# LITHE Phase 0 / Phase 1 — Public API Contract (Draft for Approval)
 
 Status: Draft — waiting for project owner approval before Phase 0 coding.
 Aligned with: README v1.0 + Architecture Rulings (README §25 items 38–51).
@@ -23,7 +23,7 @@ Aligned with: README v1.0 + Architecture Rulings (README §25 items 38–51).
 ```text
 pom.xml                 (aggregator + parent; imports lithe-bom; pluginManagement/config)
 lithe-bom/pom.xml        (standalone BOM, no parent; dependencyManagement + version properties)
-lithe-common/            (minimal real module: NovaException, HttpMethod, obvious shared types)
+lithe-common/            (minimal real module: LitheException, HttpMethod, obvious shared types)
 ```
 
 Phase 0 does not create any other Maven module.
@@ -63,21 +63,21 @@ public enum HttpMethod {
 
 - Thread-safe (enum). `tryParse` returns empty for null/unknown/lowercase tokens; Phase 1 routes only these seven methods.
 
-### 2.2 `NovaException`
+### 2.2 `LitheException`
 
 ```java
-public class NovaException extends RuntimeException {
-    public NovaException(String message);
-    public NovaException(String message, Throwable cause);
+public class LitheException extends RuntimeException {
+    public LitheException(String message);
+    public LitheException(String message, Throwable cause);
 }
 ```
 
 - Base of all framework exceptions. `message` non-null. Subclasses in each module define a `Reason` enum.
 
-### 2.3 `NovaErrorCode`
+### 2.3 `LitheErrorCode`
 
 ```java
-public enum NovaErrorCode {
+public enum LitheErrorCode {
     BAD_REQUEST, NOT_FOUND, METHOD_NOT_ALLOWED, PAYLOAD_TOO_LARGE, INTERNAL_ERROR;
 
     public String code(); // enum name
@@ -110,14 +110,14 @@ public final class RouteDefinition {
 ```java
 public final class RouteTableBuilder {
     public RouteTableBuilder();
-    public RouteTableBuilder add(RouteDefinition definition) throws NovaRouterException; // validates non-null; records definition
+    public RouteTableBuilder add(RouteDefinition definition) throws LitheRouterException; // validates non-null; records definition
     public int routeCount();
-    public Router build() throws NovaRouterException;
+    public Router build() throws LitheRouterException;
 }
 ```
 
 - Not thread-safe; single-builder-thread use.
-- `build()` validates all patterns, duplicate `routeId`, and same-method structural conflicts (e.g. same method and same static/variable shape with different variable names). Throws `NovaRouterException` with `Reason` `INVALID_PATTERN` / `DUPLICATE_ROUTE_ID` / `ROUTE_CONFLICT`.
+- `build()` validates all patterns, duplicate `routeId`, and same-method structural conflicts (e.g. same method and same static/variable shape with different variable names). Throws `LitheRouterException` with `Reason` `INVALID_PATTERN` / `DUPLICATE_ROUTE_ID` / `ROUTE_CONFLICT`.
 - `build()` freezes the table and returns an immutable `Router`. After `build()`, calling `add()` or `build()` again on the same builder throws `IllegalStateException`.
 - Different HTTP methods may share the same path shape.
 
@@ -125,7 +125,7 @@ public final class RouteTableBuilder {
 
 ```java
 public interface Router {
-    MatchResult match(HttpMethod method, String rawPath) throws NovaRouterException;
+    MatchResult match(HttpMethod method, String rawPath) throws LitheRouterException;
     int routeCount();
 }
 ```
@@ -133,7 +133,7 @@ public interface Router {
 - Thread-safe, immutable, lock-free reads.
 - Arguments non-null. `rawPath` must be the raw path without query/fragment, starting with `/`.
 - Order: raw path syntax/encoding validation (400 semantics) → path match → method match.
-- Invalid path (does not start with `/`, empty/non-valid segments per pattern rules, invalid percent encoding, invalid UTF-8 escape, encoded slash `%2F`/`%2f`, null byte, control characters) throws `NovaRouterException` with `Reason.INVALID_PATH`, regardless of whether any route exists.
+- Invalid path (does not start with `/`, empty/non-valid segments per pattern rules, invalid percent encoding, invalid UTF-8 escape, encoded slash `%2F`/`%2f`, null byte, control characters) throws `LitheRouterException` with `Reason.INVALID_PATH`, regardless of whether any route exists.
 - Path validation and matching never normalize `.` / `..`, never collapse `//`, never decode twice.
 - Priority is a total order: compare segments left-to-right; at the first differing segment static beats dynamic. Result is independent of registration order.
 - HEAD matching: explicit HEAD route wins; otherwise HEAD matches GET route as `MATCHED` with the GET routeId.
@@ -169,14 +169,14 @@ public interface PathParams {
 - Immutable, thread-safe; values are UTF-8 percent-decoded exactly once.
 - No `Map` allocation is required by the contract.
 
-### 3.6 `NovaRouterException`
+### 3.6 `LitheRouterException`
 
 ```java
-public class NovaRouterException extends NovaException {
+public class LitheRouterException extends LitheException {
     public enum Reason { INVALID_PATTERN, ROUTE_CONFLICT, DUPLICATE_ROUTE_ID, INVALID_PATH }
     public Reason reason();
-    public NovaRouterException(Reason reason, String message);
-    public NovaRouterException(Reason reason, String message, Throwable cause);
+    public LitheRouterException(Reason reason, String message);
+    public LitheRouterException(Reason reason, String message, Throwable cause);
 }
 ```
 
@@ -225,18 +225,18 @@ public final class HttpServerConfig {
 
 ```java
 public interface HttpServerProvider {
-    HttpServer create(HttpServerConfig config, HttpHandler handler) throws NovaHttpException;
+    HttpServer create(HttpServerConfig config, HttpHandler handler) throws LitheHttpException;
 }
 ```
 
 - Stateless/reusable, thread-safe. No ServiceLoader discovery; provider is explicitly supplied by Starter/application.
-- Arguments non-null. Resource initialization failure throws `NovaHttpException` (`Reason.START_FAILED`).
+- Arguments non-null. Resource initialization failure throws `LitheHttpException` (`Reason.START_FAILED`).
 
 ### 4.4 `HttpServer`
 
 ```java
 public interface HttpServer {
-    void start() throws NovaHttpException;
+    void start() throws LitheHttpException;
     int port();                               // actual bound port; valid after start
     HttpServerState state();
     void stopAccepting();
@@ -247,7 +247,7 @@ public interface HttpServer {
 ```
 
 - `HttpServerState`: `NEW, RUNNING, STOPPING, STOPPED, FAILED`.
-- `start()`: NEW → RUNNING synchronously; binds/listens, begins accepting; supports port 0; failure → FAILED and throws `NovaHttpException(START_FAILED)`; calling start in any other state throws `IllegalStateException`.
+- `start()`: NEW → RUNNING synchronously; binds/listens, begins accepting; supports port 0; failure → FAILED and throws `LitheHttpException(START_FAILED)`; calling start in any other state throws `IllegalStateException`.
 - `port()`: returns actual bound port after successful start; before start throws `IllegalStateException`.
 - `stopAccepting()`: stops accepting new connections/requests; RUNNING → STOPPING. Idempotent once STOPPING/STOPPED; in NEW/FAILED no-op. Must not terminate already in-flight requests.
 - `awaitDrained(timeout)`: blocks until all in-flight requests finish or timeout elapses; returns true if drained, false on timeout. `timeout` non-null and non-negative. Thread-safe for multiple callers; callable after `stopAccepting()`; in NEW returns true, in STOPPED returns true.
@@ -265,14 +265,14 @@ public interface HttpRequest {
     String rawQuery();           // nullable; raw query without '?'
     Headers headers();           // immutable multi-value headers
     long contentLength();        // -1 when unknown
-    InputStream body();          // one-shot; non-null; throws NovaHttpException(PAYLOAD_TOO_LARGE)
+    InputStream body();          // one-shot; non-null; throws LitheHttpException(PAYLOAD_TOO_LARGE)
     String remoteAddress();      // nullable when unavailable
 }
 ```
 
 - Valid only during the handler invocation; not thread-safe.
-- `body()` first call returns input stream capped at `maxRequestBodySize`; exceeding limit throws `NovaHttpException(Reason.PAYLOAD_TOO_LARGE)`; second call throws `IllegalStateException`.
-- Oversized body handling: Starter passes the configured `maxRequestBodySize` to both Adapter and Web. Web checks `request.contentLength() > maxRequestBodySize` before invoking the route handler and returns the default JSON 413; unknown/chunked bodies exceeding the limit when read throw `NovaHttpException(Reason.PAYLOAD_TOO_LARGE)`, mapped by Web to 413. If Web has already committed a response, Adapter closes the connection.
+- `body()` first call returns input stream capped at `maxRequestBodySize`; exceeding limit throws `LitheHttpException(Reason.PAYLOAD_TOO_LARGE)`; second call throws `IllegalStateException`.
+- Oversized body handling: Starter passes the configured `maxRequestBodySize` to both Adapter and Web. Web checks `request.contentLength() > maxRequestBodySize` before invoking the route handler and returns the default JSON 413; unknown/chunked bodies exceeding the limit when read throw `LitheHttpException(Reason.PAYLOAD_TOO_LARGE)`, mapped by Web to 413. If Web has already committed a response, Adapter closes the connection.
 - Raw path/query not decoded by adapter; JDK adapter uses `getRequestURI().getRawPath()` / `getRawQuery()`.
 
 ### 4.6 `HttpResponse`
@@ -316,14 +316,14 @@ public interface Headers {
 - Header names matched case-insensitively; value order preserved per name.
 - Immutable.
 
-### 4.8 `NovaHttpException`
+### 4.8 `LitheHttpException`
 
 ```java
-public class NovaHttpException extends NovaException {
+public class LitheHttpException extends LitheException {
     public enum Reason { START_FAILED, PAYLOAD_TOO_LARGE, BODY_READ_FAILED, CONNECTION_ABORTED, INVALID_RESPONSE_STATE }
     public Reason reason();
-    public NovaHttpException(Reason reason, String message);
-    public NovaHttpException(Reason reason, String message, Throwable cause);
+    public LitheHttpException(Reason reason, String message);
+    public LitheHttpException(Reason reason, String message, Throwable cause);
 }
 ```
 
@@ -360,26 +360,26 @@ public final class JsonConfig {
 
 ```java
 public interface JsonCodec {
-    byte[] encode(Object value) throws NovaJsonException;
-    <T> T decode(byte[] data, java.lang.reflect.Type type) throws NovaJsonException;
-    default <T> T decode(byte[] data, TypeRef<T> type) throws NovaJsonException;
+    byte[] encode(Object value) throws LitheJsonException;
+    <T> T decode(byte[] data, java.lang.reflect.Type type) throws LitheJsonException;
+    default <T> T decode(byte[] data, TypeRef<T> type) throws LitheJsonException;
 }
 ```
 
 - Thread-safe; reusable.
-- `encode`: UTF-8 JSON bytes; `null` allowed (encodes as `null`); failures throw `NovaJsonException(Reason.ENCODE_FAILED)`.
+- `encode`: UTF-8 JSON bytes; `null` allowed (encodes as `null`); failures throw `LitheJsonException(Reason.ENCODE_FAILED)`.
 - `decode`: input non-null; input larger than configured `maxInputSize` throws `INPUT_TOO_LARGE`; malformed JSON throws `MALFORMED_JSON`; type conversion failure throws `TYPE_MISMATCH`; unsupported type throws `UNSUPPORTED_TYPE`; null/empty input is malformed.
 - Must support records, POJOs (Jackson), generic `List<T>`, `Map<String,T>`, primitives/wrappers, enums, String, BigDecimal, java.time types supported by adapter config; implementation details isolated behind SPI.
 - No Jackson types in public API.
 
-### 5.4 `NovaJsonException`
+### 5.4 `LitheJsonException`
 
 ```java
-public class NovaJsonException extends NovaException {
+public class LitheJsonException extends LitheException {
     public enum Reason { MALFORMED_JSON, TYPE_MISMATCH, UNSUPPORTED_TYPE, INPUT_TOO_LARGE, ENCODE_FAILED }
     public Reason reason();
-    public NovaJsonException(Reason reason, String message);
-    public NovaJsonException(Reason reason, String message, Throwable cause);
+    public LitheJsonException(Reason reason, String message);
+    public LitheJsonException(Reason reason, String message, Throwable cause);
 }
 ```
 
@@ -406,15 +406,15 @@ public interface RequestContext {
     java.util.List<String> headers(String name);
     long contentLength();                   // -1 unknown
     byte[] body();                          // one-shot; IllegalStateException on second call
-    <T> T jsonBody(java.lang.reflect.Type type) throws NovaJsonException; // reads body once + decodes
-    default <T> T jsonBody(TypeRef<T> type) throws NovaJsonException;
+    <T> T jsonBody(java.lang.reflect.Type type) throws LitheJsonException; // reads body once + decodes
+    default <T> T jsonBody(TypeRef<T> type) throws LitheJsonException;
     String remoteAddress();                 // nullable
 }
 ```
 
 - Valid only inside current handler/middleware chain; not thread-safe.
-- Query parsing (Phase 1): split on `&`, decode one time UTF-8, `+` means space; duplicate keys preserved in order; invalid percent/UTF-8 in query throws `NovaWebException(Reason.INVALID_QUERY)` mapped to 400. Empty query string has no params.
-- Body over limit throws `NovaHttpException(PAYLOAD_TOO_LARGE)` mapped to 413.
+- Query parsing (Phase 1): split on `&`, decode one time UTF-8, `+` means space; duplicate keys preserved in order; invalid percent/UTF-8 in query throws `LitheWebException(Reason.INVALID_QUERY)` mapped to 400. Empty query string has no params.
+- Body over limit throws `LitheHttpException(PAYLOAD_TOO_LARGE)` mapped to 413.
 
 ### 6.2 `ResponseContext`
 
@@ -425,8 +425,8 @@ public interface ResponseContext {
     void header(String name, String value); // replace; IllegalStateException if committed
     void addHeader(String name, String value);
     void text(String text);                 // UTF-8; default Content-Type text/plain; charset=UTF-8; commits
-    void json(Object value) throws NovaJsonException;      // default Content-Type application/json; commits
-    void json(int status, Object value) throws NovaJsonException;
+    void json(Object value) throws LitheJsonException;      // default Content-Type application/json; commits
+    void json(int status, Object value) throws LitheJsonException;
     void bytes(byte[] data);                // commits
     StreamingResponse stream(String contentType); // chunked streaming; contentType may be null
     default StreamingResponse stream();     // equivalent to stream(null)
@@ -438,7 +438,7 @@ public interface StreamingResponse extends AutoCloseable {
     StreamingResponse bytes(byte[] data);
     default StreamingResponse text(String text);            // UTF-8
     StreamingResponse text(String text, Charset charset);
-    StreamingResponse json(Object value) throws NovaJsonException;
+    StreamingResponse json(Object value) throws LitheJsonException;
     StreamingResponse flush();
     @Override void close();                                 // finish stream; idempotent
 }
@@ -476,7 +476,7 @@ public interface Next {
 ```
 
 - Chain compiled at startup; execution order is registration order (outermost = first registered).
-- Each middleware receives its own `Next`; calling the same `Next` more than once throws `NovaWebException(Reason.NEXT_ALREADY_CALLED)` (mapped to 500 if uncommitted).
+- Each middleware receives its own `Next`; calling the same `Next` more than once throws `LitheWebException(Reason.NEXT_ALREADY_CALLED)` (mapped to 500 if uncommitted).
 - Middleware may terminate early by not calling `next.run()`; exceptions propagate outward to exception handling.
 
 ### 6.5 `ExceptionHandler`
@@ -491,10 +491,10 @@ public interface ExceptionHandler {
 - Registered per exception type; resolution: most specific exception type wins; same specificity resolved by registration order. Handler exceptions fall back to framework default error handling.
 - Default mapping and JSON body `{"status": int, "code": string, "message": string}`; mapping per README §9.5/§25. No stack traces to clients.
 
-### 6.6 `NovaWebException`
+### 6.6 `LitheWebException`
 
 ```java
-public class NovaWebException extends NovaException {
+public class LitheWebException extends LitheException {
     public enum Reason {
         NEXT_ALREADY_CALLED,
         RESPONSE_COMMITTED,
@@ -585,31 +585,31 @@ public interface ApplicationLifecycle {
     ApplicationState state();
     void register(ApplicationComponent component);   // only in NEW; duplicate name throws IllegalStateException
     void register(LifecycleParticipant participant); // only before start
-    void start() throws NovaLifecycleException;      // blocks until RUNNING; concurrent/repeat start rejected
+    void start() throws LitheLifecycleException;      // blocks until RUNNING; concurrent/repeat start rejected
     void stop(Duration timeout);                     // blocks until STOPPED or force-closed; idempotent; timeout non-null > 0
     void stop();                                     // uses lifecycle instance's configured shutdown timeout
 }
 ```
 
 - Thread-safe state transitions; only one start/stop execution at a time.
-- `start()` in RUNNING or after RUNNING throws `IllegalStateException`; startup failure rolls back resources, sets FAILED, throws `NovaLifecycleException` preserving root cause.
+- `start()` in RUNNING or after RUNNING throws `IllegalStateException`; startup failure rolls back resources, sets FAILED, throws `LitheLifecycleException` preserving root cause.
 - `stop()` in NEW → STOPPED; in FAILED → no-op/STOPPED; repeated/concurrent stop waits for completion or returns when STOPPED.
 - Public implementation class `DefaultApplicationLifecycle(Duration shutdownTimeout)` in core (no web/router/json/http-api imports); Starter passes `HttpServerConfig.shutdownTimeout()`.
 
-### 8.5 `NovaLifecycleException`
+### 8.5 `LitheLifecycleException`
 
 ```java
-public class NovaLifecycleException extends NovaException { ... }
+public class LitheLifecycleException extends LitheException { ... }
 ```
 
 ---
 
 ## 9. lithe-starter (`io.lithe.starter`)
 
-### 9.1 `Nova` (sole public entry)
+### 9.1 `Lithe` (sole public entry)
 
 ```java
-public final class Nova {
+public final class Lithe {
     public static ApplicationBuilder create();
 }
 ```
@@ -631,13 +631,13 @@ public final class ApplicationBuilder {
     public ApplicationBuilder httpServerConfig(HttpServerConfig config);
     public ApplicationBuilder httpServerProvider(HttpServerProvider provider); // default: JdkHttpServerProvider
     public ApplicationBuilder jsonCodec(JsonCodec codec); // default: JacksonJsonCodec(default JsonConfig)
-    public Application build() throws NovaRouterException;
-    public Application start() throws NovaRouterException, NovaLifecycleException; // convenience: build().start()
+    public Application build() throws LitheRouterException;
+    public Application start() throws LitheRouterException, LitheLifecycleException; // convenience: build().start()
 }
 ```
 
 - Builder not thread-safe; routes/middleware/exception handlers configured before build. Defaults: JDK provider, Jackson codec, default HttpServerConfig.
-- `build()` freezes routes via `RouteTableBuilder.build()`, creates web binding and lifecycle; no network binding yet. Route/handler binding inconsistency throws `NovaWebException(ROUTE_HANDLER_MISMATCH)` at build.
+- `build()` freezes routes via `RouteTableBuilder.build()`, creates web binding and lifecycle; no network binding yet. Route/handler binding inconsistency throws `LitheWebException(ROUTE_HANDLER_MISMATCH)` at build.
 - `Application`: `start()`, `stop()`, `stop(Duration)`, `state()`, `port()` (valid after start; before start `IllegalStateException`), `lifecycle()`? (not required public); start/stop delegate to core lifecycle, thread-safe/idempotent as above.
 
 ---

@@ -127,7 +127,7 @@ class DefaultApplicationLifecycleTest {
           public void close() {}
         });
 
-    NovaLifecycleException ex = assertThrows(NovaLifecycleException.class, lifecycle::start);
+    LitheLifecycleException ex = assertThrows(LitheLifecycleException.class, lifecycle::start);
     assertEquals("boom", ex.getCause().getMessage());
     assertEquals(ApplicationState.FAILED, lifecycle.state());
     assertEquals(List.of("init:good", "init:bad", "close:good"), events);

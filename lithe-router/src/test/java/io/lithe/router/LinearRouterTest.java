@@ -59,8 +59,8 @@ class LinearRouterTest {
     RouteTableBuilder builder = new RouteTableBuilder();
     builder.add(new RouteDefinition(HttpMethod.GET, "/users/{id}", "a"));
     builder.add(new RouteDefinition(HttpMethod.GET, "/users/{name}", "b"));
-    NovaRouterException ex = assertThrows(NovaRouterException.class, builder::build);
-    assertEquals(NovaRouterException.Reason.ROUTE_CONFLICT, ex.reason());
+    LitheRouterException ex = assertThrows(LitheRouterException.class, builder::build);
+    assertEquals(LitheRouterException.Reason.ROUTE_CONFLICT, ex.reason());
 
     Router crossMethod =
         router(
@@ -72,16 +72,16 @@ class LinearRouterTest {
   @Test
   void validatesPatternsAndFreezesBuilder() {
     assertThrows(
-        NovaRouterException.class,
+        LitheRouterException.class,
         () -> router(new RouteDefinition(HttpMethod.GET, "users/{id}", "a")));
     assertThrows(
-        NovaRouterException.class,
+        LitheRouterException.class,
         () -> router(new RouteDefinition(HttpMethod.GET, "/users//{id}", "a")));
     assertThrows(
-        NovaRouterException.class,
+        LitheRouterException.class,
         () -> router(new RouteDefinition(HttpMethod.GET, "/users/{1id}", "a")));
     assertThrows(
-        NovaRouterException.class,
+        LitheRouterException.class,
         () -> router(new RouteDefinition(HttpMethod.GET, "/users/{id}/{id}", "a")));
     RouteTableBuilder builder = new RouteTableBuilder();
     builder.add(new RouteDefinition(HttpMethod.GET, "/", "root"));
@@ -146,9 +146,9 @@ class LinearRouterTest {
           "/users/\u0001",
           "users"
         }) {
-      NovaRouterException ex =
-          assertThrows(NovaRouterException.class, () -> router.match(HttpMethod.GET, path), path);
-      assertEquals(NovaRouterException.Reason.INVALID_PATH, ex.reason(), path);
+      LitheRouterException ex =
+          assertThrows(LitheRouterException.class, () -> router.match(HttpMethod.GET, path), path);
+      assertEquals(LitheRouterException.Reason.INVALID_PATH, ex.reason(), path);
     }
   }
 

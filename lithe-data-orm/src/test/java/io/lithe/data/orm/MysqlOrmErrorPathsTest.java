@@ -230,12 +230,12 @@ class MysqlOrmErrorPathsTest {
 
   @BeforeAll
   static void env() {
-    url = System.getenv("NOVA_TEST_MYSQL_URL");
-    user = System.getenv("NOVA_TEST_MYSQL_USER");
-    password = System.getenv("NOVA_TEST_MYSQL_PASSWORD");
+    url = System.getenv("LITHE_TEST_MYSQL_URL");
+    user = System.getenv("LITHE_TEST_MYSQL_USER");
+    password = System.getenv("LITHE_TEST_MYSQL_PASSWORD");
     Assumptions.assumeTrue(
         url != null && !url.isBlank() && user != null,
-        "Set NOVA_TEST_MYSQL_* env for MySQL ORM tests");
+        "Set LITHE_TEST_MYSQL_* env for MySQL ORM tests");
     if (password == null) password = "";
   }
 

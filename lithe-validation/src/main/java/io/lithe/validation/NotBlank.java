@@ -5,7 +5,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/** NotBlank constraint, resolved at compile time by nova-validation-processor. */
+/** NotBlank constraint, resolved at compile time by lithe-validation-processor. */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.RECORD_COMPONENT, ElementType.FIELD, ElementType.PARAMETER})
 public @interface NotBlank {

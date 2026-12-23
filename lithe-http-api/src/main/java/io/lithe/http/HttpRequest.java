@@ -22,7 +22,7 @@ public interface HttpRequest {
 
   /**
    * Returns the one-shot request body stream. Subsequent calls throw {@link IllegalStateException}.
-   * Exceeding the configured body limit throws {@link NovaHttpException} with PAYLOAD_TOO_LARGE.
+   * Exceeding the configured body limit throws {@link LitheHttpException} with PAYLOAD_TOO_LARGE.
    */
   InputStream body();
 

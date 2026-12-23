@@ -1,4 +1,4 @@
-# NOVA Data — 模块与 API 现状
+# LITHE Data — 模块与 API 现状
 
 > 本文档最初记录 Phase 1 (JDBC Foundation) 契约；随 ORM、事务代理、查询/仓储与编译期元数据/DTO 处理器的落地，已更新为当前仓库状态。历史 Phase 1 契约仍保留在下方「JDBC 基础」章节。
 
@@ -11,14 +11,14 @@
 | `lithe-data-mapping` | `io.lithe.data.mapping` | 严格 DTO 映射：`@Dto`、`@DtoColumn`、`DtoMappers`（record/bean/constructor）、`DtoMapperProvider`/`DtoMapperSupport` |
 | `lithe-data-dialect-api` | `io.lithe.data.dialect` | `Dialect`、`DialectCapabilities` |
 | `lithe-data-dialect-mysql` | `io.lithe.data.dialect.mysql` | `MySqlDialect`、`MySqlDataSources` |
-| `lithe-data-pool` | `io.lithe.data.pool` | `NovaConnectionPool`、`PoolConfig`、`PoolStats` |
+| `lithe-data-pool` | `io.lithe.data.pool` | `LitheConnectionPool`、`PoolConfig`、`PoolStats` |
 | `lithe-data-query` | `io.lithe.data.query` | `QueryBuilder`、`SqlQuery`、`PageRequest`、`PageResult` |
 | `lithe-data-orm` | `io.lithe.data.orm` | `EntityManager`/`EntityManagerFactory`、`PersistenceContext`、`SimpleEntityManager`、`OrmQuery`/`SimpleOrmQuery`、二级缓存、延迟代理、注解与元数据 |
 | `lithe-data-repository` | `io.lithe.data.repository` | `Repository`、`SimpleRepository`、`TransactionBoundRepository`、`Repositories` |
 | `lithe-data-processor` | `io.lithe.data.processor` | 编译期 `EntityMetadataProcessor`、`DtoMapperProcessor` |
-| `lithe-data-starter` | `io.lithe.data.starter` | `NovaData` 组装入口 |
+| `lithe-data-starter` | `io.lithe.data.starter` | `LitheData` 组装入口 |
 
-旧 Phase 5 模块 `nova-jdbc` / `nova-transaction` 已移除，事务 API 并入 `lithe-data-api`。
+旧 Phase 5 模块 `lithe-jdbc` / `lithe-transaction` 已移除，事务 API 并入 `lithe-data-api`。
 
 ## 依赖方向（由 ArchUnit 守护）
 
@@ -33,7 +33,7 @@
 
 - `TransactionPropagation`：`REQUIRED`、`REQUIRES_NEW`、`NESTED`、`SUPPORTS`、`MANDATORY`、`NEVER`。
 - `TransactionDefinition` 支持传播、隔离级别、只读、超时；`TransactionContext` 仅在当前线程持有上下文，完成后清理。
-- `@Transactional` 由 `lithe-aot-processor` 在编译期生成事务代理（如 `Xxx_NovaTxProxy`），并在运行期将当前 `EntityManager` 绑定到事务（`EntityManagerCallback`）。
+- `@Transactional` 由 `lithe-aot-processor` 在编译期生成事务代理（如 `Xxx_LitheTxProxy`），并在运行期将当前 `EntityManager` 绑定到事务（`EntityManagerCallback`）。
 - `@Transactional(dataSource = "name")` 可将事务代理限定到指定的具名 `DataAccess` bean；默认空值沿用唯一 `DataAccess`，同一 bean 内多个事务方法的 dataSource 必须一致。
 - `EntityManagerFactory.inTransaction()` 复用 `currentEntityManager()`：与 `@Transactional` 代理共享同一事务绑定的 `EntityManager` 和 `PersistenceContext`（Identity Map），由事务同步器在 beforeCommit 统一 flush、afterCompletion 关闭。
 - `NESTED` 回滚到 savepoint 时，`TransactionSynchronization.beforeSavepoint` / `afterSavepointRollback` 通知 ORM 恢复 `PersistenceContext`：savepoint 后新增的实体被 detach，被修改/删除的实体恢复字段值、快照、状态与身份映射，与数据库一致。显式命名 savepoint API（`DataSession.createSavepoint` / `rollbackToSavepoint` / `releaseSavepoint`）同样触发同步。
@@ -68,5 +68,5 @@
 
 ## 测试
 
-- 本地 MySQL 集成测试使用 `NOVA_TEST_MYSQL_URL` / `NOVA_TEST_MYSQL_USER` / `NOVA_TEST_MYSQL_PASSWORD`，缺省时以 JUnit assumption 跳过；CI 使用 MySQL 8.4 服务。
+- 本地 MySQL 集成测试使用 `LITHE_TEST_MYSQL_URL` / `LITHE_TEST_MYSQL_USER` / `LITHE_TEST_MYSQL_PASSWORD`，缺省时以 JUnit assumption 跳过；CI 使用 MySQL 8.4 服务。
 - 覆盖 CRUD、参数绑定、生成键、批处理、DTO 映射、TypeHandler、命名解析、流式游标与资源泄漏跟踪、事务传播与隔离、超时、ORM 元数据/实体管理/关系/级联/懒加载/二级缓存/并发、查询构建与仓储、编译期处理器、连接池。

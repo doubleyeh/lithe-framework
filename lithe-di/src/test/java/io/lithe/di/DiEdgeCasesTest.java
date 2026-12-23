@@ -83,13 +83,13 @@ class DiEdgeCasesTest {
   void lookupStateRulesAndLifecycleStates() {
     DefaultBeanFactory factory = new DefaultBeanFactory();
     assertEquals(BeanFactoryState.NEW, factory.state());
-    NovaBeanException ex =
-        assertThrows(NovaBeanException.class, () -> factory.getBean(Service.class));
-    assertEquals(NovaBeanException.Reason.CONTAINER_NOT_READY, ex.reason());
+    LitheBeanException ex =
+        assertThrows(LitheBeanException.class, () -> factory.getBean(Service.class));
+    assertEquals(LitheBeanException.Reason.CONTAINER_NOT_READY, ex.reason());
     factory.close();
     assertEquals(BeanFactoryState.STOPPED, factory.state());
     factory.close();
-    assertThrows(NovaBeanException.class, () -> factory.getBean(Service.class));
+    assertThrows(LitheBeanException.class, () -> factory.getBean(Service.class));
 
     DefaultBeanFactory f2 = new DefaultBeanFactory();
     f2.register(BeanDefinition.builder(ServiceA.class).creator(f -> new ServiceA()).build());
@@ -102,7 +102,7 @@ class DiEdgeCasesTest {
                 BeanDefinition.builder(ServiceB.class).creator(f -> new ServiceB()).build()));
     assertEquals(BeanFactoryState.READY, f2.state());
     f2.close();
-    assertThrows(NovaBeanException.class, () -> f2.getBean(ServiceA.class));
+    assertThrows(LitheBeanException.class, () -> f2.getBean(ServiceA.class));
   }
 
   @Test
@@ -268,9 +268,9 @@ class DiEdgeCasesTest {
   void genericInjectionErrorsAndPrimitiveLookup() {
     DefaultBeanFactory factory = new DefaultBeanFactory();
     factory.initialize();
-    assertThrows(NovaBeanException.class, () -> factory.getBean(List.class));
-    assertThrows(NovaBeanException.class, () -> factory.getBean(Map.class));
-    assertThrows(NovaBeanException.class, () -> factory.getBean(ServiceA.class));
+    assertThrows(LitheBeanException.class, () -> factory.getBean(List.class));
+    assertThrows(LitheBeanException.class, () -> factory.getBean(Map.class));
+    assertThrows(LitheBeanException.class, () -> factory.getBean(ServiceA.class));
     ParameterizedType badMap =
         new ParameterizedType() {
           public Type[] getActualTypeArguments() {
@@ -285,7 +285,7 @@ class DiEdgeCasesTest {
             return null;
           }
         };
-    assertThrows(NovaBeanException.class, () -> factory.getBean(badMap));
+    assertThrows(LitheBeanException.class, () -> factory.getBean(badMap));
     ParameterizedType badProvider =
         new ParameterizedType() {
           public Type[] getActualTypeArguments() {
@@ -300,8 +300,8 @@ class DiEdgeCasesTest {
             return null;
           }
         };
-    assertThrows(NovaBeanException.class, () -> factory.getBean(badProvider));
-    assertThrows(NovaBeanException.class, () -> factory.getBean(int.class));
+    assertThrows(LitheBeanException.class, () -> factory.getBean(badProvider));
+    assertThrows(LitheBeanException.class, () -> factory.getBean(int.class));
     assertThrows(NullPointerException.class, () -> factory.getBean((Class<?>) null));
     assertThrows(NullPointerException.class, () -> factory.getBean((TypeRef<?>) null));
     assertThrows(NullPointerException.class, () -> factory.getBean((String) null));
@@ -316,10 +316,10 @@ class DiEdgeCasesTest {
             .register(BeanDefinition.builder(ServiceA.class).creator(f -> new ServiceA()).build())
             .register(BeanDefinition.builder(ServiceB.class).creator(f -> new ServiceB()).build());
     factory.initialize();
-    assertThrows(NovaBeanException.class, () -> factory.getBean(Service.class));
-    assertThrows(NovaBeanException.class, () -> factory.getBean(Service.class, "missing"));
-    assertThrows(NovaBeanException.class, () -> factory.getBean("missing"));
-    assertThrows(NovaBeanException.class, () -> factory.getBeanOptional(Service.class));
+    assertThrows(LitheBeanException.class, () -> factory.getBean(Service.class));
+    assertThrows(LitheBeanException.class, () -> factory.getBean(Service.class, "missing"));
+    assertThrows(LitheBeanException.class, () -> factory.getBean("missing"));
+    assertThrows(LitheBeanException.class, () -> factory.getBeanOptional(Service.class));
   }
 
   @Test
@@ -327,9 +327,9 @@ class DiEdgeCasesTest {
     DefaultBeanFactory nullCreator =
         new DefaultBeanFactory()
             .register(BeanDefinition.builder(ServiceA.class).creator(f -> null).build());
-    assertThrows(NovaBeanException.class, nullCreator::initialize);
+    assertThrows(LitheBeanException.class, nullCreator::initialize);
     assertEquals(BeanFactoryState.FAILED, nullCreator.state());
-    assertThrows(NovaBeanException.class, () -> nullCreator.getBean(ServiceA.class));
+    assertThrows(LitheBeanException.class, () -> nullCreator.getBean(ServiceA.class));
 
     DefaultBeanFactory throwingCreator =
         new DefaultBeanFactory()
@@ -340,12 +340,12 @@ class DiEdgeCasesTest {
                           throw new IllegalStateException("creator boom");
                         })
                     .build());
-    NovaBeanException ex = assertThrows(NovaBeanException.class, throwingCreator::initialize);
-    assertEquals(NovaBeanException.Reason.CREATION_FAILED, ex.reason());
+    LitheBeanException ex = assertThrows(LitheBeanException.class, throwingCreator::initialize);
+    assertEquals(LitheBeanException.Reason.CREATION_FAILED, ex.reason());
 
     DefaultBeanFactory constructorThrows =
         new DefaultBeanFactory().register(BeanDefinition.builder(Throwing.class).build());
-    assertThrows(NovaBeanException.class, constructorThrows::initialize);
+    assertThrows(LitheBeanException.class, constructorThrows::initialize);
 
     DefaultBeanFactory initThrows =
         new DefaultBeanFactory()
@@ -357,7 +357,7 @@ class DiEdgeCasesTest {
                           throw new IllegalStateException("init boom");
                         })
                     .build());
-    assertThrows(NovaBeanException.class, initThrows::initialize);
+    assertThrows(LitheBeanException.class, initThrows::initialize);
 
     DefaultBeanFactory destroyThrows =
         new DefaultBeanFactory()
@@ -370,8 +370,8 @@ class DiEdgeCasesTest {
                         })
                     .build());
     destroyThrows.initialize();
-    NovaBeanException destroyEx = assertThrows(NovaBeanException.class, destroyThrows::close);
-    assertEquals(NovaBeanException.Reason.DESTROY_FAILED, destroyEx.reason());
+    LitheBeanException destroyEx = assertThrows(LitheBeanException.class, destroyThrows::close);
+    assertEquals(LitheBeanException.Reason.DESTROY_FAILED, destroyEx.reason());
     assertEquals(BeanFactoryState.STOPPED, destroyThrows.state());
   }
 
@@ -384,14 +384,14 @@ class DiEdgeCasesTest {
                     .dependsOn("ghost")
                     .creator(f -> new ServiceA())
                     .build());
-    assertThrows(NovaBeanException.class, missingDep::initialize);
+    assertThrows(LitheBeanException.class, missingDep::initialize);
 
     BeanDefinition<ServiceA> a =
         BeanDefinition.builder(ServiceA.class).dependsOn("b").creator(f -> new ServiceA()).build();
     BeanDefinition<ServiceB> b =
         BeanDefinition.builder(ServiceB.class).dependsOn("a").creator(f -> new ServiceB()).build();
     DefaultBeanFactory cycle = new DefaultBeanFactory().register(a).register(b);
-    assertThrows(NovaBeanException.class, cycle::initialize);
+    assertThrows(LitheBeanException.class, cycle::initialize);
 
     // constructor dependency static cycle with named beans
     DefaultBeanFactory ctorCycle =
@@ -408,7 +408,7 @@ class DiEdgeCasesTest {
                     .dependsOn("a")
                     .creator(f -> new B(f.getBean(A.class)))
                     .build());
-    assertThrows(NovaBeanException.class, ctorCycle::initialize);
+    assertThrows(LitheBeanException.class, ctorCycle::initialize);
 
     DefaultBeanFactory ctorOk =
         new DefaultBeanFactory()
@@ -513,11 +513,11 @@ class DiEdgeCasesTest {
 
   @Test
   void beanDefinitionBuilderValidatesDefinitions() {
-    assertThrows(NovaBeanException.class, () -> BeanDefinition.builder(Service.class).build());
+    assertThrows(LitheBeanException.class, () -> BeanDefinition.builder(Service.class).build());
     assertThrows(
-        NovaBeanException.class,
+        LitheBeanException.class,
         () -> BeanDefinition.builder(ServiceA.class).name("").creator(f -> new ServiceA()).build());
-    assertThrows(NovaBeanException.class, () -> BeanDefinition.builder(Overloaded.class).build());
+    assertThrows(LitheBeanException.class, () -> BeanDefinition.builder(Overloaded.class).build());
     assertNotNull(BeanDefinition.builder(Overloaded.class).constructor(String.class).build());
     assertNotNull(BeanDefinition.builder(Overloaded.class).constructor().build());
     BeanDefinition<ServiceA> def =
@@ -665,7 +665,7 @@ class DiEdgeCasesTest {
             return null;
           }
         };
-    assertThrows(NovaBeanException.class, () -> multi.getBean(optionalService));
+    assertThrows(LitheBeanException.class, () -> multi.getBean(optionalService));
 
     DefaultBeanFactory beanEx =
         new DefaultBeanFactory()
@@ -673,11 +673,11 @@ class DiEdgeCasesTest {
                 BeanDefinition.builder(ServiceA.class)
                     .creator(
                         f -> {
-                          throw new NovaBeanException(
-                              NovaBeanException.Reason.CREATION_FAILED, "custom");
+                          throw new LitheBeanException(
+                              LitheBeanException.Reason.CREATION_FAILED, "custom");
                         })
                     .build());
-    assertThrows(NovaBeanException.class, beanEx::initialize);
+    assertThrows(LitheBeanException.class, beanEx::initialize);
     DefaultBeanFactory initEx =
         new DefaultBeanFactory()
             .register(
@@ -685,11 +685,11 @@ class DiEdgeCasesTest {
                     .creator(f -> new ServiceA())
                     .init(
                         b -> {
-                          throw new NovaBeanException(
-                              NovaBeanException.Reason.CREATION_FAILED, "init");
+                          throw new LitheBeanException(
+                              LitheBeanException.Reason.CREATION_FAILED, "init");
                         })
                     .build());
-    assertThrows(NovaBeanException.class, initEx::initialize);
+    assertThrows(LitheBeanException.class, initEx::initialize);
 
     DefaultBeanFactory cycle =
         new DefaultBeanFactory()
@@ -711,7 +711,7 @@ class DiEdgeCasesTest {
                           return new ServiceB();
                         })
                     .build());
-    assertThrows(NovaBeanException.class, cycle::initialize);
+    assertThrows(LitheBeanException.class, cycle::initialize);
 
     DefaultBeanFactory multiDestroy =
         new DefaultBeanFactory()
@@ -734,7 +734,7 @@ class DiEdgeCasesTest {
                         })
                     .build());
     multiDestroy.initialize();
-    NovaBeanException destroyEx = assertThrows(NovaBeanException.class, multiDestroy::close);
+    LitheBeanException destroyEx = assertThrows(LitheBeanException.class, multiDestroy::close);
     assertTrue(destroyEx.getCause().getSuppressed().length >= 1);
 
     DefaultBeanFactory initWithDestroyFailure =
@@ -756,14 +756,14 @@ class DiEdgeCasesTest {
                           throw new IllegalStateException("create fail");
                         })
                     .build());
-    assertThrows(NovaBeanException.class, initWithDestroyFailure::initialize);
+    assertThrows(LitheBeanException.class, initWithDestroyFailure::initialize);
     initWithDestroyFailure.close();
     assertEquals(BeanFactoryState.STOPPED, initWithDestroyFailure.state());
 
     DefaultBeanFactory failed =
         new DefaultBeanFactory()
             .register(BeanDefinition.builder(ServiceA.class).creator(f -> null).build());
-    assertThrows(NovaBeanException.class, failed::initialize);
+    assertThrows(LitheBeanException.class, failed::initialize);
     failed.close();
     assertEquals(BeanFactoryState.STOPPED, failed.state());
   }

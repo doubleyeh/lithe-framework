@@ -1,4 +1,4 @@
-# NOVA Phase 2 — DI Public API Contract
+# LITHE Phase 2 — DI Public API Contract
 
 Status: Implemented and verified.
 
@@ -16,7 +16,7 @@ Status: Implemented and verified.
 - `Request-independent types`: `Provider<T>`, `TypeRef<T>`, `@Qualifier`, `BeanCreator<T>`.
 - `BeanFactory`: get by class/qualifier/type/name/`TypeRef`, optional lookup, list/map collections, lazy provider, contains checks.
 - `DefaultBeanFactory`: explicit registration, `initialize()`, `close()`, `state()` (`NEW, INITIALIZING, READY, STOPPING, STOPPED, FAILED`).
-- `NovaBeanException` with reason enum (`INVALID_DEFINITION, DUPLICATE_BEAN, NO_SUCH_BEAN, MULTIPLE_CANDIDATES, CIRCULAR_DEPENDENCY, CREATION_FAILED, INITIALIZATION_FAILED, DESTROY_FAILED, CONTAINER_NOT_READY, CONTAINER_FAILED, CONTAINER_STOPPED`).
+- `LitheBeanException` with reason enum (`INVALID_DEFINITION, DUPLICATE_BEAN, NO_SUCH_BEAN, MULTIPLE_CANDIDATES, CIRCULAR_DEPENDENCY, CREATION_FAILED, INITIALIZATION_FAILED, DESTROY_FAILED, CONTAINER_NOT_READY, CONTAINER_FAILED, CONTAINER_STOPPED`).
 
 ## Semantics
 

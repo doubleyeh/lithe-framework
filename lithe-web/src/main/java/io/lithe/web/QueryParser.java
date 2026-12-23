@@ -87,7 +87,7 @@ final class QueryParser {
     return -1;
   }
 
-  private static NovaWebException invalid() {
-    return new NovaWebException(NovaWebException.Reason.INVALID_QUERY, "invalid query encoding");
+  private static LitheWebException invalid() {
+    return new LitheWebException(LitheWebException.Reason.INVALID_QUERY, "invalid query encoding");
   }
 }

@@ -1,12 +1,12 @@
 package io.lithe.observability.logging;
 
 /** No-op logger factory useful for tests and embedded usage. */
-public final class NopLoggerFactory implements NovaLoggerFactory {
+public final class NopLoggerFactory implements LitheLoggerFactory {
 
   public static final NopLoggerFactory INSTANCE = new NopLoggerFactory();
 
-  private static final NovaLogger NOP =
-      new NovaLogger() {
+  private static final LitheLogger NOP =
+      new LitheLogger() {
         @Override
         public void debug(String message) {}
 
@@ -35,7 +35,7 @@ public final class NopLoggerFactory implements NovaLoggerFactory {
   private NopLoggerFactory() {}
 
   @Override
-  public NovaLogger getLogger(String name) {
+  public LitheLogger getLogger(String name) {
     return NOP;
   }
 }

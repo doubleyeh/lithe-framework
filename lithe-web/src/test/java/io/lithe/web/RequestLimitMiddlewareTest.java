@@ -92,13 +92,13 @@ class RequestLimitMiddlewareTest {
                   });
       assertTrue(entered.await(3, TimeUnit.SECONDS));
       assertEquals(0, middleware.availablePermits());
-      NovaWebException ex =
+      LitheWebException ex =
           assertThrows(
-              NovaWebException.class,
+              LitheWebException.class,
               () ->
                   middleware.apply(
                       null, null, () -> overflow.set(new AssertionError("should not run"))));
-      assertTrue(ex.reason() == NovaWebException.Reason.TOO_MANY_REQUESTS);
+      assertTrue(ex.reason() == LitheWebException.Reason.TOO_MANY_REQUESTS);
       release.countDown();
       holder.join(3000);
       assertEquals(1, middleware.availablePermits());

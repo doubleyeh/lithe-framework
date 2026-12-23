@@ -9,7 +9,7 @@ public interface HttpServerProvider {
    * @param config runtime configuration
    * @param handler transport-level handler
    * @return new server instance
-   * @throws NovaHttpException when runtime resources cannot be created
+   * @throws LitheHttpException when runtime resources cannot be created
    */
-  HttpServer create(HttpServerConfig config, HttpHandler handler) throws NovaHttpException;
+  HttpServer create(HttpServerConfig config, HttpHandler handler) throws LitheHttpException;
 }

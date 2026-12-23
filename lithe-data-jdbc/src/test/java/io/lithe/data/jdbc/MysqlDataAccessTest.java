@@ -92,12 +92,12 @@ class MysqlDataAccessTest {
 
   @BeforeAll
   static void loadEnvironment() {
-    url = System.getenv("NOVA_TEST_MYSQL_URL");
-    user = System.getenv("NOVA_TEST_MYSQL_USER");
-    password = System.getenv("NOVA_TEST_MYSQL_PASSWORD");
+    url = System.getenv("LITHE_TEST_MYSQL_URL");
+    user = System.getenv("LITHE_TEST_MYSQL_USER");
+    password = System.getenv("LITHE_TEST_MYSQL_PASSWORD");
     Assumptions.assumeTrue(
         url != null && !url.isBlank() && user != null,
-        "Set NOVA_TEST_MYSQL_URL, NOVA_TEST_MYSQL_USER and NOVA_TEST_MYSQL_PASSWORD for MySQL integration tests");
+        "Set LITHE_TEST_MYSQL_URL, LITHE_TEST_MYSQL_USER and LITHE_TEST_MYSQL_PASSWORD for MySQL integration tests");
     if (password == null) password = "";
   }
 
@@ -121,7 +121,7 @@ class MysqlDataAccessTest {
                   }
                 });
     data = JdbcDataAccess.builder(tracking).fetchSize(64).typeHandlers(registry).build();
-    table = "nova_it_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+    table = "lithe_it_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
     data.sql()
         .execute(
             "CREATE TABLE "
@@ -533,7 +533,7 @@ class MysqlDataAccessTest {
     closed.close();
     assertThrows(SqlExecutionException.class, () -> closed.queryForLong("SELECT 1"));
 
-    String missingDbUrl = url.replaceAll("/[^/?]+(\\?|$)", "/nova_missing_db$1");
+    String missingDbUrl = url.replaceAll("/[^/?]+(\\?|$)", "/lithe_missing_db$1");
     DataSource bad = MySqlDataSources.create(missingDbUrl, user, password);
     JdbcDataAccess badData = JdbcDataAccess.create(bad);
     try {

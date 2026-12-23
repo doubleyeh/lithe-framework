@@ -2,7 +2,7 @@ package io.lithe.web;
 
 import io.lithe.http.HttpResponse;
 import io.lithe.json.JsonCodec;
-import io.lithe.json.NovaJsonException;
+import io.lithe.json.LitheJsonException;
 import java.nio.charset.Charset;
 import java.util.Objects;
 
@@ -31,7 +31,7 @@ final class StreamingResponseImpl implements StreamingResponse {
   }
 
   @Override
-  public StreamingResponse json(Object value) throws NovaJsonException {
+  public StreamingResponse json(Object value) throws LitheJsonException {
     return bytes(codec.encode(value));
   }
 

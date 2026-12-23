@@ -7,13 +7,13 @@
   <parent>
     <groupId>io.github.doubleyeh.lithe</groupId>
     <artifactId>lithe-framework</artifactId>
-    <version>0.1.2</version>
+    <version>0.1.3</version>
   </parent>
 
   <artifactId>lithe-common</artifactId>
   <packaging>jar</packaging>
-  <name>NOVA Common</name>
-  <description>Shared base types and exceptions for NOVA Framework</description>
+  <name>LITHE Common</name>
+  <description>Shared base types and exceptions for LITHE Framework</description>
 
   <dependencies>
     <dependency>

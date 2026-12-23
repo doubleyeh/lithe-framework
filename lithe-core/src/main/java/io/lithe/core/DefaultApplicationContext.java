@@ -6,7 +6,7 @@ import io.lithe.di.DefaultBeanFactory;
 import java.time.Duration;
 import java.util.Objects;
 
-/** Default application context integrating Core lifecycle with the NOVA DI container. */
+/** Default application context integrating Core lifecycle with the LITHE DI container. */
 public final class DefaultApplicationContext implements ApplicationContext {
 
   private final DefaultApplicationLifecycle lifecycle;

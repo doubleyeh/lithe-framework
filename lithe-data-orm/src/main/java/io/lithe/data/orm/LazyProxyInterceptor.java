@@ -20,7 +20,7 @@ public final class LazyProxyInterceptor {
       @Origin Method method,
       @AllArguments Object[] args,
       @This Object self,
-      @FieldValue("__novaLazyState") LazyToOneState state)
+      @FieldValue("__litheLazyState") LazyToOneState state)
       throws Exception {
     if (method.getDeclaringClass() == Object.class) {
       return switch (method.getName()) {

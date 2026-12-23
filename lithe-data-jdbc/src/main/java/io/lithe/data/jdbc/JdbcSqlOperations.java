@@ -48,7 +48,7 @@ final class JdbcSqlOperations implements SqlOperations {
 
             @Override
             public synchronized Thread newThread(Runnable runnable) {
-              Thread thread = new Thread(runnable, "nova-sql-timeout-" + (++counter));
+              Thread thread = new Thread(runnable, "lithe-sql-timeout-" + (++counter));
               thread.setDaemon(true);
               return thread;
             }

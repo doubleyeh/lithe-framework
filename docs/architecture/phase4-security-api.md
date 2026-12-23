@@ -1,4 +1,4 @@
-# NOVA Phase 4 — Security API Contract
+# LITHE Phase 4 — Security API Contract
 
 Status: Implemented and verified.
 
@@ -14,7 +14,7 @@ ArchUnit verifies it does not depend on core, DI, router, HTTP API, JSON, starte
 - `SecurityContextHolder`: ThreadLocal access with `current()`; middleware always clears in `finally`. Not global mutable authentication state.
 - `Authenticator`: `Optional<Principal> authenticate(RequestContext)`.
 - `AuthorizationPolicy`: `boolean isAllowed(SecurityContext, RequestContext)`.
-- `SecurityConfig`: `@ConfigObject(prefix = "nova.security")` record; fields:
+- `SecurityConfig`: `@ConfigObject(prefix = "lithe.security")` record; fields:
   - `securityHeaders` (default true)
   - `corsAllowedOrigins` (default empty)
   - `corsAllowedMethods` (default GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD)
@@ -23,7 +23,7 @@ ArchUnit verifies it does not depend on core, DI, router, HTTP API, JSON, starte
   - `csrfEnabled` (default false)
   - `csrfHeaderName` (default `X-CSRF-Token`)
   - `csrfCookieName` (default `XSRF-TOKEN`)
-  - immutable, validated, bindable through `Config.bind(SecurityConfig.class, "nova.security")`.
+  - immutable, validated, bindable through `Config.bind(SecurityConfig.class, "lithe.security")`.
 - `SecurityMiddleware implements Middleware` with builder.
 
 ## Behavior
@@ -44,15 +44,15 @@ ArchUnit verifies it does not depend on core, DI, router, HTTP API, JSON, starte
 ### JWT
 - `JwtConfig` builder: UTF-8 secret >= 32 bytes, issuer, default TTL.
 - `JwtClaims`: immutable subject/issuer/issuedAt/expiresAt/additional claims plus `authorities()`.
-- `JwtService` SPI and `HmacJwtService` HS256 implementation using the NOVA JSON SPI and injectable `Clock`.
-- Verification checks signature (constant-time), header (HS256/JWT), issuer, expiry, and rejects malformed, tampered or expired tokens with `NovaSecurityException` reasons.
+- `JwtService` SPI and `HmacJwtService` HS256 implementation using the LITHE JSON SPI and injectable `Clock`.
+- Verification checks signature (constant-time), header (HS256/JWT), issuer, expiry, and rejects malformed, tampered or expired tokens with `LitheSecurityException` reasons.
 - `JwtAuthenticator` resolves `Authorization: Bearer ...` into `Principal` with authorities.
 
 ### Session
 - `Session`: thread-safe attributes, timestamps, expiry, invalidation.
 - `SessionRepository` SPI and bounded `InMemorySessionRepository` (secure random IDs, expiry cleanup, oldest-session eviction).
 - `SessionContextHolder`: request-thread scoped current session, cleared in `finally`.
-- `SessionMiddleware`: loads/creates session by cookie, issues `Set-Cookie: NOVA_SESSION=...; Path=/; HttpOnly; SameSite=Lax` (optional Secure), deletes invalidated sessions.
+- `SessionMiddleware`: loads/creates session by cookie, issues `Set-Cookie: LITHE_SESSION=...; Path=/; HttpOnly; SameSite=Lax` (optional Secure), deletes invalidated sessions.
 
 ### Rate limiting
 - `RateLimitConfig(maxRequests, window)`.
@@ -60,5 +60,5 @@ ArchUnit verifies it does not depend on core, DI, router, HTTP API, JSON, starte
 - `RateLimitMiddleware`: per-key fixed window, custom key resolver, returns 429 JSON `{status:429, code:"RATE_LIMITED", message:"Too many requests"}` and `Retry-After`.
 
 ### Middleware and security errors
-- Middleware catches `NovaSecurityException` from authenticator and authorization policy, mapping authentication failures to 401 and authorization failures to 403.
+- Middleware catches `LitheSecurityException` from authenticator and authorization policy, mapping authentication failures to 401 and authorization failures to 403.
 - Security module may depend on the JSON SPI (`lithe-json`) for JWT payload encoding, never on Jackson or other implementations.

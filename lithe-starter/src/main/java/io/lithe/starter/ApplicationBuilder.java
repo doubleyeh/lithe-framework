@@ -147,10 +147,10 @@ public final class ApplicationBuilder {
     for (BeanDefinition<?> definition : beanDefinitions) {
       context.register(definition);
     }
-    Config resolvedConfig = config == null ? NovaConfig.load() : config;
+    Config resolvedConfig = config == null ? LitheConfig.load() : config;
     context.register(
         BeanDefinition.builder(Config.class)
-            .name("nova.config")
+            .name("lithe.config")
             .creator(beanFactory -> resolvedConfig)
             .build());
     for (AotRegistry registry : aotRegistries) {

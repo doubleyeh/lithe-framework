@@ -118,10 +118,10 @@ class ManagementEndpointsTest {
     endpoints.prometheus().handle(null, prom);
     assertEquals("text/plain; version=0.0.4; charset=UTF-8", prom.headers.get("Content-Type"));
     String text = prom.body.toString();
-    assertTrue(text.contains("nova_http_requests_total 2"), text);
-    assertTrue(text.contains("nova_http_requests_by_status_total{status=\"200\"} 1"), text);
-    assertTrue(text.contains("nova_http_requests_by_method_total{method=\"GET\"} 1"), text);
-    assertTrue(text.contains("nova_http_request_duration_seconds_max 0.012000"), text);
+    assertTrue(text.contains("lithe_http_requests_total 2"), text);
+    assertTrue(text.contains("lithe_http_requests_by_status_total{status=\"200\"} 1"), text);
+    assertTrue(text.contains("lithe_http_requests_by_method_total{method=\"GET\"} 1"), text);
+    assertTrue(text.contains("lithe_http_request_duration_seconds_max 0.012000"), text);
   }
 
   @Test
@@ -135,6 +135,6 @@ class ManagementEndpointsTest {
     assertEquals(java.util.Set.of("/status", "/export"), endpoints.handlers().keySet());
     FakeResponse prom = new FakeResponse();
     endpoints.prometheus().handle(null, prom);
-    assertTrue(prom.body.toString().contains("nova_http_requests_total 0"), prom.body.toString());
+    assertTrue(prom.body.toString().contains("lithe_http_requests_total 0"), prom.body.toString());
   }
 }

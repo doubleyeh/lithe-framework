@@ -2,9 +2,9 @@ package io.lithe.web;
 
 import io.lithe.common.HttpMethod;
 import io.lithe.http.HttpRequest;
-import io.lithe.http.NovaHttpException;
+import io.lithe.http.LitheHttpException;
 import io.lithe.json.JsonCodec;
-import io.lithe.json.NovaJsonException;
+import io.lithe.json.LitheJsonException;
 import io.lithe.router.PathParams;
 import java.io.IOException;
 import java.lang.reflect.Type;
@@ -86,11 +86,11 @@ final class RequestContextImpl implements RequestContext {
     bodyRead = true;
     try {
       return request.body().readAllBytes();
-    } catch (NovaHttpException ex) {
+    } catch (LitheHttpException ex) {
       throw ex;
     } catch (IOException ex) {
-      throw new NovaHttpException(
-          NovaHttpException.Reason.BODY_READ_FAILED, "failed to read request body", ex);
+      throw new LitheHttpException(
+          LitheHttpException.Reason.BODY_READ_FAILED, "failed to read request body", ex);
     }
   }
 
@@ -103,7 +103,7 @@ final class RequestContextImpl implements RequestContext {
   }
 
   @Override
-  public <T> T jsonBody(Type type) throws NovaJsonException {
+  public <T> T jsonBody(Type type) throws LitheJsonException {
     return codec.decode(body(), type);
   }
 

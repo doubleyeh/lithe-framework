@@ -8,7 +8,7 @@ import java.util.Locale;
 import java.util.Objects;
 
 /** Immutable security configuration bindable from configuration records. */
-@ConfigObject(prefix = "nova.security")
+@ConfigObject(prefix = "lithe.security")
 public record SecurityConfig(
     @ConfigProperty(defaultValue = "true") boolean securityHeaders,
     @ConfigProperty(defaultValue = "") List<String> corsAllowedOrigins,

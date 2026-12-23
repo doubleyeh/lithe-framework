@@ -123,11 +123,11 @@ class MysqlOrmAdvancedRelationsTest {
 
   @BeforeAll
   static void env() {
-    url = System.getenv("NOVA_TEST_MYSQL_URL");
-    user = System.getenv("NOVA_TEST_MYSQL_USER");
-    password = System.getenv("NOVA_TEST_MYSQL_PASSWORD");
+    url = System.getenv("LITHE_TEST_MYSQL_URL");
+    user = System.getenv("LITHE_TEST_MYSQL_USER");
+    password = System.getenv("LITHE_TEST_MYSQL_PASSWORD");
     Assumptions.assumeTrue(
-        url != null && !url.isBlank() && user != null, "Set NOVA_TEST_MYSQL_* env");
+        url != null && !url.isBlank() && user != null, "Set LITHE_TEST_MYSQL_* env");
     if (password == null) password = "";
   }
 

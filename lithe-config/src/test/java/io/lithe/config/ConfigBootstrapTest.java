@@ -16,9 +16,9 @@ class ConfigBootstrapTest {
             .addSource(ConfigSources.defaults(Map.of("app.name", "default")))
             .build();
 
-    assertEquals("nova-config-test", config.get("app.name", ""));
+    assertEquals("lithe-config-test", config.get("app.name", ""));
     assertEquals("8080", config.get("app.port", ""));
-    assertEquals("nova-config-test-host", config.get("app.host", ""));
+    assertEquals("lithe-config-test-host", config.get("app.host", ""));
   }
 
   @Test

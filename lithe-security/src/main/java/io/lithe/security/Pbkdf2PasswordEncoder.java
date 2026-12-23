@@ -85,8 +85,8 @@ public final class Pbkdf2PasswordEncoder implements PasswordEncoder {
     try {
       return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
     } catch (GeneralSecurityException ex) {
-      throw new NovaSecurityException(
-          NovaSecurityException.Reason.INVALID_CONFIGURATION, "PBKDF2 is not available", ex);
+      throw new LitheSecurityException(
+          LitheSecurityException.Reason.INVALID_CONFIGURATION, "PBKDF2 is not available", ex);
     } finally {
       spec.clearPassword();
       java.util.Arrays.fill(chars, '\0');

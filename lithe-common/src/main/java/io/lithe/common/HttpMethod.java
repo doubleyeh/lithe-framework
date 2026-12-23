@@ -2,7 +2,7 @@ package io.lithe.common;
 
 import java.util.Optional;
 
-/** HTTP methods supported by NOVA Framework in Phase 1. */
+/** HTTP methods supported by LITHE Framework in Phase 1. */
 public enum HttpMethod {
   GET,
   POST,

@@ -187,12 +187,12 @@ public final class BeanDefinition<T> {
     @SuppressWarnings("unchecked")
     public BeanDefinition<T> build() {
       if (name != null && name.isEmpty()) {
-        throw new NovaBeanException(
-            NovaBeanException.Reason.INVALID_DEFINITION, "bean name must not be empty");
+        throw new LitheBeanException(
+            LitheBeanException.Reason.INVALID_DEFINITION, "bean name must not be empty");
       }
       if (creator == null && beanType.isInterface()) {
-        throw new NovaBeanException(
-            NovaBeanException.Reason.INVALID_DEFINITION,
+        throw new LitheBeanException(
+            LitheBeanException.Reason.INVALID_DEFINITION,
             "interface bean " + beanType.getName() + " requires an explicit creator");
       }
       Constructor<T> constructor = null;
@@ -206,8 +206,8 @@ public final class BeanDefinition<T> {
             if (constructors.length == 1) {
               constructor = (Constructor<T>) constructors[0];
             } else {
-              throw new NovaBeanException(
-                  NovaBeanException.Reason.INVALID_DEFINITION,
+              throw new LitheBeanException(
+                  LitheBeanException.Reason.INVALID_DEFINITION,
                   "bean "
                       + beanType.getName()
                       + " has multiple constructors; select one explicitly");
@@ -215,8 +215,8 @@ public final class BeanDefinition<T> {
           }
           constructor.setAccessible(true);
         } catch (NoSuchMethodException | SecurityException ex) {
-          throw new NovaBeanException(
-              NovaBeanException.Reason.INVALID_DEFINITION,
+          throw new LitheBeanException(
+              LitheBeanException.Reason.INVALID_DEFINITION,
               "cannot resolve constructor for bean " + beanType.getName(),
               ex);
         }

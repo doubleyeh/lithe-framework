@@ -196,7 +196,7 @@ final class JdkHttpResponse implements HttpResponse {
       committed = true;
     } catch (IOException ex) {
       abortInternal();
-      throw new NovaStreamException("failed to start streaming response", ex);
+      throw new LitheStreamException("failed to start streaming response", ex);
     }
   }
 
@@ -220,7 +220,7 @@ final class JdkHttpResponse implements HttpResponse {
       stream.flush();
     } catch (IOException ex) {
       abortInternal();
-      throw new NovaStreamException("failed to write response chunk", ex);
+      throw new LitheStreamException("failed to write response chunk", ex);
     }
   }
 
@@ -311,8 +311,8 @@ final class JdkHttpResponse implements HttpResponse {
   }
 
   /** Internal unchecked exception for transport-level streaming failures. */
-  static final class NovaStreamException extends RuntimeException {
-    NovaStreamException(String message, Throwable cause) {
+  static final class LitheStreamException extends RuntimeException {
+    LitheStreamException(String message, Throwable cause) {
       super(message, cause);
     }
   }

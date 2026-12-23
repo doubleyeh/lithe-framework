@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.lithe.common.HttpMethod;
 import io.lithe.observability.logging.JdkLoggerFactory;
+import io.lithe.observability.logging.LitheLogger;
+import io.lithe.observability.logging.LitheLoggerFactory;
 import io.lithe.observability.logging.NopLoggerFactory;
-import io.lithe.observability.logging.NovaLogger;
-import io.lithe.observability.logging.NovaLoggerFactory;
 import io.lithe.web.RequestContext;
 import io.lithe.web.ResponseContext;
 import java.time.Clock;
@@ -135,12 +135,12 @@ class ObservabilityEdgeTest {
     public void abort() {}
   }
 
-  static final class RecordingFactory implements NovaLoggerFactory {
+  static final class RecordingFactory implements LitheLoggerFactory {
     final List<String> lines = new ArrayList<>();
 
     @Override
-    public NovaLogger getLogger(String name) {
-      return new NovaLogger() {
+    public LitheLogger getLogger(String name) {
+      return new LitheLogger() {
         public void debug(String message) {
           lines.add("DEBUG:" + message);
         }
@@ -178,7 +178,7 @@ class ObservabilityEdgeTest {
 
   @Test
   void loggerFactoriesCoverAllLevels() {
-    NovaLogger jdk = JdkLoggerFactory.INSTANCE.getLogger("test.logger");
+    LitheLogger jdk = JdkLoggerFactory.INSTANCE.getLogger("test.logger");
     jdk.debug("d");
     jdk.debug("d", new RuntimeException("x"));
     jdk.info("i");
@@ -188,7 +188,7 @@ class ObservabilityEdgeTest {
     jdk.error("e");
     jdk.error("e", new RuntimeException("x"));
     assertThrows(NullPointerException.class, () -> JdkLoggerFactory.INSTANCE.getLogger(null));
-    NovaLogger nop = NopLoggerFactory.INSTANCE.getLogger("x");
+    LitheLogger nop = NopLoggerFactory.INSTANCE.getLogger("x");
     nop.debug("d");
     nop.debug("d", null);
     nop.info("i");

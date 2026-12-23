@@ -14,7 +14,7 @@ import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import io.lithe.json.JsonCodec;
 import io.lithe.json.JsonConfig;
-import io.lithe.json.NovaJsonException;
+import io.lithe.json.LitheJsonException;
 import java.io.IOException;
 import java.lang.reflect.Type;
 import java.util.Map;
@@ -33,7 +33,7 @@ public final class JacksonJsonCodec implements JsonCodec {
     this.mapper = new ObjectMapper();
     this.mapper.registerModule(new JavaTimeModule());
     this.mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-    SimpleModule module = new SimpleModule("nova-custom");
+    SimpleModule module = new SimpleModule("lithe-custom");
     Map<Class<?>, Function<Object, ?>> serializers = config.serializers();
     if (config.writeLongAsString()) {
       if (!serializers.containsKey(Long.class)) {
@@ -61,8 +61,8 @@ public final class JacksonJsonCodec implements JsonCodec {
     try {
       return mapper.writeValueAsBytes(value);
     } catch (JsonProcessingException ex) {
-      throw new NovaJsonException(
-          NovaJsonException.Reason.ENCODE_FAILED, "JSON encoding failed", ex);
+      throw new LitheJsonException(
+          LitheJsonException.Reason.ENCODE_FAILED, "JSON encoding failed", ex);
     }
   }
 
@@ -71,31 +71,32 @@ public final class JacksonJsonCodec implements JsonCodec {
     Objects.requireNonNull(data, "data");
     Objects.requireNonNull(type, "type");
     if (data.length > maxInputSize) {
-      throw new NovaJsonException(
-          NovaJsonException.Reason.INPUT_TOO_LARGE,
+      throw new LitheJsonException(
+          LitheJsonException.Reason.INPUT_TOO_LARGE,
           "JSON input exceeds maximum size of " + maxInputSize + " bytes");
     }
     if (data.length == 0) {
-      throw new NovaJsonException(NovaJsonException.Reason.MALFORMED_JSON, "JSON input is empty");
+      throw new LitheJsonException(LitheJsonException.Reason.MALFORMED_JSON, "JSON input is empty");
     }
     JavaType javaType;
     try {
       javaType = mapper.getTypeFactory().constructType(type);
     } catch (IllegalArgumentException ex) {
-      throw new NovaJsonException(
-          NovaJsonException.Reason.UNSUPPORTED_TYPE, "Unsupported JSON type", ex);
+      throw new LitheJsonException(
+          LitheJsonException.Reason.UNSUPPORTED_TYPE, "Unsupported JSON type", ex);
     }
     try {
       return mapper.readValue(data, javaType);
     } catch (MismatchedInputException ex) {
-      throw new NovaJsonException(NovaJsonException.Reason.TYPE_MISMATCH, "JSON type mismatch", ex);
+      throw new LitheJsonException(
+          LitheJsonException.Reason.TYPE_MISMATCH, "JSON type mismatch", ex);
     } catch (JsonMappingException ex) {
-      throw new NovaJsonException(
-          NovaJsonException.Reason.TYPE_MISMATCH, "JSON mapping failed", ex);
+      throw new LitheJsonException(
+          LitheJsonException.Reason.TYPE_MISMATCH, "JSON mapping failed", ex);
     } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
-      throw new NovaJsonException(NovaJsonException.Reason.MALFORMED_JSON, "Malformed JSON", ex);
+      throw new LitheJsonException(LitheJsonException.Reason.MALFORMED_JSON, "Malformed JSON", ex);
     } catch (IOException ex) {
-      throw new NovaJsonException(NovaJsonException.Reason.MALFORMED_JSON, "Malformed JSON", ex);
+      throw new LitheJsonException(LitheJsonException.Reason.MALFORMED_JSON, "Malformed JSON", ex);
     }
   }
 

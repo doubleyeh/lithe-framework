@@ -48,11 +48,11 @@ class MysqlDataAccessEnhancementsTest {
 
   @BeforeEach
   void setUp() {
-    url = System.getenv("NOVA_TEST_MYSQL_URL");
-    user = System.getenv("NOVA_TEST_MYSQL_USER");
-    password = System.getenv("NOVA_TEST_MYSQL_PASSWORD");
+    url = System.getenv("LITHE_TEST_MYSQL_URL");
+    user = System.getenv("LITHE_TEST_MYSQL_USER");
+    password = System.getenv("LITHE_TEST_MYSQL_PASSWORD");
     Assumptions.assumeTrue(
-        url != null && !url.isBlank() && user != null, "NOVA_TEST_MYSQL_* not configured");
+        url != null && !url.isBlank() && user != null, "LITHE_TEST_MYSQL_* not configured");
     table = "tx_enh_" + UUID.randomUUID().toString().replace("-", "").substring(0, 10);
     data =
         JdbcDataAccess.builder(MySqlDataSources.create(url, user, password == null ? "" : password))

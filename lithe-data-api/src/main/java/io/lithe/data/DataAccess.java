@@ -7,7 +7,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
-/** Root NOVA Data access facade; owns acquired JDBC resources but never closes user DataSource. */
+/** Root LITHE Data access facade; owns acquired JDBC resources but never closes user DataSource. */
 public interface DataAccess extends AutoCloseable {
 
   /** Non-transactional SQL operations; each operation acquires and releases its own connection. */

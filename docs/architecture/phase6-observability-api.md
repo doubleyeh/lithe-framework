@@ -1,4 +1,4 @@
-# NOVA Phase 6 — Observability API Contract
+# LITHE Phase 6 — Observability API Contract
 
 Status: Implemented and verified.
 
@@ -9,14 +9,14 @@ ArchUnit verifies it does not depend on DI, router, HTTP API, JSON, security, JD
 
 ## Logging SPI (`io.lithe.observability.logging`)
 
-- `NovaLogger`: debug/info/warn/error with optional Throwable; no concrete logging framework in API.
-- `NovaLoggerFactory`: `getLogger(String name)`.
+- `LitheLogger`: debug/info/warn/error with optional Throwable; no concrete logging framework in API.
+- `LitheLoggerFactory`: `getLogger(String name)`.
 - `JdkLoggerFactory`: java.util.logging adapter (no external dependency).
 - `NopLoggerFactory`: no-op factory for tests/embedded use.
 
 ## Configuration
 
-`ObservabilityConfig` (`@ConfigObject(prefix = "nova.observability")`):
+`ObservabilityConfig` (`@ConfigObject(prefix = "lithe.observability")`):
 - `requestIdEnabled` default true
 - `requestIdHeader` default `X-Request-Id`
 - `logRequests` default true

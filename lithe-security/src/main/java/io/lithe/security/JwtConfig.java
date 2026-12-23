@@ -47,7 +47,7 @@ public final class JwtConfig {
 
   public static final class Builder {
     private String secret;
-    private String issuer = "nova";
+    private String issuer = "lithe";
     private Duration defaultTtl = Duration.ofHours(1);
 
     private Builder() {}

@@ -3,9 +3,9 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
-  <parent><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-framework</artifactId><version>0.1.2</version></parent>
+  <parent><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-framework</artifactId><version>0.1.3</version></parent>
   <artifactId>lithe-data-pool</artifactId>
-  <name>NOVA Data Pool</name>
+  <name>LITHE Data Pool</name>
   <dependencies>
     <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-data-api</artifactId><scope>test</scope></dependency>
     <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-data-jdbc</artifactId><scope>test</scope></dependency>

@@ -83,11 +83,11 @@ class EntityMetadataProcessorTest {
       success = task.call();
     }
     assertTrue(success, diagnostics.toString());
-    Path index = classes.resolve("META-INF/nova/data/entities.index");
+    Path index = classes.resolve("META-INF/lithe/data/entities.index");
     assertTrue(Files.exists(index));
     String indexText = Files.readString(index);
-    assertTrue(indexText.contains("com.example.Person_NovaEntityMetadata"));
-    assertTrue(indexText.contains("com.example.Organization_NovaEntityMetadata"));
+    assertTrue(indexText.contains("com.example.Person_LitheEntityMetadata"));
+    assertTrue(indexText.contains("com.example.Organization_LitheEntityMetadata"));
 
     try (URLClassLoader loader =
         new URLClassLoader(new URL[] {classes.toUri().toURL()}, getClass().getClassLoader())) {

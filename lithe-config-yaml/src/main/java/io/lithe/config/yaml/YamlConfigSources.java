@@ -3,7 +3,7 @@ package io.lithe.config.yaml;
 import io.lithe.config.ConfigSource;
 import io.lithe.config.ConfigSourcePriority;
 import io.lithe.config.ConfigSources;
-import io.lithe.config.NovaConfigException;
+import io.lithe.config.LitheConfigException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -47,8 +47,8 @@ public final class YamlConfigSources {
       }
       return parse("classpath:" + resourceName, priority, content.toString(), resourceName);
     } catch (IOException ex) {
-      throw new NovaConfigException(
-          NovaConfigException.Reason.SOURCE_LOAD_FAILED,
+      throw new LitheConfigException(
+          LitheConfigException.Reason.SOURCE_LOAD_FAILED,
           null,
           "failed to load classpath YAML '" + resourceName + "': " + ex.getMessage(),
           ex);
@@ -66,8 +66,8 @@ public final class YamlConfigSources {
     try {
       content = Files.readString(path, StandardCharsets.UTF_8);
     } catch (IOException ex) {
-      throw new NovaConfigException(
-          NovaConfigException.Reason.SOURCE_LOAD_FAILED,
+      throw new LitheConfigException(
+          LitheConfigException.Reason.SOURCE_LOAD_FAILED,
           null,
           "failed to load YAML configuration file '" + path + "': " + ex.getMessage(),
           ex);
@@ -96,18 +96,18 @@ public final class YamlConfigSources {
           continue;
         }
         if (!(document instanceof Map<?, ?> map)) {
-          throw new NovaConfigException(
-              NovaConfigException.Reason.SOURCE_LOAD_FAILED,
+          throw new LitheConfigException(
+              LitheConfigException.Reason.SOURCE_LOAD_FAILED,
               null,
               "YAML root must be a mapping in '" + origin + "'");
         }
         flattenMap("", map, flattened);
       }
-    } catch (NovaConfigException ex) {
+    } catch (LitheConfigException ex) {
       throw ex;
     } catch (YAMLException | IllegalArgumentException ex) {
-      throw new NovaConfigException(
-          NovaConfigException.Reason.SOURCE_LOAD_FAILED,
+      throw new LitheConfigException(
+          LitheConfigException.Reason.SOURCE_LOAD_FAILED,
           null,
           "failed to parse YAML configuration '" + origin + "': " + ex.getMessage(),
           ex);
@@ -118,8 +118,8 @@ public final class YamlConfigSources {
   private static void flattenMap(String prefix, Map<?, ?> map, Map<String, String> output) {
     for (Map.Entry<?, ?> entry : map.entrySet()) {
       if (entry.getKey() == null) {
-        throw new NovaConfigException(
-            NovaConfigException.Reason.SOURCE_LOAD_FAILED,
+        throw new LitheConfigException(
+            LitheConfigException.Reason.SOURCE_LOAD_FAILED,
             null,
             "YAML mapping key must not be null");
       }

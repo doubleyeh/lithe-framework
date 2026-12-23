@@ -41,8 +41,8 @@ public final class ConfigSources {
             loader.getResourceAsStream(resourceName), StandardCharsets.UTF_8)) {
       properties.load(reader);
     } catch (IOException ex) {
-      throw new NovaConfigException(
-          NovaConfigException.Reason.SOURCE_LOAD_FAILED,
+      throw new LitheConfigException(
+          LitheConfigException.Reason.SOURCE_LOAD_FAILED,
           null,
           "failed to load classpath configuration '" + resourceName + "': " + ex.getMessage(),
           ex);
@@ -67,8 +67,8 @@ public final class ConfigSources {
     try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
       properties.load(reader);
     } catch (IOException | IllegalArgumentException ex) {
-      throw new NovaConfigException(
-          NovaConfigException.Reason.SOURCE_LOAD_FAILED,
+      throw new LitheConfigException(
+          LitheConfigException.Reason.SOURCE_LOAD_FAILED,
           null,
           "failed to load configuration file '" + path + "': " + ex.getMessage(),
           ex);

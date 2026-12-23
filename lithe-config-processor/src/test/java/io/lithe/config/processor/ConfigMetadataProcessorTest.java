@@ -41,7 +41,7 @@ class ConfigMetadataProcessorTest {
         import io.lithe.config.Max;
         import io.lithe.config.Min;
         import io.lithe.config.NotBlank;
-        @ConfigObject(prefix = "nova.app")
+        @ConfigObject(prefix = "lithe.app")
         public record AppConfig(
             @Min(1) @Max(65535) int port,
             @NotBlank String host,
@@ -85,7 +85,7 @@ class ConfigMetadataProcessorTest {
     Path generatedFile = generated.resolve("com/example/AppConfigConfigMetadata.java");
     assertTrue(Files.exists(generatedFile));
     String generatedSource = Files.readString(generatedFile);
-    assertTrue(generatedSource.contains("nova.app.port"));
+    assertTrue(generatedSource.contains("lithe.app.port"));
     assertTrue(generatedSource.contains("custom.timeout"));
 
     try (URLClassLoader loader =
@@ -93,12 +93,12 @@ class ConfigMetadataProcessorTest {
       Class<?> metadataClass = Class.forName("com.example.AppConfigConfigMetadata", true, loader);
       ConfigMetadata metadata = (ConfigMetadata) metadataClass.getField("INSTANCE").get(null);
       assertEquals("com.example.AppConfig", metadata.typeName());
-      assertEquals("nova.app", metadata.prefix());
+      assertEquals("lithe.app", metadata.prefix());
       List<ConfigPropertyMetadata> properties = metadata.properties();
       assertEquals(4, properties.size());
 
       ConfigPropertyMetadata port = properties.get(0);
-      assertEquals("nova.app.port", port.key());
+      assertEquals("lithe.app.port", port.key());
       assertEquals("port", port.componentName());
       assertEquals("int", port.typeName());
       assertTrue(port.required());
@@ -108,7 +108,7 @@ class ConfigMetadataProcessorTest {
       assertFalse(port.notBlank());
 
       ConfigPropertyMetadata host = properties.get(1);
-      assertEquals("nova.app.host", host.key());
+      assertEquals("lithe.app.host", host.key());
       assertTrue(host.notBlank());
 
       ConfigPropertyMetadata timeout = properties.get(2);
@@ -116,7 +116,7 @@ class ConfigMetadataProcessorTest {
       assertEquals("5s", timeout.defaultValue());
 
       ConfigPropertyMetadata note = properties.get(3);
-      assertEquals("nova.app.note", note.key());
+      assertEquals("lithe.app.note", note.key());
       assertFalse(note.required());
       assertNull(note.defaultValue());
     }

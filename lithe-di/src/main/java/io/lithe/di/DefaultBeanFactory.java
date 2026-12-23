@@ -45,8 +45,8 @@ public final class DefaultBeanFactory implements BeanFactory {
         throw new IllegalStateException("bean definitions are frozen after initialization starts");
       }
       if (definitionsByName.containsKey(definition.name())) {
-        throw new NovaBeanException(
-            NovaBeanException.Reason.DUPLICATE_BEAN, "duplicate bean name: " + definition.name());
+        throw new LitheBeanException(
+            LitheBeanException.Reason.DUPLICATE_BEAN, "duplicate bean name: " + definition.name());
       }
       registrationOrder.put(definition.name(), definitions.size());
       definitionsByName.put(definition.name(), definition);
@@ -81,11 +81,11 @@ public final class DefaultBeanFactory implements BeanFactory {
         if (failure instanceof Error error) {
           throw error;
         }
-        if (failure instanceof NovaBeanException beanException) {
+        if (failure instanceof LitheBeanException beanException) {
           throw beanException;
         }
-        throw new NovaBeanException(
-            NovaBeanException.Reason.INITIALIZATION_FAILED,
+        throw new LitheBeanException(
+            LitheBeanException.Reason.INITIALIZATION_FAILED,
             "bean container initialization failed",
             failure);
       }
@@ -111,8 +111,8 @@ public final class DefaultBeanFactory implements BeanFactory {
       Throwable firstFailure = destroyCreated(null);
       state = BeanFactoryState.STOPPED;
       if (firstFailure != null) {
-        throw new NovaBeanException(
-            NovaBeanException.Reason.DESTROY_FAILED, "bean destruction failed", firstFailure);
+        throw new LitheBeanException(
+            LitheBeanException.Reason.DESTROY_FAILED, "bean destruction failed", firstFailure);
       }
     }
   }
@@ -220,17 +220,17 @@ public final class DefaultBeanFactory implements BeanFactory {
         return;
       }
       case FAILED ->
-          throw new NovaBeanException(
-              NovaBeanException.Reason.CONTAINER_FAILED, "bean container is in FAILED state");
+          throw new LitheBeanException(
+              LitheBeanException.Reason.CONTAINER_FAILED, "bean container is in FAILED state");
       case STOPPING, STOPPED ->
-          throw new NovaBeanException(
-              NovaBeanException.Reason.CONTAINER_STOPPED, "bean container is stopped");
+          throw new LitheBeanException(
+              LitheBeanException.Reason.CONTAINER_STOPPED, "bean container is stopped");
       case NEW ->
-          throw new NovaBeanException(
-              NovaBeanException.Reason.CONTAINER_NOT_READY, "bean container is not initialized");
+          throw new LitheBeanException(
+              LitheBeanException.Reason.CONTAINER_NOT_READY, "bean container is not initialized");
       default ->
-          throw new NovaBeanException(
-              NovaBeanException.Reason.CONTAINER_NOT_READY, "bean container is not ready");
+          throw new LitheBeanException(
+              LitheBeanException.Reason.CONTAINER_NOT_READY, "bean container is not ready");
     }
   }
 
@@ -261,8 +261,8 @@ public final class DefaultBeanFactory implements BeanFactory {
       }
       if (raw == Map.class) {
         if (arguments.length != 2 || arguments[0] != String.class) {
-          throw new NovaBeanException(
-              NovaBeanException.Reason.INVALID_DEFINITION,
+          throw new LitheBeanException(
+              LitheBeanException.Reason.INVALID_DEFINITION,
               "Map injection requires Map<String, T> type arguments");
         }
         List<BeanDefinition<?>> candidates =
@@ -282,8 +282,8 @@ public final class DefaultBeanFactory implements BeanFactory {
           || clazz == Collection.class
           || clazz == Set.class
           || clazz == Map.class) {
-        throw new NovaBeanException(
-            NovaBeanException.Reason.INVALID_DEFINITION,
+        throw new LitheBeanException(
+            LitheBeanException.Reason.INVALID_DEFINITION,
             "generic injection type " + clazz.getName() + " requires explicit type arguments");
       }
       if (clazz.isPrimitive()) {
@@ -317,8 +317,8 @@ public final class DefaultBeanFactory implements BeanFactory {
   private Object resolveBeanByType(Type type, String qualifier) {
     List<BeanDefinition<?>> candidates = findCandidates(type, qualifier);
     if (candidates.isEmpty()) {
-      throw new NovaBeanException(
-          NovaBeanException.Reason.NO_SUCH_BEAN,
+      throw new LitheBeanException(
+          LitheBeanException.Reason.NO_SUCH_BEAN,
           "no bean found for type "
               + type.getTypeName()
               + (qualifier == null ? "" : " and qualifier '" + qualifier + "'"));
@@ -332,8 +332,8 @@ public final class DefaultBeanFactory implements BeanFactory {
   private Object getBeanByName(String name) {
     BeanDefinition<?> definition = definitionsByName.get(name);
     if (definition == null) {
-      throw new NovaBeanException(
-          NovaBeanException.Reason.NO_SUCH_BEAN, "no bean found with name '" + name + "'");
+      throw new LitheBeanException(
+          LitheBeanException.Reason.NO_SUCH_BEAN, "no bean found with name '" + name + "'");
     }
     return getBeanByDefinition(definition);
   }
@@ -372,8 +372,8 @@ public final class DefaultBeanFactory implements BeanFactory {
     if (stack.contains(definition.name())) {
       List<String> chain = new ArrayList<>(stack);
       chain.add(definition.name());
-      throw new NovaBeanException(
-          NovaBeanException.Reason.CIRCULAR_DEPENDENCY,
+      throw new LitheBeanException(
+          LitheBeanException.Reason.CIRCULAR_DEPENDENCY,
           "circular dependency detected: " + String.join(" -> ", chain));
     }
     stack.addLast(definition.name());
@@ -381,8 +381,8 @@ public final class DefaultBeanFactory implements BeanFactory {
       for (String dependencyName : definition.dependsOn()) {
         BeanDefinition<?> dependency = definitionsByName.get(dependencyName);
         if (dependency == null) {
-          throw new NovaBeanException(
-              NovaBeanException.Reason.NO_SUCH_BEAN,
+          throw new LitheBeanException(
+              LitheBeanException.Reason.NO_SUCH_BEAN,
               "bean '" + definition.name() + "' depends on unknown bean '" + dependencyName + "'");
         }
         getBeanByDefinition(dependency);
@@ -394,33 +394,33 @@ public final class DefaultBeanFactory implements BeanFactory {
         } else {
           instance = instantiateByConstructor(definition);
         }
-      } catch (NovaBeanException ex) {
+      } catch (LitheBeanException ex) {
         throw ex;
       } catch (InvocationTargetException ex) {
         Throwable target = ex.getTargetException() == null ? ex : ex.getTargetException();
-        throw new NovaBeanException(
-            NovaBeanException.Reason.CREATION_FAILED,
+        throw new LitheBeanException(
+            LitheBeanException.Reason.CREATION_FAILED,
             "failed to create bean '" + definition.name() + "': " + target.getMessage(),
             target);
       } catch (Throwable ex) {
-        throw new NovaBeanException(
-            NovaBeanException.Reason.CREATION_FAILED,
+        throw new LitheBeanException(
+            LitheBeanException.Reason.CREATION_FAILED,
             "failed to create bean '" + definition.name() + "': " + ex.getMessage(),
             ex);
       }
       if (instance == null) {
-        throw new NovaBeanException(
-            NovaBeanException.Reason.CREATION_FAILED,
+        throw new LitheBeanException(
+            LitheBeanException.Reason.CREATION_FAILED,
             "bean '" + definition.name() + "' creator returned null");
       }
       if (definition.init() != null) {
         try {
           definition.init().accept(cast(instance, rawClass(definition.exposedType())));
-        } catch (NovaBeanException ex) {
+        } catch (LitheBeanException ex) {
           throw ex;
         } catch (RuntimeException ex) {
-          throw new NovaBeanException(
-              NovaBeanException.Reason.CREATION_FAILED,
+          throw new LitheBeanException(
+              LitheBeanException.Reason.CREATION_FAILED,
               "failed to initialize bean '" + definition.name() + "': " + ex.getMessage(),
               ex);
         }
@@ -479,11 +479,11 @@ public final class DefaultBeanFactory implements BeanFactory {
     return sorted;
   }
 
-  private static NovaBeanException multipleCandidates(
+  private static LitheBeanException multipleCandidates(
       Type requested, List<BeanDefinition<?>> candidates) {
     List<String> names = candidates.stream().map(BeanDefinition::name).toList();
-    return new NovaBeanException(
-        NovaBeanException.Reason.MULTIPLE_CANDIDATES,
+    return new LitheBeanException(
+        LitheBeanException.Reason.MULTIPLE_CANDIDATES,
         "multiple beans found for type " + requested.getTypeName() + ": " + names);
   }
 
@@ -491,8 +491,8 @@ public final class DefaultBeanFactory implements BeanFactory {
     for (BeanDefinition<?> definition : definitions) {
       for (String dependency : definition.dependsOn()) {
         if (!definitionsByName.containsKey(dependency)) {
-          throw new NovaBeanException(
-              NovaBeanException.Reason.NO_SUCH_BEAN,
+          throw new LitheBeanException(
+              LitheBeanException.Reason.NO_SUCH_BEAN,
               "bean '" + definition.name() + "' depends on unknown bean '" + dependency + "'");
         }
       }
@@ -522,8 +522,8 @@ public final class DefaultBeanFactory implements BeanFactory {
           }
         }
         cycle.add(name);
-        throw new NovaBeanException(
-            NovaBeanException.Reason.CIRCULAR_DEPENDENCY,
+        throw new LitheBeanException(
+            LitheBeanException.Reason.CIRCULAR_DEPENDENCY,
             "circular dependency detected: " + String.join(" -> ", cycle));
       }
       return;
@@ -618,8 +618,8 @@ public final class DefaultBeanFactory implements BeanFactory {
 
   private static void requireTypeArgument(ParameterizedType type, int expected) {
     if (type.getActualTypeArguments().length != expected) {
-      throw new NovaBeanException(
-          NovaBeanException.Reason.INVALID_DEFINITION,
+      throw new LitheBeanException(
+          LitheBeanException.Reason.INVALID_DEFINITION,
           "invalid generic injection type: " + type.getTypeName());
     }
   }

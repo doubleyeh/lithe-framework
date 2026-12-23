@@ -6,10 +6,10 @@
   <parent>
     <groupId>io.github.doubleyeh.lithe</groupId>
     <artifactId>lithe-framework</artifactId>
-    <version>0.1.2</version>
+    <version>0.1.3</version>
   </parent>
   <artifactId>lithe-validation</artifactId>
-  <name>NOVA Validation Annotations</name>
+  <name>LITHE Validation Annotations</name>
   <dependencies>
     <dependency>
       <groupId>org.junit.jupiter</groupId>

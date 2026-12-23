@@ -38,7 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class EntityMetadataRegistry {
 
-  private static final String INDEX = "META-INF/nova/data/entities.index";
+  private static final String INDEX = "META-INF/lithe/data/entities.index";
 
   private final Map<Class<?>, EntityMetadata> cache = new ConcurrentHashMap<>();
   private final Set<String> generatedProviderNames = new LinkedHashSet<>();

@@ -24,8 +24,8 @@ public final class JwtAuthenticator implements Authenticator {
     }
     String token = header.substring(7).trim();
     if (token.isEmpty()) {
-      throw new NovaSecurityException(
-          NovaSecurityException.Reason.INVALID_TOKEN, "Bearer token is empty");
+      throw new LitheSecurityException(
+          LitheSecurityException.Reason.INVALID_TOKEN, "Bearer token is empty");
     }
     JwtClaims claims = jwtService.verify(token);
     return Optional.of(new Principal(claims.subject(), java.util.Set.copyOf(claims.authorities())));

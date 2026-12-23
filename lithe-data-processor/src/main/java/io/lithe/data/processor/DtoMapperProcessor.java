@@ -104,7 +104,7 @@ public final class DtoMapperProcessor extends AbstractProcessor {
       return;
     }
     String packageName = packageName(type);
-    String providerSimple = flattenedName(type) + "_NovaDtoMapper";
+    String providerSimple = flattenedName(type) + "_LitheDtoMapper";
     String providerFqn =
         packageName.isEmpty() ? providerSimple : packageName + "." + providerSimple;
     String typeName = type.getQualifiedName().toString();
@@ -459,7 +459,7 @@ public final class DtoMapperProcessor extends AbstractProcessor {
           processingEnv
               .getFiler()
               .createResource(
-                  StandardLocation.CLASS_OUTPUT, "", "META-INF/nova/data/dto-mappers.index");
+                  StandardLocation.CLASS_OUTPUT, "", "META-INF/lithe/data/dto-mappers.index");
       try (Writer writer = file.openWriter()) {
         for (String provider : providers) {
           writer.write(provider);

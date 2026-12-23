@@ -170,7 +170,7 @@ final class SimpleOrmQuery<T> implements OrmQuery<T> {
                 relation,
                 entityManager.metadataOf(relation.targetType()),
                 "jf" + i,
-                "__nova_jf" + i + "_"));
+                "__lithe_jf" + i + "_"));
       } else if (relation.kind() == RelationKind.ONE_TO_MANY
           || relation.kind() == RelationKind.MANY_TO_MANY) {
         // Inverse collections are fetched in one batch query after the owners are loaded,

@@ -6,7 +6,7 @@ import io.lithe.http.HttpHandler;
 import io.lithe.http.HttpServer;
 import io.lithe.http.HttpServerConfig;
 import io.lithe.http.HttpServerState;
-import io.lithe.http.NovaHttpException;
+import io.lithe.http.LitheHttpException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -37,8 +37,8 @@ class JdkHttpServerEdgeTest {
       HttpServer second =
           new JdkHttpServerProvider()
               .create(cfg(busyPort), (req, res) -> res.write("ok".getBytes()));
-      NovaHttpException ex = assertThrows(NovaHttpException.class, second::start);
-      assertEquals(NovaHttpException.Reason.START_FAILED, ex.reason());
+      LitheHttpException ex = assertThrows(LitheHttpException.class, second::start);
+      assertEquals(LitheHttpException.Reason.START_FAILED, ex.reason());
       assertEquals(HttpServerState.FAILED, second.state());
       assertThrows(IllegalStateException.class, second::port);
       second.close();

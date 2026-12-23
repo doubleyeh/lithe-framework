@@ -2,7 +2,7 @@ package io.lithe.web;
 
 import io.lithe.http.HttpResponse;
 import io.lithe.json.JsonCodec;
-import io.lithe.json.NovaJsonException;
+import io.lithe.json.LitheJsonException;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
@@ -55,7 +55,7 @@ final class ResponseContextImpl implements ResponseContext {
   }
 
   @Override
-  public void json(Object value) throws NovaJsonException {
+  public void json(Object value) throws LitheJsonException {
     byte[] encoded = codec.encode(value);
     if (!contentTypeSet) {
       header("Content-Type", "application/json");
@@ -64,7 +64,7 @@ final class ResponseContextImpl implements ResponseContext {
   }
 
   @Override
-  public void json(int status, Object value) throws NovaJsonException {
+  public void json(int status, Object value) throws LitheJsonException {
     byte[] encoded = codec.encode(value);
     response.setStatus(status);
     if (!contentTypeSet) {

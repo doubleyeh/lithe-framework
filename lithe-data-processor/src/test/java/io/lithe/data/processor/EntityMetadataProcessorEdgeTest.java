@@ -105,7 +105,7 @@ class EntityMetadataProcessorEdgeTest {
     Result result = compile("Order.java", source);
     assertTrue(result.success(), result.diagnostics());
     String generated =
-        Files.readString(result.generated().resolve("com/example/Order_NovaEntityMetadata.java"));
+        Files.readString(result.generated().resolve("com/example/Order_LitheEntityMetadata.java"));
     assertTrue(generated.contains(".table(\"order\")"), generated);
     assertTrue(generated.contains(".embedded(\"address\")"), generated);
     assertTrue(generated.contains("MANY_TO_ONE"), generated);

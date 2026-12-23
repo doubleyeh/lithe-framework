@@ -1,15 +1,15 @@
 package io.lithe.web;
 
 import io.lithe.common.HttpMethod;
-import io.lithe.common.NovaErrorCode;
+import io.lithe.common.LitheErrorCode;
 import io.lithe.http.HttpHandler;
 import io.lithe.http.HttpRequest;
 import io.lithe.http.HttpResponse;
-import io.lithe.http.NovaHttpException;
+import io.lithe.http.LitheHttpException;
 import io.lithe.json.JsonCodec;
-import io.lithe.json.NovaJsonException;
+import io.lithe.json.LitheJsonException;
+import io.lithe.router.LitheRouterException;
 import io.lithe.router.MatchResult;
-import io.lithe.router.NovaRouterException;
 import io.lithe.router.Router;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -57,14 +57,14 @@ public final class WebApplication implements HttpHandler {
   public void handle(HttpRequest request, HttpResponse response) {
     ResponseContextImpl responseContext = new ResponseContextImpl(response, codec);
     if (request.contentLength() > maxRequestBodySize) {
-      writeError(responseContext, 413, NovaErrorCode.PAYLOAD_TOO_LARGE, "Payload too large");
+      writeError(responseContext, 413, LitheErrorCode.PAYLOAD_TOO_LARGE, "Payload too large");
       return;
     }
     RequestContextImpl requestContext;
     try {
       requestContext = new RequestContextImpl(request, EmptyPathParams.INSTANCE, codec);
-    } catch (NovaWebException ex) {
-      writeError(responseContext, 400, NovaErrorCode.BAD_REQUEST, "Bad request");
+    } catch (LitheWebException ex) {
+      writeError(responseContext, 400, LitheErrorCode.BAD_REQUEST, "Bad request");
       return;
     }
     try {
@@ -81,12 +81,12 @@ public final class WebApplication implements HttpHandler {
   private void dispatch(RequestContextImpl request, ResponseContextImpl response) throws Exception {
     MatchResult match = router.match(request.method(), request.path());
     switch (match.kind()) {
-      case NOT_FOUND -> writeError(response, 404, NovaErrorCode.NOT_FOUND, "Resource not found");
+      case NOT_FOUND -> writeError(response, 404, LitheErrorCode.NOT_FOUND, "Resource not found");
       case METHOD_NOT_ALLOWED -> handleMethodNotAllowed(request.method(), match, response);
       case MATCHED -> {
         Handler handler = handlers.get(match.routeId());
         if (handler == null) {
-          writeError(response, 500, NovaErrorCode.INTERNAL_ERROR, "Internal server error");
+          writeError(response, 500, LitheErrorCode.INTERNAL_ERROR, "Internal server error");
           return;
         }
         request.setPathParams(match.pathParams());
@@ -105,7 +105,7 @@ public final class WebApplication implements HttpHandler {
       return;
     }
     response.header("Allow", allow);
-    writeError(response, 405, NovaErrorCode.METHOD_NOT_ALLOWED, "Method not allowed");
+    writeError(response, 405, LitheErrorCode.METHOD_NOT_ALLOWED, "Method not allowed");
   }
 
   private void invokeChain(
@@ -123,8 +123,8 @@ public final class WebApplication implements HttpHandler {
           @Override
           public void run() throws Exception {
             if (called) {
-              throw new NovaWebException(
-                  NovaWebException.Reason.NEXT_ALREADY_CALLED, "next may only be called once");
+              throw new LitheWebException(
+                  LitheWebException.Reason.NEXT_ALREADY_CALLED, "next may only be called once");
             }
             called = true;
             invokeChain(index + 1, request, response, handler);
@@ -147,7 +147,7 @@ public final class WebApplication implements HttpHandler {
         if (response.isCommitted()) {
           response.abort();
         } else {
-          writeError(response, 500, NovaErrorCode.INTERNAL_ERROR, "Internal server error");
+          writeError(response, 500, LitheErrorCode.INTERNAL_ERROR, "Internal server error");
         }
       }
       return;
@@ -157,44 +157,44 @@ public final class WebApplication implements HttpHandler {
   }
 
   private static ErrorMapping mapException(Throwable failure) {
-    if (failure instanceof NovaRouterException router
-        && router.reason() == NovaRouterException.Reason.INVALID_PATH) {
-      return new ErrorMapping(400, NovaErrorCode.BAD_REQUEST, "Bad request");
+    if (failure instanceof LitheRouterException router
+        && router.reason() == LitheRouterException.Reason.INVALID_PATH) {
+      return new ErrorMapping(400, LitheErrorCode.BAD_REQUEST, "Bad request");
     }
-    if (failure instanceof NovaHttpException http) {
+    if (failure instanceof LitheHttpException http) {
       return switch (http.reason()) {
         case PAYLOAD_TOO_LARGE ->
-            new ErrorMapping(413, NovaErrorCode.PAYLOAD_TOO_LARGE, "Payload too large");
-        case BODY_READ_FAILED -> new ErrorMapping(400, NovaErrorCode.BAD_REQUEST, "Bad request");
-        default -> new ErrorMapping(500, NovaErrorCode.INTERNAL_ERROR, "Internal server error");
+            new ErrorMapping(413, LitheErrorCode.PAYLOAD_TOO_LARGE, "Payload too large");
+        case BODY_READ_FAILED -> new ErrorMapping(400, LitheErrorCode.BAD_REQUEST, "Bad request");
+        default -> new ErrorMapping(500, LitheErrorCode.INTERNAL_ERROR, "Internal server error");
       };
     }
-    if (failure instanceof NovaJsonException json) {
+    if (failure instanceof LitheJsonException json) {
       return switch (json.reason()) {
         case INPUT_TOO_LARGE ->
-            new ErrorMapping(413, NovaErrorCode.PAYLOAD_TOO_LARGE, "Payload too large");
+            new ErrorMapping(413, LitheErrorCode.PAYLOAD_TOO_LARGE, "Payload too large");
         case MALFORMED_JSON, TYPE_MISMATCH, UNSUPPORTED_TYPE ->
-            new ErrorMapping(400, NovaErrorCode.BAD_REQUEST, "Bad request");
+            new ErrorMapping(400, LitheErrorCode.BAD_REQUEST, "Bad request");
         case ENCODE_FAILED ->
-            new ErrorMapping(500, NovaErrorCode.INTERNAL_ERROR, "Internal server error");
+            new ErrorMapping(500, LitheErrorCode.INTERNAL_ERROR, "Internal server error");
       };
     }
-    if (failure instanceof NovaWebException web) {
+    if (failure instanceof LitheWebException web) {
       return switch (web.reason()) {
         case INVALID_QUERY, INVALID_BODY, INVALID_PARAMETER ->
-            new ErrorMapping(400, NovaErrorCode.BAD_REQUEST, "Bad request");
+            new ErrorMapping(400, LitheErrorCode.BAD_REQUEST, "Bad request");
         case TOO_MANY_REQUESTS ->
-            new ErrorMapping(429, NovaErrorCode.TOO_MANY_REQUESTS, "Too many requests");
+            new ErrorMapping(429, LitheErrorCode.TOO_MANY_REQUESTS, "Too many requests");
         case REQUEST_TIMEOUT ->
-            new ErrorMapping(504, NovaErrorCode.REQUEST_TIMEOUT, "Request timeout");
-        default -> new ErrorMapping(500, NovaErrorCode.INTERNAL_ERROR, "Internal server error");
+            new ErrorMapping(504, LitheErrorCode.REQUEST_TIMEOUT, "Request timeout");
+        default -> new ErrorMapping(500, LitheErrorCode.INTERNAL_ERROR, "Internal server error");
       };
     }
-    return new ErrorMapping(500, NovaErrorCode.INTERNAL_ERROR, "Internal server error");
+    return new ErrorMapping(500, LitheErrorCode.INTERNAL_ERROR, "Internal server error");
   }
 
   private void writeError(
-      ResponseContextImpl response, int status, NovaErrorCode code, String message) {
+      ResponseContextImpl response, int status, LitheErrorCode code, String message) {
     if (response.isCommitted()) {
       response.abort();
       return;
@@ -205,7 +205,7 @@ public final class WebApplication implements HttpHandler {
     body.put("message", message);
     try {
       response.json(status, body);
-    } catch (NovaJsonException ex) {
+    } catch (LitheJsonException ex) {
       response.abort();
     }
   }
@@ -220,7 +220,7 @@ public final class WebApplication implements HttpHandler {
     return String.join(", ", tokens);
   }
 
-  private record ErrorMapping(int status, NovaErrorCode code, String message) {}
+  private record ErrorMapping(int status, LitheErrorCode code, String message) {}
 
   /** Builder for {@link WebApplication}. */
   public static final class Builder {

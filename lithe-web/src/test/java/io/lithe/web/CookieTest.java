@@ -12,7 +12,7 @@ import io.lithe.http.Headers;
 import io.lithe.http.HttpRequest;
 import io.lithe.http.HttpResponse;
 import io.lithe.json.JsonCodec;
-import io.lithe.json.NovaJsonException;
+import io.lithe.json.LitheJsonException;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.lang.reflect.Type;
@@ -126,7 +126,7 @@ class CookieTest {
         }
 
         @Override
-        public <T> T decode(byte[] data, Type type) throws NovaJsonException {
+        public <T> T decode(byte[] data, Type type) throws LitheJsonException {
           throw new UnsupportedOperationException();
         }
       };

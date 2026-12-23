@@ -12,8 +12,8 @@ import java.util.concurrent.TimeoutException;
 /**
  * Middleware enforcing a concurrency cap and/or an execution timeout on downstream requests.
  *
- * <p>Excess concurrency fails with {@link NovaWebException.Reason#TOO_MANY_REQUESTS} (HTTP 429) and
- * timed-out requests fail with {@link NovaWebException.Reason#REQUEST_TIMEOUT} (HTTP 504). The
+ * <p>Excess concurrency fails with {@link LitheWebException.Reason#TOO_MANY_REQUESTS} (HTTP 429)
+ * and timed-out requests fail with {@link LitheWebException.Reason#REQUEST_TIMEOUT} (HTTP 504). The
  * timed-out downstream task is cancelled; note that blocking code must observe interruption for
  * cancellation to take effect.
  */
@@ -39,8 +39,8 @@ public final class RequestLimitMiddleware implements Middleware, AutoCloseable {
   @Override
   public void apply(RequestContext request, ResponseContext response, Next next) throws Exception {
     if (permits != null && !permits.tryAcquire()) {
-      throw new NovaWebException(
-          NovaWebException.Reason.TOO_MANY_REQUESTS, "too many concurrent requests");
+      throw new LitheWebException(
+          LitheWebException.Reason.TOO_MANY_REQUESTS, "too many concurrent requests");
     }
     boolean acquired = permits != null;
     try {
@@ -57,14 +57,14 @@ public final class RequestLimitMiddleware implements Middleware, AutoCloseable {
           future.get(timeout.toNanos(), TimeUnit.NANOSECONDS);
         } catch (TimeoutException ex) {
           future.cancel(true);
-          throw new NovaWebException(
-              NovaWebException.Reason.REQUEST_TIMEOUT, "request timed out", ex);
+          throw new LitheWebException(
+              LitheWebException.Reason.REQUEST_TIMEOUT, "request timed out", ex);
         } catch (ExecutionException ex) {
           Throwable cause = ex.getCause();
           if (cause instanceof Exception exception) throw exception;
           if (cause instanceof Error error) throw error;
-          throw new NovaWebException(
-              NovaWebException.Reason.REQUEST_TIMEOUT, "request execution failed", cause);
+          throw new LitheWebException(
+              LitheWebException.Reason.REQUEST_TIMEOUT, "request execution failed", cause);
         }
       }
     } finally {

@@ -68,7 +68,7 @@ public final class EntityMetadataProcessor extends AbstractProcessor {
   private void generate(TypeElement type) {
     String packageName = packageName(type);
     String simple = type.getSimpleName().toString();
-    String providerSimple = simple + "_NovaEntityMetadata";
+    String providerSimple = simple + "_LitheEntityMetadata";
     String providerFqn =
         packageName.isEmpty() ? providerSimple : packageName + "." + providerSimple;
     String typeName = type.getQualifiedName().toString();
@@ -323,7 +323,7 @@ public final class EntityMetadataProcessor extends AbstractProcessor {
           processingEnv
               .getFiler()
               .createResource(
-                  StandardLocation.CLASS_OUTPUT, "", "META-INF/nova/data/entities.index");
+                  StandardLocation.CLASS_OUTPUT, "", "META-INF/lithe/data/entities.index");
       try (Writer writer = file.openWriter()) {
         for (String provider : providers) writer.write(provider + "\n");
       }

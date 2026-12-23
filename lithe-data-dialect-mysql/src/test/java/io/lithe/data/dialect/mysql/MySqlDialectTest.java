@@ -40,8 +40,8 @@ class MySqlDialectTest {
   @Test
   void configuresStreamingParametersInJdbcUrl() {
     assertEquals(
-        "jdbc:mysql://localhost:3306/nova_data_test?useCursorFetch=true&useServerPrepStmts=true&rewriteBatchedStatements=true",
-        MySqlDataSources.configureStreamingUrl("jdbc:mysql://localhost:3306/nova_data_test"));
+        "jdbc:mysql://localhost:3306/lithe_data_test?useCursorFetch=true&useServerPrepStmts=true&rewriteBatchedStatements=true",
+        MySqlDataSources.configureStreamingUrl("jdbc:mysql://localhost:3306/lithe_data_test"));
     String configured =
         MySqlDataSources.configureStreamingUrl(
             "jdbc:mysql://localhost/db?useSSL=false&useCursorFetch=false&useServerPrepStmts=false");

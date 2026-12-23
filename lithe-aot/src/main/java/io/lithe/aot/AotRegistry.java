@@ -14,8 +14,8 @@ import java.util.List;
 /** Runtime loader for compile-time generated bean definitions and route registrars. */
 public final class AotRegistry {
 
-  private static final String BEANS_INDEX = "META-INF/nova/aot/beans.index";
-  private static final String ROUTES_INDEX = "META-INF/nova/aot/routes.index";
+  private static final String BEANS_INDEX = "META-INF/lithe/aot/beans.index";
+  private static final String ROUTES_INDEX = "META-INF/lithe/aot/routes.index";
 
   private final List<BeanDefinition<?>> beanDefinitions;
   private final List<AotRouteRegistrar> routeRegistrars;
@@ -40,7 +40,7 @@ public final class AotRegistry {
             (AotBeanDefinitionProvider) type.getDeclaredConstructor().newInstance();
         beans.add(provider.definition());
       } catch (ReflectiveOperationException | ClassCastException ex) {
-        throw new NovaAotException("failed to load generated bean provider: " + className, ex);
+        throw new LitheAotException("failed to load generated bean provider: " + className, ex);
       }
     }
     List<AotRouteRegistrar> routes = new ArrayList<>();
@@ -49,7 +49,7 @@ public final class AotRegistry {
         Class<?> type = Class.forName(className, true, loader);
         routes.add((AotRouteRegistrar) type.getDeclaredConstructor().newInstance());
       } catch (ReflectiveOperationException | ClassCastException ex) {
-        throw new NovaAotException("failed to load generated route registrar: " + className, ex);
+        throw new LitheAotException("failed to load generated route registrar: " + className, ex);
       }
     }
     return new AotRegistry(beans, routes);
@@ -82,7 +82,7 @@ public final class AotRegistry {
         }
       }
     } catch (IOException ex) {
-      throw new NovaAotException("failed to read generated AOT index: " + resource, ex);
+      throw new LitheAotException("failed to read generated AOT index: " + resource, ex);
     }
     return names;
   }

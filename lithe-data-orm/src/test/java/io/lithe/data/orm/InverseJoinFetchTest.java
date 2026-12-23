@@ -89,7 +89,7 @@ class InverseJoinFetchTest {
                                       "id", 10L,
                                       "name", "c10",
                                       "parent_id", 1L,
-                                      "__nova_owner_id", 1L))));
+                                      "__lithe_owner_id", 1L))));
                       rows.add(
                           mapper.map(
                               row(
@@ -97,7 +97,7 @@ class InverseJoinFetchTest {
                                       "id", 20L,
                                       "name", "c20",
                                       "parent_id", 2L,
-                                      "__nova_owner_id", 2L))));
+                                      "__lithe_owner_id", 2L))));
                     }
                     return rows;
                   }

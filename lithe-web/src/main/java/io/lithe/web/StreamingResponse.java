@@ -1,6 +1,6 @@
 package io.lithe.web;
 
-import io.lithe.json.NovaJsonException;
+import io.lithe.json.LitheJsonException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
@@ -24,7 +24,7 @@ public interface StreamingResponse extends AutoCloseable {
   StreamingResponse text(String text, Charset charset);
 
   /** Writes one object as a JSON chunk. */
-  StreamingResponse json(Object value) throws NovaJsonException;
+  StreamingResponse json(Object value) throws LitheJsonException;
 
   /** Flushes all data written so far to the transport. */
   StreamingResponse flush();

@@ -11,7 +11,7 @@ import io.lithe.data.orm.metadata.EntityMetadataRegistry;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Factory assembling ORM EntityManagers over a NOVA DataAccess and Dialect. */
+/** Factory assembling ORM EntityManagers over a LITHE DataAccess and Dialect. */
 public final class EntityManagerFactory {
 
   private final DataAccess dataAccess;

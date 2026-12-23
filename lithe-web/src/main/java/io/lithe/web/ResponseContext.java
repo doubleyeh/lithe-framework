@@ -1,6 +1,6 @@
 package io.lithe.web;
 
-import io.lithe.json.NovaJsonException;
+import io.lithe.json.LitheJsonException;
 import java.time.Duration;
 import java.util.Objects;
 
@@ -39,10 +39,10 @@ public interface ResponseContext {
   void text(String text);
 
   /** Writes JSON, defaulting Content-Type to application/json; commits response. */
-  void json(Object value) throws NovaJsonException;
+  void json(Object value) throws LitheJsonException;
 
   /** Sets status then writes JSON. */
-  void json(int status, Object value) throws NovaJsonException;
+  void json(int status, Object value) throws LitheJsonException;
 
   /** Writes raw bytes; commits response. */
   void bytes(byte[] data);
@@ -84,7 +84,7 @@ public interface ResponseContext {
       }
 
       @Override
-      public StreamingResponse json(Object value) throws NovaJsonException {
+      public StreamingResponse json(Object value) throws LitheJsonException {
         // Fallback cannot access the configured codec; use the context's own json writer.
         ResponseContext.this.json(value);
         return this;

@@ -384,7 +384,7 @@ class SecurityEdgeTest {
     SecurityMiddleware.builder(SecurityConfig.builder().build())
         .authenticator(
             r -> {
-              throw new NovaSecurityException(NovaSecurityException.Reason.INVALID_TOKEN, "x");
+              throw new LitheSecurityException(LitheSecurityException.Reason.INVALID_TOKEN, "x");
             })
         .build()
         .apply(authReq, authRes, () -> {});
@@ -394,7 +394,7 @@ class SecurityEdgeTest {
     SecurityMiddleware.builder(SecurityConfig.builder().build())
         .authorization(
             (ctx, req) -> {
-              throw new NovaSecurityException(NovaSecurityException.Reason.INVALID_TOKEN, "x");
+              throw new LitheSecurityException(LitheSecurityException.Reason.INVALID_TOKEN, "x");
             })
         .build()
         .apply(authReq, policyRes, () -> {});

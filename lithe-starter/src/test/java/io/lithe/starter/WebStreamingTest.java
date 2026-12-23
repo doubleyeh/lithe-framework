@@ -7,7 +7,7 @@ import io.lithe.http.HttpServer;
 import io.lithe.http.HttpServerConfig;
 import io.lithe.http.jdk.JdkHttpServerProvider;
 import io.lithe.json.JsonCodec;
-import io.lithe.json.NovaJsonException;
+import io.lithe.json.LitheJsonException;
 import io.lithe.router.RouteDefinition;
 import io.lithe.router.RouteTableBuilder;
 import io.lithe.router.Router;
@@ -29,7 +29,7 @@ class WebStreamingTest {
         }
 
         @Override
-        public <T> T decode(byte[] data, Type type) throws NovaJsonException {
+        public <T> T decode(byte[] data, Type type) throws LitheJsonException {
           throw new UnsupportedOperationException();
         }
       };

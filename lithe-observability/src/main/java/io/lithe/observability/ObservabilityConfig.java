@@ -6,7 +6,7 @@ import java.time.Duration;
 import java.util.Objects;
 
 /** Immutable observability configuration. */
-@ConfigObject(prefix = "nova.observability")
+@ConfigObject(prefix = "lithe.observability")
 public record ObservabilityConfig(
     @ConfigProperty(defaultValue = "true") boolean requestIdEnabled,
     @ConfigProperty(defaultValue = "X-Request-Id") String requestIdHeader,

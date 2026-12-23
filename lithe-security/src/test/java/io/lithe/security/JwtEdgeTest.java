@@ -2,7 +2,7 @@ package io.lithe.security;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import io.lithe.json.NovaJsonException;
+import io.lithe.json.LitheJsonException;
 import io.lithe.json.jackson.JacksonJsonCodec;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
@@ -24,7 +24,7 @@ class JwtEdgeTest {
     return new HmacJwtService(
         JwtConfig.builder()
             .secret(SECRET)
-            .issuer("nova")
+            .issuer("lithe")
             .defaultTtl(java.time.Duration.ofMinutes(5))
             .build(),
         new JacksonJsonCodec(io.lithe.json.JsonConfig.builder().build()));
@@ -52,7 +52,7 @@ class JwtEdgeTest {
     String token = jwt.issue("user", Map.of("role", "admin"));
     JwtClaims claims = jwt.verify(token);
     assertEquals("user", claims.subject());
-    assertEquals("nova", claims.issuer());
+    assertEquals("lithe", claims.issuer());
     assertEquals("admin", claims.claims().get("role"));
     assertNotNull(claims.issuedAt());
     assertNotNull(claims.expiresAt());
@@ -63,27 +63,27 @@ class JwtEdgeTest {
             .authorities());
 
     assertThrows(IllegalArgumentException.class, () -> jwt.issue(" ", Map.of()));
-    assertThrows(NovaSecurityException.class, () -> jwt.issue("user", Map.of("sub", "x")));
+    assertThrows(LitheSecurityException.class, () -> jwt.issue("user", Map.of("sub", "x")));
     HmacJwtService badCodec =
         new HmacJwtService(
             JwtConfig.builder()
                 .secret(SECRET)
-                .issuer("nova")
+                .issuer("lithe")
                 .defaultTtl(java.time.Duration.ofSeconds(5))
                 .build(),
             new io.lithe.json.JsonCodec() {
-              public byte[] encode(Object value) throws NovaJsonException {
-                throw new NovaJsonException(NovaJsonException.Reason.ENCODE_FAILED, "fail");
+              public byte[] encode(Object value) throws LitheJsonException {
+                throw new LitheJsonException(LitheJsonException.Reason.ENCODE_FAILED, "fail");
               }
 
               public <T> T decode(byte[] data, java.lang.reflect.Type type)
-                  throws NovaJsonException {
+                  throws LitheJsonException {
                 return null;
               }
             });
-    NovaSecurityException encodeEx =
-        assertThrows(NovaSecurityException.class, () -> badCodec.issue("user", Map.of()));
-    assertEquals(NovaSecurityException.Reason.INVALID_CONFIGURATION, encodeEx.reason());
+    LitheSecurityException encodeEx =
+        assertThrows(LitheSecurityException.class, () -> badCodec.issue("user", Map.of()));
+    assertEquals(LitheSecurityException.Reason.INVALID_CONFIGURATION, encodeEx.reason());
   }
 
   @Test
@@ -91,15 +91,15 @@ class JwtEdgeTest {
     HmacJwtService jwt = service();
     long now = Instant.now().getEpochSecond();
     assertEquals(
-        NovaSecurityException.Reason.INVALID_TOKEN,
-        assertThrows(NovaSecurityException.class, () -> jwt.verify(null)).reason());
-    assertThrows(NovaSecurityException.class, () -> jwt.verify(""));
-    assertThrows(NovaSecurityException.class, () -> jwt.verify("a.b"));
-    assertThrows(NovaSecurityException.class, () -> jwt.verify("a..b"));
+        LitheSecurityException.Reason.INVALID_TOKEN,
+        assertThrows(LitheSecurityException.class, () -> jwt.verify(null)).reason());
+    assertThrows(LitheSecurityException.class, () -> jwt.verify(""));
+    assertThrows(LitheSecurityException.class, () -> jwt.verify("a.b"));
+    assertThrows(LitheSecurityException.class, () -> jwt.verify("a..b"));
     String valid = jwt.issue("user", Map.of());
     String[] parts = valid.split("\\.");
     String badSig = parts[0] + "." + parts[1] + "." + B64.encodeToString(new byte[] {1, 2, 3});
-    assertThrows(NovaSecurityException.class, () -> jwt.verify(badSig));
+    assertThrows(LitheSecurityException.class, () -> jwt.verify(badSig));
     String sig = parts[2];
     char original = sig.charAt(2);
     String tampered =
@@ -110,67 +110,67 @@ class JwtEdgeTest {
             + sig.substring(0, 2)
             + (original == 'A' ? 'B' : 'A')
             + sig.substring(3);
-    assertThrows(NovaSecurityException.class, () -> jwt.verify(tampered));
+    assertThrows(LitheSecurityException.class, () -> jwt.verify(tampered));
     // wrong signature encoding
     String badEncoding = parts[0] + "." + parts[1] + ".!!!";
-    assertThrows(NovaSecurityException.class, () -> jwt.verify(badEncoding));
+    assertThrows(LitheSecurityException.class, () -> jwt.verify(badEncoding));
     // invalid header alg
     String payload =
-        "{\"iss\":\"nova\",\"sub\":\"u\",\"iat\":" + now + ",\"exp\":" + (now + 60) + "}";
+        "{\"iss\":\"lithe\",\"sub\":\"u\",\"iat\":" + now + ",\"exp\":" + (now + 60) + "}";
     assertThrows(
-        NovaSecurityException.class,
+        LitheSecurityException.class,
         () -> jwt.verify(token("{\"alg\":\"none\",\"typ\":\"JWT\"}", payload)));
     // wrong issuer
-    String wrongIssuer = payload.replace("nova", "other");
+    String wrongIssuer = payload.replace("lithe", "other");
     assertThrows(
-        NovaSecurityException.class,
+        LitheSecurityException.class,
         () -> jwt.verify(token("{\"alg\":\"HS256\",\"typ\":\"JWT\"}", wrongIssuer)));
     // expired
     String expiredPayload =
-        "{\"iss\":\"nova\",\"sub\":\"u\",\"iat\":" + (now - 100) + ",\"exp\":" + (now - 10) + "}";
-    NovaSecurityException expired =
+        "{\"iss\":\"lithe\",\"sub\":\"u\",\"iat\":" + (now - 100) + ",\"exp\":" + (now - 10) + "}";
+    LitheSecurityException expired =
         assertThrows(
-            NovaSecurityException.class,
+            LitheSecurityException.class,
             () -> jwt.verify(token("{\"alg\":\"HS256\",\"typ\":\"JWT\"}", expiredPayload)));
-    assertEquals(NovaSecurityException.Reason.TOKEN_EXPIRED, expired.reason());
+    assertEquals(LitheSecurityException.Reason.TOKEN_EXPIRED, expired.reason());
     // missing sub claim
     assertThrows(
-        NovaSecurityException.class,
+        LitheSecurityException.class,
         () ->
             jwt.verify(
                 token(
                     "{\"alg\":\"HS256\",\"typ\":\"JWT\"}",
-                    "{\"iss\":\"nova\",\"iat\":" + now + ",\"exp\":" + (now + 60) + "}")));
+                    "{\"iss\":\"lithe\",\"iat\":" + now + ",\"exp\":" + (now + 60) + "}")));
     // non-numeric exp
     assertThrows(
-        NovaSecurityException.class,
+        LitheSecurityException.class,
         () ->
             jwt.verify(
                 token(
                     "{\"alg\":\"HS256\",\"typ\":\"JWT\"}",
-                    "{\"iss\":\"nova\",\"sub\":\"u\",\"iat\":\"x\",\"exp\":" + (now + 60) + "}")));
+                    "{\"iss\":\"lithe\",\"sub\":\"u\",\"iat\":\"x\",\"exp\":" + (now + 60) + "}")));
     // malformed payload json
     assertThrows(
-        NovaSecurityException.class,
+        LitheSecurityException.class,
         () -> jwt.verify(token("{\"alg\":\"HS256\",\"typ\":\"JWT\"}", "not-json")));
     // null payload json
     assertThrows(
-        NovaSecurityException.class,
+        LitheSecurityException.class,
         () -> jwt.verify(token("{\"alg\":\"HS256\",\"typ\":\"JWT\"}", "null")));
     // invalid base64 header/payload
     String badParts = "!!!.@@@." + sign("!!!.@@@");
-    assertThrows(NovaSecurityException.class, () -> jwt.verify(badParts));
+    assertThrows(LitheSecurityException.class, () -> jwt.verify(badParts));
     // custom clock: expired token from issue
     HmacJwtService oldClock =
         new HmacJwtService(
             JwtConfig.builder()
                 .secret(SECRET)
-                .issuer("nova")
+                .issuer("lithe")
                 .defaultTtl(java.time.Duration.ofSeconds(1))
                 .build(),
             new JacksonJsonCodec(io.lithe.json.JsonConfig.builder().build()),
             Clock.fixed(Instant.parse("2020-01-01T00:00:00Z"), ZoneOffset.UTC));
     String oldToken = oldClock.issue("user", Map.of());
-    assertThrows(NovaSecurityException.class, () -> jwt.verify(oldToken));
+    assertThrows(LitheSecurityException.class, () -> jwt.verify(oldToken));
   }
 }

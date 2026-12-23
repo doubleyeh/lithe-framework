@@ -58,7 +58,7 @@ class StarterConfigExtensionsIntegrationTest {
         """
         app:
           greeting: hello
-          name: nova
+          name: lithe
           retries: 2
         """,
         StandardCharsets.UTF_8);
@@ -109,7 +109,7 @@ class StarterConfigExtensionsIntegrationTest {
       assertEquals(200, response.statusCode());
       assertTrue(response.body().contains("\"greeting\":\"hello\""));
       assertTrue(response.body().contains("\"retries\":7"));
-      assertTrue(response.body().contains("\"name\":\"nova\""));
+      assertTrue(response.body().contains("\"name\":\"lithe\""));
       assertTrue(response.body().contains("\"sameConfig\":true"));
     } finally {
       app.stop();

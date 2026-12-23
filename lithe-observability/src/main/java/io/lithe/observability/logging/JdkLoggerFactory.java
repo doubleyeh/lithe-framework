@@ -5,23 +5,23 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /** JDK java.util.logging backed factory with no external logging dependency. */
-public final class JdkLoggerFactory implements NovaLoggerFactory {
+public final class JdkLoggerFactory implements LitheLoggerFactory {
 
   public static final JdkLoggerFactory INSTANCE = new JdkLoggerFactory();
 
   public JdkLoggerFactory() {}
 
   @Override
-  public NovaLogger getLogger(String name) {
+  public LitheLogger getLogger(String name) {
     Objects.requireNonNull(name, "name");
     Logger logger = Logger.getLogger(name);
-    return new JdkNovaLogger(logger);
+    return new JdkLitheLogger(logger);
   }
 
-  private static final class JdkNovaLogger implements NovaLogger {
+  private static final class JdkLitheLogger implements LitheLogger {
     private final Logger logger;
 
-    private JdkNovaLogger(Logger logger) {
+    private JdkLitheLogger(Logger logger) {
       this.logger = logger;
     }
 

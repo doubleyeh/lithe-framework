@@ -1193,7 +1193,7 @@ final class SimpleEntityManager implements EntityManager {
               + aliasedTargetColumns
               + ", "
               + fkQualified
-              + " AS __nova_owner_id FROM "
+              + " AS __lithe_owner_id FROM "
               + table
               + " t WHERE "
               + fkQualified
@@ -1205,7 +1205,7 @@ final class SimpleEntityManager implements EntityManager {
           query,
           rr -> {
             Object ownerId =
-                normalizeOwnerId(ownerIdType, readColumn(rr, "__nova_owner_id", ownerIdType));
+                normalizeOwnerId(ownerIdType, readColumn(rr, "__lithe_owner_id", ownerIdType));
             Map<String, Object> fkValues = new LinkedHashMap<>();
             Object target = materializeRow(targetMetadata, rr, fkValues, loadedTargets);
             if (target != null)
@@ -1267,7 +1267,7 @@ final class SimpleEntityManager implements EntityManager {
               + selectColumns(targetMetadata, "t")
               + ", jt."
               + ownerCol
-              + " AS __nova_owner_id FROM "
+              + " AS __lithe_owner_id FROM "
               + jt
               + " jt JOIN "
               + factory.dialect().quoteIdentifier(targetMetadata.tableName())
@@ -1285,7 +1285,7 @@ final class SimpleEntityManager implements EntityManager {
           query,
           rr -> {
             Object ownerId =
-                normalizeOwnerId(ownerIdType, readColumn(rr, "__nova_owner_id", ownerIdType));
+                normalizeOwnerId(ownerIdType, readColumn(rr, "__lithe_owner_id", ownerIdType));
             Map<String, Object> fkValues = new LinkedHashMap<>();
             Object target = materializeRow(targetMetadata, rr, fkValues, loadedTargets);
             if (target != null) {

@@ -17,7 +17,7 @@ jobs:
         image: mysql:${{ matrix.mysql }}
         env:
           MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
-          MYSQL_DATABASE: nova_data_test
+          MYSQL_DATABASE: lithe_data_test
         ports:
           - 3306:3306
         options: >-
@@ -26,9 +26,9 @@ jobs:
           --health-timeout=5s
           --health-retries=20
     env:
-      NOVA_TEST_MYSQL_URL: jdbc:mysql://127.0.0.1:3306/nova_data_test?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=utf8
-      NOVA_TEST_MYSQL_USER: root
-      NOVA_TEST_MYSQL_PASSWORD: ""
+      LITHE_TEST_MYSQL_URL: jdbc:mysql://127.0.0.1:3306/lithe_data_test?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=utf8
+      LITHE_TEST_MYSQL_USER: root
+      LITHE_TEST_MYSQL_PASSWORD: ""
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

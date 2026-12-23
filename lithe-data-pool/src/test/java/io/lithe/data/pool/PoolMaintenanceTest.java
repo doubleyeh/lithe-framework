@@ -75,7 +75,7 @@ class PoolMaintenanceTest {
             Duration.ofMillis(30),
             Duration.ZERO,
             Duration.ZERO);
-    try (NovaConnectionPool pool = new NovaConnectionPool(source, config)) {
+    try (LitheConnectionPool pool = new LitheConnectionPool(source, config)) {
       Connection leaked = pool.getConnection();
       assertEquals(1, pool.stats().active());
       Thread.sleep(45);
@@ -104,7 +104,7 @@ class PoolMaintenanceTest {
             Duration.ZERO,
             Duration.ofMillis(10),
             Duration.ofMillis(30));
-    try (NovaConnectionPool pool = new NovaConnectionPool(source, config)) {
+    try (LitheConnectionPool pool = new LitheConnectionPool(source, config)) {
       Connection first = pool.getConnection();
       first.close();
       assertEquals(1, pool.stats().idle());

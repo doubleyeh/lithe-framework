@@ -9,8 +9,8 @@ import io.lithe.common.HttpMethod;
 import io.lithe.config.Config;
 import io.lithe.config.ConfigSources;
 import io.lithe.core.ApplicationState;
-import io.lithe.observability.logging.NovaLogger;
-import io.lithe.observability.logging.NovaLoggerFactory;
+import io.lithe.observability.logging.LitheLogger;
+import io.lithe.observability.logging.LitheLoggerFactory;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -24,12 +24,12 @@ class ObservabilityTest {
 
   record LogEntry(String level, String message, Throwable cause) {}
 
-  private static final class RecordingFactory implements NovaLoggerFactory {
+  private static final class RecordingFactory implements LitheLoggerFactory {
     final List<LogEntry> entries = new ArrayList<>();
 
     @Override
-    public NovaLogger getLogger(String name) {
-      return new NovaLogger() {
+    public LitheLogger getLogger(String name) {
+      return new LitheLogger() {
         @Override
         public void debug(String message) {
           entries.add(new LogEntry("DEBUG", message, null));
@@ -80,14 +80,14 @@ class ObservabilityTest {
             .addSource(
                 ConfigSources.programmatic(
                     Map.of(
-                        "nova.observability.request-id-enabled", "false",
-                        "nova.observability.request-id-header", "X-Correlation-Id",
-                        "nova.observability.log-requests", "false",
-                        "nova.observability.log-errors", "false",
-                        "nova.observability.slow-request-threshold", "250ms",
-                        "nova.observability.metrics-enabled", "false")))
+                        "lithe.observability.request-id-enabled", "false",
+                        "lithe.observability.request-id-header", "X-Correlation-Id",
+                        "lithe.observability.log-requests", "false",
+                        "lithe.observability.log-errors", "false",
+                        "lithe.observability.slow-request-threshold", "250ms",
+                        "lithe.observability.metrics-enabled", "false")))
             .build();
-    ObservabilityConfig bound = config.bind(ObservabilityConfig.class, "nova.observability");
+    ObservabilityConfig bound = config.bind(ObservabilityConfig.class, "lithe.observability");
     assertFalse(bound.requestIdEnabled());
     assertEquals("X-Correlation-Id", bound.requestIdHeader());
     assertFalse(bound.logRequests());

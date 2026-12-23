@@ -19,39 +19,39 @@ public interface Config {
 
   String get(String key, String defaultValue);
 
-  String getRequired(String key) throws NovaConfigException;
+  String getRequired(String key) throws LitheConfigException;
 
-  int getInt(String key, int defaultValue) throws NovaConfigException;
+  int getInt(String key, int defaultValue) throws LitheConfigException;
 
-  int requireInt(String key) throws NovaConfigException;
+  int requireInt(String key) throws LitheConfigException;
 
-  long getLong(String key, long defaultValue) throws NovaConfigException;
+  long getLong(String key, long defaultValue) throws LitheConfigException;
 
-  long requireLong(String key) throws NovaConfigException;
+  long requireLong(String key) throws LitheConfigException;
 
-  double getDouble(String key, double defaultValue) throws NovaConfigException;
+  double getDouble(String key, double defaultValue) throws LitheConfigException;
 
-  double requireDouble(String key) throws NovaConfigException;
+  double requireDouble(String key) throws LitheConfigException;
 
-  boolean getBoolean(String key, boolean defaultValue) throws NovaConfigException;
+  boolean getBoolean(String key, boolean defaultValue) throws LitheConfigException;
 
-  boolean requireBoolean(String key) throws NovaConfigException;
+  boolean requireBoolean(String key) throws LitheConfigException;
 
-  Duration getDuration(String key, Duration defaultValue) throws NovaConfigException;
+  Duration getDuration(String key, Duration defaultValue) throws LitheConfigException;
 
-  Duration requireDuration(String key) throws NovaConfigException;
+  Duration requireDuration(String key) throws LitheConfigException;
 
   /** Comma-separated list value with trimming and empty entries removed. */
-  List<String> getList(String key, List<String> defaultValue) throws NovaConfigException;
+  List<String> getList(String key, List<String> defaultValue) throws LitheConfigException;
 
   /** Binds keys using default prefix (empty) to an immutable Java record. */
-  <T> T bind(Class<T> recordType) throws NovaConfigException;
+  <T> T bind(Class<T> recordType) throws LitheConfigException;
 
   /**
    * Binds keys under {@code prefix} to an immutable Java record; component camelCase names map to
    * kebab-case keys such as {@code server.max-connections}.
    */
-  <T> T bind(Class<T> recordType, String prefix) throws NovaConfigException;
+  <T> T bind(Class<T> recordType, String prefix) throws LitheConfigException;
 
   /** Builder assembling immutable configuration sources. */
   final class Builder {

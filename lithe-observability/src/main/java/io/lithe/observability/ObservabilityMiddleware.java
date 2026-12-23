@@ -1,7 +1,7 @@
 package io.lithe.observability;
 
-import io.lithe.observability.logging.NovaLogger;
-import io.lithe.observability.logging.NovaLoggerFactory;
+import io.lithe.observability.logging.LitheLogger;
+import io.lithe.observability.logging.LitheLoggerFactory;
 import io.lithe.web.Middleware;
 import io.lithe.web.Next;
 import io.lithe.web.RequestContext;
@@ -13,7 +13,7 @@ import java.util.Objects;
 public final class ObservabilityMiddleware implements Middleware {
 
   private final ObservabilityConfig config;
-  private final NovaLogger logger;
+  private final LitheLogger logger;
   private final MetricsRecorder metrics;
 
   private ObservabilityMiddleware(Builder builder) {
@@ -22,7 +22,7 @@ public final class ObservabilityMiddleware implements Middleware {
     this.metrics = builder.metrics;
   }
 
-  public static Builder builder(ObservabilityConfig config, NovaLoggerFactory loggerFactory) {
+  public static Builder builder(ObservabilityConfig config, LitheLoggerFactory loggerFactory) {
     return new Builder(config, loggerFactory);
   }
 
@@ -109,10 +109,10 @@ public final class ObservabilityMiddleware implements Middleware {
   /** Builder for {@link ObservabilityMiddleware}. */
   public static final class Builder {
     private final ObservabilityConfig config;
-    private final NovaLogger logger;
+    private final LitheLogger logger;
     private MetricsRecorder metrics;
 
-    private Builder(ObservabilityConfig config, NovaLoggerFactory loggerFactory) {
+    private Builder(ObservabilityConfig config, LitheLoggerFactory loggerFactory) {
       this.config = Objects.requireNonNull(config, "config");
       Objects.requireNonNull(loggerFactory, "loggerFactory");
       this.logger = loggerFactory.getLogger(ObservabilityMiddleware.class.getName());

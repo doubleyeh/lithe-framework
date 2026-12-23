@@ -13,7 +13,7 @@ import net.bytebuddy.matcher.ElementMatchers;
 /** Creates ByteBuddy subclasses used as lazy to-one entity proxies. */
 final class LazyProxyFactory {
 
-  private static final String FIELD_NAME = "__novaLazyState";
+  private static final String FIELD_NAME = "__litheLazyState";
   private static final Map<Class<?>, Class<?>> PROXY_TYPES = new ConcurrentHashMap<>();
 
   private LazyProxyFactory() {}

@@ -13,7 +13,7 @@ class MultipartParserTest {
 
   @Test
   void parsesFieldsAndFiles() {
-    String boundary = "----nova-boundary";
+    String boundary = "----lithe-boundary";
     String body =
         "--"
             + boundary

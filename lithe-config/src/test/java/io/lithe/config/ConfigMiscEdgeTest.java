@@ -41,7 +41,7 @@ class ConfigMiscEdgeTest {
     try {
       Thread.currentThread().setContextClassLoader(failing);
       assertThrows(
-          NovaConfigException.class, () -> ConfigSources.classpathProperties("broken.properties"));
+          LitheConfigException.class, () -> ConfigSources.classpathProperties("broken.properties"));
     } finally {
       Thread.currentThread().setContextClassLoader(original);
     }
@@ -79,7 +79,7 @@ class ConfigMiscEdgeTest {
     assertEquals("v", boundValue.value());
 
     assertThrows(
-        NovaConfigException.class,
+        LitheConfigException.class,
         () ->
             ConfigTypeConverter.convert(
                 new GenericArrayType() {
@@ -90,7 +90,7 @@ class ConfigMiscEdgeTest {
                 "k",
                 "v"));
     assertThrows(
-        NovaConfigException.class,
+        LitheConfigException.class,
         () -> ConfigTypeConverter.convert(Duration.class, "k", "999999999999999999999999s"));
     assertEquals("'v'", ConfigTypeConverter.display(null, "v"));
     assertFalse(SensitiveKeys.isSensitive(null));

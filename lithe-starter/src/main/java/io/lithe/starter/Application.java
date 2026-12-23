@@ -5,7 +5,7 @@ import io.lithe.core.ApplicationContext;
 import io.lithe.core.ApplicationState;
 import java.time.Duration;
 
-/** Public handle for a built NOVA application. */
+/** Public handle for a built LITHE application. */
 public interface Application {
 
   /** Starts the application and blocks until RUNNING or failure. */

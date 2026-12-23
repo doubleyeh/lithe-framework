@@ -102,12 +102,12 @@ class StarterIntegrationTest {
           client.send(
               HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + app.port() + "/users"))
                   .header("Content-Type", "application/json")
-                  .POST(HttpRequest.BodyPublishers.ofString("{\"id\":7,\"name\":\"nova\"}"))
+                  .POST(HttpRequest.BodyPublishers.ofString("{\"id\":7,\"name\":\"lithe\"}"))
                   .build(),
               HttpResponse.BodyHandlers.ofString());
       assertEquals(200, post.statusCode());
       assertTrue(post.body().contains("\"id\":7"));
-      assertTrue(post.body().contains("\"name\":\"nova\""));
+      assertTrue(post.body().contains("\"name\":\"lithe\""));
     } finally {
       app.stop();
     }
@@ -374,7 +374,7 @@ class StarterIntegrationTest {
     ApplicationBuilder builder =
         Lithe.create().httpServerConfig(config(1024)).get("/a", (req, res) -> {});
     assertThrows(
-        io.lithe.router.NovaRouterException.class,
+        io.lithe.router.LitheRouterException.class,
         () -> builder.get("/a", (req, res) -> {}).build());
   }
 }

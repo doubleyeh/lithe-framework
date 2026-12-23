@@ -16,8 +16,8 @@ final class MultipartParser {
     }
     String boundary = boundary(contentType);
     if (boundary == null) {
-      throw new NovaWebException(
-          NovaWebException.Reason.INVALID_PARAMETER, "multipart boundary is missing");
+      throw new LitheWebException(
+          LitheWebException.Reason.INVALID_PARAMETER, "multipart boundary is missing");
     }
     String raw = new String(body, StandardCharsets.ISO_8859_1);
     String delimiter = "--" + boundary;
@@ -73,8 +73,8 @@ final class MultipartParser {
       }
     }
     if (name == null) {
-      throw new NovaWebException(
-          NovaWebException.Reason.INVALID_PARAMETER, "multipart part has no name");
+      throw new LitheWebException(
+          LitheWebException.Reason.INVALID_PARAMETER, "multipart part has no name");
     }
     final String partName = name;
     final String partFilename = filename;

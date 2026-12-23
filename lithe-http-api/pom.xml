@@ -6,10 +6,10 @@
   <parent>
     <groupId>io.github.doubleyeh.lithe</groupId>
     <artifactId>lithe-framework</artifactId>
-    <version>0.1.2</version>
+    <version>0.1.3</version>
   </parent>
   <artifactId>lithe-http-api</artifactId>
-  <name>NOVA HTTP API</name>
+  <name>LITHE HTTP API</name>
   <dependencies>
     <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-common</artifactId></dependency>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter-api</artifactId><scope>test</scope></dependency>

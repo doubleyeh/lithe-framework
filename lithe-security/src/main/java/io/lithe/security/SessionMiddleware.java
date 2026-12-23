@@ -77,7 +77,7 @@ public final class SessionMiddleware implements Middleware {
   public static final class Builder {
     private final SessionRepository repository;
     private Duration ttl = Duration.ofMinutes(30);
-    private String cookieName = "NOVA_SESSION";
+    private String cookieName = "LITHE_SESSION";
     private boolean secureCookie;
 
     private Builder(SessionRepository repository) {

@@ -1,7 +1,7 @@
 package io.lithe.security;
 
 import io.lithe.json.JsonCodec;
-import io.lithe.json.NovaJsonException;
+import io.lithe.json.LitheJsonException;
 import io.lithe.json.TypeRef;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
@@ -15,7 +15,7 @@ import java.util.Objects;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
-/** HS256 JWT service using JDK HMAC-SHA256 and the NOVA JSON SPI. */
+/** HS256 JWT service using JDK HMAC-SHA256 and the LITHE JSON SPI. */
 public final class HmacJwtService implements JwtService {
 
   private static final Base64.Encoder BASE64_URL_ENCODER = Base64.getUrlEncoder().withoutPadding();
@@ -49,8 +49,8 @@ public final class HmacJwtService implements JwtService {
     for (Map.Entry<String, Object> entry : claims.entrySet()) {
       String key = Objects.requireNonNull(entry.getKey(), "claim key");
       if (key.equals("iss") || key.equals("sub") || key.equals("iat") || key.equals("exp")) {
-        throw new NovaSecurityException(
-            NovaSecurityException.Reason.INVALID_CONFIGURATION, "reserved claim key: " + key);
+        throw new LitheSecurityException(
+            LitheSecurityException.Reason.INVALID_CONFIGURATION, "reserved claim key: " + key);
       }
       payload.put(key, entry.getValue());
     }
@@ -62,9 +62,9 @@ public final class HmacJwtService implements JwtService {
     String payloadPart;
     try {
       payloadPart = encode(codec.encode(payload));
-    } catch (NovaJsonException ex) {
-      throw new NovaSecurityException(
-          NovaSecurityException.Reason.INVALID_CONFIGURATION, "failed to encode JWT payload", ex);
+    } catch (LitheJsonException ex) {
+      throw new LitheSecurityException(
+          LitheSecurityException.Reason.INVALID_CONFIGURATION, "failed to encode JWT payload", ex);
     }
     String signingInput = headerPart + "." + payloadPart;
     String signaturePart = encode(sign(signingInput));
@@ -89,8 +89,8 @@ public final class HmacJwtService implements JwtService {
     String signingInput = parts[0] + "." + parts[1];
     byte[] expectedSignature = sign(signingInput);
     if (!MessageDigest.isEqual(expectedSignature, providedSignature)) {
-      throw new NovaSecurityException(
-          NovaSecurityException.Reason.INVALID_SIGNATURE, "JWT signature is invalid");
+      throw new LitheSecurityException(
+          LitheSecurityException.Reason.INVALID_SIGNATURE, "JWT signature is invalid");
     }
     try {
       byte[] headerBytes = BASE64_URL_DECODER.decode(parts[0]);
@@ -109,8 +109,8 @@ public final class HmacJwtService implements JwtService {
       long expiresAt = longClaim(payload, "exp");
       Instant now = clock.instant();
       if (expiresAt <= now.getEpochSecond()) {
-        throw new NovaSecurityException(
-            NovaSecurityException.Reason.TOKEN_EXPIRED, "JWT token has expired");
+        throw new LitheSecurityException(
+            LitheSecurityException.Reason.TOKEN_EXPIRED, "JWT token has expired");
       }
       Map<String, Object> extra = new LinkedHashMap<>();
       for (Map.Entry<String, Object> entry : payload.entrySet()) {
@@ -125,9 +125,9 @@ public final class HmacJwtService implements JwtService {
           Instant.ofEpochSecond(issuedAt),
           Instant.ofEpochSecond(expiresAt),
           extra);
-    } catch (NovaSecurityException ex) {
+    } catch (LitheSecurityException ex) {
       throw ex;
-    } catch (IllegalArgumentException | NovaJsonException ex) {
+    } catch (IllegalArgumentException | LitheJsonException ex) {
       throw invalidToken("JWT token is invalid");
     }
   }
@@ -139,7 +139,7 @@ public final class HmacJwtService implements JwtService {
         throw invalidToken("JWT JSON payload is missing");
       }
       return result;
-    } catch (NovaJsonException ex) {
+    } catch (LitheJsonException ex) {
       throw invalidToken("JWT JSON payload is invalid");
     }
   }
@@ -166,8 +166,8 @@ public final class HmacJwtService implements JwtService {
       mac.init(new SecretKeySpec(config.secretBytes(), "HmacSHA256"));
       return mac.doFinal(signingInput.getBytes(StandardCharsets.UTF_8));
     } catch (GeneralSecurityException ex) {
-      throw new NovaSecurityException(
-          NovaSecurityException.Reason.INVALID_CONFIGURATION, "HMAC-SHA256 is not available", ex);
+      throw new LitheSecurityException(
+          LitheSecurityException.Reason.INVALID_CONFIGURATION, "HMAC-SHA256 is not available", ex);
     }
   }
 
@@ -175,7 +175,7 @@ public final class HmacJwtService implements JwtService {
     return BASE64_URL_ENCODER.encodeToString(bytes);
   }
 
-  private static NovaSecurityException invalidToken(String message) {
-    return new NovaSecurityException(NovaSecurityException.Reason.INVALID_TOKEN, message);
+  private static LitheSecurityException invalidToken(String message) {
+    return new LitheSecurityException(LitheSecurityException.Reason.INVALID_TOKEN, message);
   }
 }

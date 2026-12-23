@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import io.lithe.observability.logging.NovaLogger;
+import io.lithe.observability.logging.LitheLogger;
 import io.lithe.observability.logging.Slf4jLoggerFactory;
 import org.junit.jupiter.api.Test;
 
@@ -13,7 +13,7 @@ class Slf4jLoggerFactoryTest {
   @Test
   void bridgesAllLevelsWithoutSlf4jBinding() {
     Slf4jLoggerFactory factory = Slf4jLoggerFactory.INSTANCE;
-    NovaLogger logger = factory.getLogger("io.lithe.test.slf4j");
+    LitheLogger logger = factory.getLogger("io.lithe.test.slf4j");
     assertNotNull(logger);
     RuntimeException cause = new RuntimeException("boom");
     assertDoesNotThrow(

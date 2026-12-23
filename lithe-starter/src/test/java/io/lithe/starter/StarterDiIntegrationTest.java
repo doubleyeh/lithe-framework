@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.lithe.di.BeanDefinition;
-import io.lithe.di.NovaBeanException;
+import io.lithe.di.LitheBeanException;
 import io.lithe.http.HttpServerConfig;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -58,12 +58,12 @@ class StarterDiIntegrationTest {
           HttpClient.newHttpClient()
               .send(
                   HttpRequest.newBuilder(
-                          URI.create("http://127.0.0.1:" + app.port() + "/greet?name=nova"))
+                          URI.create("http://127.0.0.1:" + app.port() + "/greet?name=lithe"))
                       .GET()
                       .build(),
                   HttpResponse.BodyHandlers.ofString());
       assertEquals(200, response.statusCode());
-      assertEquals("hello nova", response.body());
+      assertEquals("hello lithe", response.body());
       assertEquals(List.of("init"), events);
       Object bean = app.context().beanFactory().getBean(GreetingService.class);
       assertTrue(bean instanceof GreetingService);
@@ -71,11 +71,11 @@ class StarterDiIntegrationTest {
       app.stop();
     }
     assertEquals(List.of("init", "destroy"), events);
-    NovaBeanException stopped =
+    LitheBeanException stopped =
         assertThrows(
-            NovaBeanException.class,
+            LitheBeanException.class,
             () -> app.context().beanFactory().getBean(GreetingService.class));
-    assertEquals(NovaBeanException.Reason.CONTAINER_STOPPED, stopped.reason());
+    assertEquals(LitheBeanException.Reason.CONTAINER_STOPPED, stopped.reason());
   }
 
   static class BrokenBean {
@@ -97,7 +97,7 @@ class StarterDiIntegrationTest {
             .bean(BeanDefinition.builder(BrokenBean.class).build())
             .get("/", (req, res) -> res.text("ok"))
             .build();
-    assertThrows(io.lithe.core.NovaLifecycleException.class, app::start);
+    assertThrows(io.lithe.core.LitheLifecycleException.class, app::start);
     assertEquals(io.lithe.core.ApplicationState.FAILED, app.state());
     assertThrows(IllegalStateException.class, app::port);
   }

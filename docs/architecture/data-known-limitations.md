@@ -1,4 +1,4 @@
-# NOVA Data v2.0 Known Limitations
+# LITHE Data v2.0 Known Limitations
 
 - Lazy proxies are bytecode subclasses; direct field reads inside the same package can bypass
   interception. Access lazy associations through getters or public methods.

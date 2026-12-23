@@ -176,10 +176,10 @@ class StarterAotIntegrationTest {
     CompileResult result = compile(List.of(service, dto, controller), tempDir.resolve("ok"));
     assertTrue(result.success(), result.diagnostics().toString());
     Path classes = result.classes();
-    assertTrue(Files.exists(classes.resolve("META-INF/nova/aot/beans.index")));
-    assertTrue(Files.exists(classes.resolve("META-INF/nova/aot/routes.index")));
+    assertTrue(Files.exists(classes.resolve("META-INF/lithe/aot/beans.index")));
+    assertTrue(Files.exists(classes.resolve("META-INF/lithe/aot/routes.index")));
     Path reflectConfig =
-        classes.resolve("META-INF/native-image/io.lithe/nova-aot/reflect-config.json");
+        classes.resolve("META-INF/native-image/io.lithe/lithe-aot/reflect-config.json");
     assertTrue(Files.exists(reflectConfig));
     String reflectJson = Files.readString(reflectConfig);
     assertTrue(reflectJson.contains("com.example.aot.GreetingService"));
@@ -200,13 +200,13 @@ class StarterAotIntegrationTest {
         HttpResponse<String> hello =
             client.send(
                 HttpRequest.newBuilder(
-                        URI.create("http://127.0.0.1:" + port + "/api/hello/nova?punct=!"))
+                        URI.create("http://127.0.0.1:" + port + "/api/hello/lithe?punct=!"))
                     .header("X-Tag", "tag")
                     .GET()
                     .build(),
                 HttpResponse.BodyHandlers.ofString());
         assertEquals(200, hello.statusCode());
-        assertTrue(hello.body().contains("\"message\":\"hello nova!\""));
+        assertTrue(hello.body().contains("\"message\":\"hello lithe!\""));
         assertTrue(hello.body().contains("\"tag\":\"tag\""));
 
         HttpResponse<String> number =

@@ -14,8 +14,8 @@ final class ConfigBinder {
     Objects.requireNonNull(config, "config");
     Objects.requireNonNull(recordType, "recordType");
     if (!recordType.isRecord()) {
-      throw new NovaConfigException(
-          NovaConfigException.Reason.INVALID_DEFINITION,
+      throw new LitheConfigException(
+          LitheConfigException.Reason.INVALID_DEFINITION,
           null,
           "configuration binding requires a Java record type: " + recordType.getName());
     }
@@ -36,14 +36,14 @@ final class ConfigBinder {
     } catch (InvocationTargetException ex) {
       Throwable cause = ex.getTargetException() == null ? ex : ex.getTargetException();
       String path = normalizedPrefix.isEmpty() ? recordType.getSimpleName() : normalizedPrefix;
-      throw new NovaConfigException(
-          NovaConfigException.Reason.INVALID_VALUE,
+      throw new LitheConfigException(
+          LitheConfigException.Reason.INVALID_VALUE,
           normalizedPrefix.isEmpty() ? null : normalizedPrefix,
           "configuration validation failed for '" + path + "': " + cause.getMessage(),
           cause);
     } catch (ReflectiveOperationException ex) {
-      throw new NovaConfigException(
-          NovaConfigException.Reason.INVALID_DEFINITION,
+      throw new LitheConfigException(
+          LitheConfigException.Reason.INVALID_DEFINITION,
           null,
           "cannot bind configuration record " + recordType.getName(),
           ex);
@@ -79,8 +79,8 @@ final class ConfigBinder {
     } else if (property != null && !property.required()) {
       value = defaultValue(type, key);
     } else {
-      throw new NovaConfigException(
-          NovaConfigException.Reason.MISSING_REQUIRED,
+      throw new LitheConfigException(
+          LitheConfigException.Reason.MISSING_REQUIRED,
           key,
           "missing required configuration key '" + key + "'");
     }
@@ -93,8 +93,8 @@ final class ConfigBinder {
       if (!clazz.isPrimitive()) {
         return null;
       }
-      throw new NovaConfigException(
-          NovaConfigException.Reason.MISSING_REQUIRED,
+      throw new LitheConfigException(
+          LitheConfigException.Reason.MISSING_REQUIRED,
           key,
           "missing required primitive configuration key '" + key + "'");
     }
@@ -105,8 +105,8 @@ final class ConfigBinder {
     if (min != null) {
       long actual = numeric(key, value, min);
       if (actual < min.value()) {
-        throw new NovaConfigException(
-            NovaConfigException.Reason.INVALID_VALUE,
+        throw new LitheConfigException(
+            LitheConfigException.Reason.INVALID_VALUE,
             key,
             "configuration '" + key + "' value " + actual + " must be >= " + min.value());
       }
@@ -114,22 +114,22 @@ final class ConfigBinder {
     if (max != null) {
       long actual = numeric(key, value, max);
       if (actual > max.value()) {
-        throw new NovaConfigException(
-            NovaConfigException.Reason.INVALID_VALUE,
+        throw new LitheConfigException(
+            LitheConfigException.Reason.INVALID_VALUE,
             key,
             "configuration '" + key + "' value " + actual + " must be <= " + max.value());
       }
     }
     if (notBlank != null) {
       if (!(value instanceof String text)) {
-        throw new NovaConfigException(
-            NovaConfigException.Reason.INVALID_DEFINITION,
+        throw new LitheConfigException(
+            LitheConfigException.Reason.INVALID_DEFINITION,
             key,
             "@NotBlank requires a String configuration at '" + key + "'");
       }
       if (text.isBlank()) {
-        throw new NovaConfigException(
-            NovaConfigException.Reason.INVALID_VALUE,
+        throw new LitheConfigException(
+            LitheConfigException.Reason.INVALID_VALUE,
             key,
             "configuration '" + key + "' must not be blank");
       }
@@ -140,8 +140,8 @@ final class ConfigBinder {
     if (value instanceof Number number) {
       return number.longValue();
     }
-    throw new NovaConfigException(
-        NovaConfigException.Reason.INVALID_DEFINITION,
+    throw new LitheConfigException(
+        LitheConfigException.Reason.INVALID_DEFINITION,
         key,
         "@Min/@Max require a numeric configuration at '" + key + "'");
   }

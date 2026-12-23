@@ -17,7 +17,7 @@ mvn install -DskipTests    # 安装快照到本地仓库
 
 ```java
 import io.lithe.common.HttpMethod;
-import io.lithe.starter.Nova;
+import io.lithe.starter.Lithe;
 
 public class Main {
   public static void main(String[] args) {
@@ -55,7 +55,7 @@ public class UserService {
 }
 ```
 
-`lithe-aot-processor` 在编译期生成 `UserService_NovaTxProxy` 与 `UserService_NovaBeanDefinition`；通过 `AotRegistry.load()` 装配即可生效。`dataSource` 用于多 `DataAccess` bean 场景，省略时按唯一 `DataAccess` 解析。
+`lithe-aot-processor` 在编译期生成 `UserService_LitheTxProxy` 与 `UserService_LitheBeanDefinition`；通过 `AotRegistry.load()` 装配即可生效。`dataSource` 用于多 `DataAccess` bean 场景，省略时按唯一 `DataAccess` 解析。
 
 ### 管理端点与中间件
 
@@ -75,7 +75,7 @@ app.use(RequestLimitMiddleware.builder()
 ### 数据访问与 ORM
 
 ```java
-NovaData data = NovaData.create(
+LitheData data = LitheData.create(
     MySqlDataSources.create(jdbcUrl, user, password));
 EntityManagerFactory emf = EntityManagerFactory.builder(data.dataAccess(), MySqlDialect.INSTANCE)
     .loadGeneratedMetadata(Main.class.getClassLoader())
@@ -83,7 +83,7 @@ EntityManagerFactory emf = EntityManagerFactory.builder(data.dataAccess(), MySql
 
 emf.inTransaction(em -> {
   User user = new User();
-  user.name = "nova";
+  user.name = "lithe";
   em.persist(user);
   return null;
 });
@@ -129,9 +129,9 @@ emf.inTransaction(em -> {
 
 LITHE Framework 是一个全新的 Java Web Framework，目标是成为 Spring Boot 的独立替代方案。
 
-NOVA 不以兼容 Spring 为目标，不复制 Spring 的历史架构，也不依赖 Spring 的核心实现。
+LITHE 不以兼容 Spring 为目标，不复制 Spring 的历史架构，也不依赖 Spring 的核心实现。
 
-NOVA 要建立自己的编程模型、运行时架构和开发者体验。
+LITHE 要建立自己的编程模型、运行时架构和开发者体验。
 
 目标是：
 
@@ -187,7 +187,7 @@ NOVA 要建立自己的编程模型、运行时架构和开发者体验。
 
 ## 1.3 Explicit Non-goals
 
-NOVA 不做以下事情：
+LITHE 不做以下事情：
 
 - 不兼容 Spring API。
 - 不以 Spring 注解作为设计基础。
@@ -234,7 +234,7 @@ NOVA 不做以下事情：
 
 ## 3.1 Layered Architecture
 
-NOVA 采用分层、模块化架构。
+LITHE 采用分层、模块化架构。
 
 主要分为：
 
@@ -255,7 +255,7 @@ NOVA 采用分层、模块化架构。
 
 职责：
 
-- NovaException
+- LitheException
 - 基础错误码
 - HttpMethod（Router 与 HTTP API 共用的 HTTP 方法类型）
 - 通用不可变类型
@@ -263,7 +263,7 @@ NOVA 采用分层、模块化架构。
 
 限制：
 
-- 不依赖其他 NOVA 模块。
+- 不依赖其他 LITHE 模块。
 - 不包含 Web、HTTP、DI 等具体业务实现（HttpMethod 属于共享基础类型，不包含行为实现）。
 - 禁止演变成巨型工具类集合。
 
@@ -345,8 +345,8 @@ JDK HTTP Server 适配器。
 
 - 实现 lithe-http-api。
 - 使用 JDK HttpServer。
-- 将底层请求映射为 NOVA 请求模型。
-- 将 NOVA 响应映射为底层响应。
+- 将底层请求映射为 LITHE 请求模型。
+- 将 LITHE 响应映射为底层响应。
 - 管理底层 Server 和执行器资源。
 
 限制：
@@ -378,12 +378,12 @@ Jackson 适配器。
 职责：
 
 - 实现 lithe-json。
-- 将 NOVA JSON 操作映射到 Jackson。
+- 将 LITHE JSON 操作映射到 Jackson。
 - 管理 Jackson 特定配置。
 
 限制：
 
-- Jackson API 不得进入 NOVA 公共 API。
+- Jackson API 不得进入 LITHE 公共 API。
 
 ### lithe-web
 
@@ -490,7 +490,7 @@ lithe-starter
 
 # 5. Public API and Internal Implementation
 
-NOVA 必须区分公共 API 和内部实现。
+LITHE 必须区分公共 API 和内部实现。
 
 ## 5.1 Public API
 
@@ -614,7 +614,7 @@ NOVA 必须区分公共 API 和内部实现。
 
 # 7. Router Architecture
 
-Router 是 NOVA 的核心基础设施之一。
+Router 是 LITHE 的核心基础设施之一。
 
 ## 7.1 Design Boundary
 
@@ -686,7 +686,7 @@ METHOD_NOT_ALLOWED 必须包含允许的方法集合，用于生成 Allow Header
 
 非法路径不进入普通 MatchResult：
 
-- Router 在路径语法和编码校验失败时抛出明确的 NovaRouterException（错误类型 INVALID_PATH）。
+- Router 在路径语法和编码校验失败时抛出明确的 LitheRouterException（错误类型 INVALID_PATH）。
 - 由 Web 层统一映射为 HTTP 400。
 - 即使路径不存在，只要编码或语法非法，也返回 400，而不是 404。
 
@@ -853,7 +853,7 @@ HTTP Runtime 必须与 Web 编程模型解耦。
 
 ## 8.1 Core Principle
 
-NOVA 定义自己的 HTTP 请求和响应模型。
+LITHE 定义自己的 HTTP 请求和响应模型。
 
 底层实现可以是：
 
@@ -1048,7 +1048,7 @@ Phase 1 不实现完整请求级 Deadline、业务线程强制中断、多级并
 
 # 9. Web Programming Model
 
-NOVA 必须拥有自己的 Web 编程模型。
+LITHE 必须拥有自己的 Web 编程模型。
 
 不能只是把底层 HTTP API 包装成另一层名称。
 
@@ -1236,7 +1236,7 @@ Phase 1 支持完整字节编解码。
 
 # 11. Dependency Injection — Future Phase
 
-DI 是 NOVA 未来的核心能力之一，但不属于 Phase 1 必须实现范围。
+DI 是 LITHE 未来的核心能力之一，但不属于 Phase 1 必须实现范围。
 
 Phase 1 不应构建半成品 DI。
 
@@ -1372,16 +1372,16 @@ Phase 1 不读取配置文件、环境变量和系统属性。
 
 # 13. Error Model
 
-lithe-common 定义基础 NovaException。
+lithe-common 定义基础 LitheException。
 
 各模块定义自己的异常子类型。
 
 例如：
 
-- NovaRouterException
-- NovaHttpException
-- NovaJsonException
-- NovaWebException
+- LitheRouterException
+- LitheHttpException
+- LitheJsonException
+- LitheWebException
 
 错误状态映射由 Web 层集中负责。
 
@@ -1397,7 +1397,7 @@ lithe-common 定义基础 NovaException。
 
 # 14. Context Propagation
 
-Phase 1 不创建独立 nova-context 模块。
+Phase 1 不创建独立 lithe-context 模块。
 
 如果确实需要请求上下文传播，应先放在 lithe-web 或 lithe-http-api 中有明确边界的位置。
 
@@ -1475,7 +1475,7 @@ BOM 不应继承一个会导致父子循环导入的根 POM。
 
 必须验证：
 
-1. lithe-common 不依赖其他 NOVA 模块。
+1. lithe-common 不依赖其他 LITHE 模块。
 2. lithe-router 不依赖 lithe-web。
 3. lithe-router 不依赖 HTTP Runtime。
 4. lithe-http-api 不依赖具体 HTTP 实现。
@@ -1570,7 +1570,7 @@ BOM 不应继承一个会导致父子循环导入的根 POM。
 - p95。
 - p99。
 
-不得用单次简单测试宣称 NOVA 性能优于 Spring Boot。
+不得用单次简单测试宣称 LITHE 性能优于 Spring Boot。
 
 性能比较必须确保测试条件一致。
 
@@ -1680,7 +1680,7 @@ docs/
 
 - Maven 根工程。
 - 独立 BOM（lithe-bom）。
-- 最小 lithe-common（NovaException、HttpMethod 及对应单元测试）。
+- 最小 lithe-common（LitheException、HttpMethod 及对应单元测试）。
 - Java 21 编译配置。
 - Maven Enforcer。
 - JUnit 5。
@@ -1710,7 +1710,7 @@ Phase 0 只创建上述模块，不允许创建没有实际用途的空模块或
 
 ### 1. lithe-common
 
-- NovaException。
+- LitheException。
 - 基础异常约定。
 
 ### 2. lithe-router
@@ -1932,10 +1932,10 @@ DeepSeek 作为主要实现执行者，必须遵守以下规则。
 
 # 25. Final Architecture Rules
 
-以下是 NOVA 当前不可擅自修改的核心决策摘要。
+以下是 LITHE 当前不可擅自修改的核心决策摘要。
 
 1. Java 21 LTS 是最低基线。
-2. NOVA 不兼容 Spring。
+2. LITHE 不兼容 Spring。
 3. 阻塞式 API + Virtual Threads 是默认编程模型。
 4. Router 是纯匹配内核。
 5. Router 在启动阶段构建并冻结。
@@ -1962,8 +1962,8 @@ DeepSeek 作为主要实现执行者，必须遵守以下规则。
 26. Provider 延迟依赖可以打破依赖图环。
 27. Singleton 默认预实例化，Lazy 显式。
 28. 关闭顺序遵循真实资源依赖。
-29. nova-context 第一阶段不独立建模块。
-30. lithe-common 定义基础 NovaException。
+29. lithe-context 第一阶段不独立建模块。
+30. lithe-common 定义基础 LitheException。
 31. 每个模块定义自己的异常子类型。
 32. 公共 API 和内部实现严格分离。
 33. ADR 记录重大决策。
@@ -1975,7 +1975,7 @@ DeepSeek 作为主要实现执行者，必须遵守以下规则。
 39. HttpHandler 定义在 lithe-http-api，lithe-web 提供桥接实现；HTTP Runtime 不认识 Web Handler、Middleware 与 Web Context。
 40. HttpMethod 定义在 lithe-common，由 lithe-router 与 lithe-http-api 共用。
 41. HTTP 关闭采用 stopAccepting → awaitDrained → close 三阶段，并提供 abort 强制终止；执行器归 HTTP Adapter 所有并在 close() 中释放。
-42. Router 路径语法和编码校验失败抛出 NovaRouterException（INVALID_PATH），由 Web 映射为 400；校验顺序为 路径校验 → 路径匹配 → Method 匹配。
+42. Router 路径语法和编码校验失败抛出 LitheRouterException（INVALID_PATH），由 Web 映射为 400；校验顺序为 路径校验 → 路径匹配 → Method 匹配。
 43. 路由优先级按段从左到右比较，首个不同段静态优先；同 Method 同结构冲突；不依赖注册顺序。
 44. Phase 1 不实现请求级 Deadline、业务线程强制中断、多级并发限流与自适应排队；只保留请求体大小限制与基础关闭超时。
 45. Phase 1 只支持显式不可变程序化配置，不读取配置文件、环境变量和系统属性，禁止模块内部隐式读取。
@@ -2046,8 +2046,8 @@ DeepSeek 作为主要实现执行者，必须遵守以下规则。
 
 最终交付必须是一套内部一致、可实现、可测试、可维护的 LITHE Framework 架构方案。
 
-**NOVA 的目标不是重新包装现有 Java Web 技术，而是建立一套长期稳定、真正属于自己的 Java Web Foundation。**
-## NOVA Data v2.0 Guides
+**LITHE 的目标不是重新包装现有 Java Web 技术，而是建立一套长期稳定、真正属于自己的 Java Web Foundation。**
+## LITHE Data v2.0 Guides
 
 - [Behavior guide](docs/architecture/data-behavior-guide.md)
 - [Known limitations](docs/architecture/data-known-limitations.md)

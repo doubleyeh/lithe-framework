@@ -14,7 +14,7 @@ public interface ApplicationLifecycle {
   void register(LifecycleParticipant participant);
 
   /** Starts the application and blocks until RUNNING or failure. */
-  void start() throws NovaLifecycleException;
+  void start() throws LitheLifecycleException;
 
   /** Stops using the configured default timeout. */
   void stop();

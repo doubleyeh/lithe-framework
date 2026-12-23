@@ -8,8 +8,8 @@ public interface JwtService {
   /**
    * Issues a signed token for the subject with additional claims under the configured issuer/TTL.
    */
-  String issue(String subject, Map<String, Object> claims) throws NovaSecurityException;
+  String issue(String subject, Map<String, Object> claims) throws LitheSecurityException;
 
   /** Verifies token signature, issuer and expiry and returns immutable claims. */
-  JwtClaims verify(String token) throws NovaSecurityException;
+  JwtClaims verify(String token) throws LitheSecurityException;
 }
