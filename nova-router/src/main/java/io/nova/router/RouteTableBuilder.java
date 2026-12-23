@@ -67,7 +67,7 @@ public final class RouteTableBuilder {
       compiled.add(route);
     }
 
-    Router router = new LinearRouter(List.copyOf(compiled));
+    Router router = new TreeRouter(List.copyOf(compiled));
     built = true;
     return router;
   }

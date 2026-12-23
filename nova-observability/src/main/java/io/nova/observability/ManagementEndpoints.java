@@ -11,8 +11,8 @@ import java.util.function.Supplier;
 /**
  * Ready-to-register HTTP management endpoints for health checks and metrics.
  *
- * <p>Default paths: {@code /health} (JSON), {@code /metrics} (JSON), {@code
- * /metrics/prometheus} (Prometheus text). Register with the application builder via {@code
+ * <p>Default paths: {@code /health} (JSON), {@code /metrics} (JSON), {@code /metrics/prometheus}
+ * (Prometheus text). Register with the application builder via {@code
  * endpoints.handlers().forEach(app::get)}.
  */
 public final class ManagementEndpoints {
@@ -52,12 +52,14 @@ public final class ManagementEndpoints {
       response.status(up ? 200 : 503);
       response.header("Content-Type", "application/json; charset=UTF-8");
       response.header("Cache-Control", "no-store");
-      StringBuilder json = new StringBuilder("{\"status\":\"")
-          .append(up ? "UP" : "DOWN")
-          .append('"');
+      StringBuilder json =
+          new StringBuilder("{\"status\":\"").append(up ? "UP" : "DOWN").append('"');
       if (current != null) {
-        json.append(",\"state\":\"").append(current.state().name()).append('"')
-            .append(",\"uptimeSeconds\":").append(current.uptime().getSeconds());
+        json.append(",\"state\":\"")
+            .append(current.state().name())
+            .append('"')
+            .append(",\"uptimeSeconds\":")
+            .append(current.uptime().getSeconds());
       }
       response.text(json.append('}').toString());
     };
@@ -80,25 +82,27 @@ public final class ManagementEndpoints {
       response.status(200);
       response.header("Content-Type", "text/plain; version=0.0.4; charset=UTF-8");
       response.header("Cache-Control", "no-store");
-      response.bytes(PrometheusMetricsFormatter.format(snapshot()).getBytes(StandardCharsets.UTF_8));
+      response.bytes(
+          PrometheusMetricsFormatter.format(snapshot()).getBytes(StandardCharsets.UTF_8));
     };
   }
 
   private MetricsSnapshot snapshot() {
     return metrics == null
-        ? new MetricsSnapshot(0, Map.of(), Map.of(), java.time.Duration.ZERO,
-            java.time.Duration.ZERO)
+        ? new MetricsSnapshot(
+            0, Map.of(), Map.of(), java.time.Duration.ZERO, java.time.Duration.ZERO)
         : metrics.snapshot();
   }
 
   private static String toJson(MetricsSnapshot snapshot) {
-    StringBuilder json = new StringBuilder("{\"totalRequests\":")
-        .append(snapshot.totalRequests())
-        .append(",\"totalDurationMillis\":")
-        .append(snapshot.totalDuration().toMillis())
-        .append(",\"maxDurationMillis\":")
-        .append(snapshot.maxDuration().toMillis())
-        .append(",\"statusCounts\":{");
+    StringBuilder json =
+        new StringBuilder("{\"totalRequests\":")
+            .append(snapshot.totalRequests())
+            .append(",\"totalDurationMillis\":")
+            .append(snapshot.totalDuration().toMillis())
+            .append(",\"maxDurationMillis\":")
+            .append(snapshot.maxDuration().toMillis())
+            .append(",\"statusCounts\":{");
     appendMap(json, snapshot.statusCounts());
     json.append("},\"methodCounts\":{");
     appendMapString(json, snapshot.methodCounts());

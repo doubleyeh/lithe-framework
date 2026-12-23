@@ -183,6 +183,10 @@ public final class WebApplication implements HttpHandler {
       return switch (web.reason()) {
         case INVALID_QUERY, INVALID_BODY, INVALID_PARAMETER ->
             new ErrorMapping(400, NovaErrorCode.BAD_REQUEST, "Bad request");
+        case TOO_MANY_REQUESTS ->
+            new ErrorMapping(429, NovaErrorCode.TOO_MANY_REQUESTS, "Too many requests");
+        case REQUEST_TIMEOUT ->
+            new ErrorMapping(504, NovaErrorCode.REQUEST_TIMEOUT, "Request timeout");
         default -> new ErrorMapping(500, NovaErrorCode.INTERNAL_ERROR, "Internal server error");
       };
     }

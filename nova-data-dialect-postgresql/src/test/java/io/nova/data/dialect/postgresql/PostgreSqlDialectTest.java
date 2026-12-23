@@ -17,8 +17,7 @@ class PostgreSqlDialectTest {
     assertEquals("\"users\"", dialect.quoteIdentifier("users"));
     assertThrows(IllegalArgumentException.class, () -> dialect.quoteIdentifier("bad name"));
     assertThrows(IllegalArgumentException.class, () -> dialect.quoteIdentifier("a;drop"));
-    assertEquals("SELECT * FROM t LIMIT 10 OFFSET 5",
-        dialect.paginate("SELECT * FROM t;", 10, 5));
+    assertEquals("SELECT * FROM t LIMIT 10 OFFSET 5", dialect.paginate("SELECT * FROM t;", 10, 5));
     assertThrows(IllegalArgumentException.class, () -> dialect.paginate(" ", 1, 0));
     assertThrows(IllegalArgumentException.class, () -> dialect.paginate("SELECT 1", -1, 0));
   }
@@ -29,8 +28,8 @@ class PostgreSqlDialectTest {
     assertEquals("FOR UPDATE", dialect.forUpdateClause());
     assertEquals("FOR SHARE", dialect.forShareClause());
     assertTrue(dialect.capabilities().returningClause());
-    assertTrue(dialect.capabilities().supportedIsolations()
-        .contains(TransactionIsolation.SERIALIZABLE));
+    assertTrue(
+        dialect.capabilities().supportedIsolations().contains(TransactionIsolation.SERIALIZABLE));
   }
 
   @Test

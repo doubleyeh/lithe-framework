@@ -1,4 +1,115 @@
 # NOVA Framework
+
+> Java 21 + 编译期优先的轻量 Web/ORM 框架，零 Spring 依赖。下方是快速上手与当前功能状态；其后为完整架构规范。
+
+## 快速上手
+
+### 依赖与构建
+
+```bash
+mvn verify                 # 全量测试 + Spotless 格式检查 + 依赖分析
+mvn install -DskipTests    # 安装快照到本地仓库
+```
+
+在应用中引入 `io.nova:nova-starter:0.1.0-SNAPSHOT`（BOM：`io.nova:nova-bom`）。
+
+### 最小 HTTP 应用
+
+```java
+import io.nova.common.HttpMethod;
+import io.nova.starter.Nova;
+
+public class Main {
+  public static void main(String[] args) {
+    Nova.create()
+        .get("/hello", (req, res) -> res.text("hello nova"))
+        .get("/echo", (req, res) -> res.json(java.util.Map.of("path", req.path())))
+        .start();
+  }
+}
+```
+
+### 流式响应（SSE / 文件下载）
+
+```java
+app.get("/events", (req, res) -> {
+  res.header("Cache-Control", "no-cache");
+  try (StreamingResponse stream = res.stream("text/event-stream")) {
+    for (int i = 0; i < 10; i++) {
+      stream.text("data: " + i + "\n\n");
+    }
+  }
+});
+```
+
+### 编译期 AOT Bean 与声明式事务
+
+```java
+@Component
+public class UserService {
+  @Transactional(propagation = TransactionPropagation.REQUIRED)
+  public void save(User user) { /* ... */ }
+
+  @Transactional(dataSource = "audit", readOnly = true)
+  public long countAudit() { /* ... */ }
+}
+```
+
+`nova-aot-processor` 在编译期生成 `UserService_NovaTxProxy` 与 `UserService_NovaBeanDefinition`；通过 `AotRegistry.load()` 装配即可生效。`dataSource` 用于多 `DataAccess` bean 场景，省略时按唯一 `DataAccess` 解析。
+
+### 管理端点与中间件
+
+```java
+InMemoryMetrics metrics = new InMemoryMetrics();
+ManagementEndpoints.builder(metrics, () -> runtimeStatusTracker.status())
+    .build()
+    .handlers()
+    .forEach(app::get); // /health、/metrics (JSON)、/metrics/prometheus (Prometheus 文本)
+
+app.use(RequestLimitMiddleware.builder()
+    .maxConcurrentRequests(64)
+    .timeout(Duration.ofSeconds(5))
+    .build()); // 超限 429，超时 504
+```
+
+### 数据访问与 ORM
+
+```java
+NovaData data = NovaData.create(
+    MySqlDataSources.create(jdbcUrl, user, password));
+EntityManagerFactory emf = EntityManagerFactory.builder(data.dataAccess(), MySqlDialect.INSTANCE)
+    .loadGeneratedMetadata(Main.class.getClassLoader())
+    .build();
+
+emf.inTransaction(em -> {
+  User user = new User();
+  user.name = "nova";
+  em.persist(user);
+  return null;
+});
+```
+
+`emf.inTransaction` 与 `@Transactional` 代理共享事务绑定的 `EntityManager` / `PersistenceContext`（Identity Map）。PostgreSQL 用户可使用 `nova-data-dialect-postgresql` 的 `PostgreSqlDialect` 启用 `GenerationType.SEQUENCE`。
+
+## 当前功能状态
+
+| 领域 | 状态 | 关键模块 |
+| --- | --- | --- |
+| HTTP 1.1 / 虚拟线程 / staged shutdown | 已实现 | `nova-http-api`、`nova-http-jdk` |
+| 流式响应（chunked / SSE / 下载） | 已实现 | `HttpResponse`、`ResponseContext.stream` |
+| 路由（segment trie、路径参数、405/HEAD/OPTIONS） | 已实现 | `nova-router` (`TreeRouter`) |
+| Web 中间件、异常处理、JSON、Multipart | 已实现 | `nova-web`、`nova-json-jackson` |
+| AOT 编译期 Bean / 路由 / 事务代理 | 已实现 | `nova-aot`、`nova-aot-processor` |
+| IOC、配置、YAML、编译期校验 | 已实现 | `nova-di`、`nova-config*`、`nova-validation*` |
+| JDBC、事务传播（含 NESTED savepoint）、连接池 | 已实现 | `nova-data-jdbc`、`nova-data-pool` |
+| ORM（Identity Map、脏检查、级联、懒加载、二级缓存、SEQUENCE、joinFetch）、仓储、DTO Mapper | 已实现 | `nova-data-orm`、`nova-data-query`、`nova-data-repository`、`nova-data-processor` |
+| MySQL / PostgreSQL 方言 | 已实现 | `nova-data-dialect-mysql`、`nova-data-dialect-postgresql` |
+| 可观测性（requestId、日志、指标、/health、/metrics、Prometheus、SLF4J 桥接） | 已实现 | `nova-observability` |
+| 韧性（请求超时、并发限制、泄漏检测、空闲驱逐） | 已实现 | `nova-web`、`nova-data-pool` |
+| Netty / HTTP2 / WebSocket / TLS / Native Image 构建验证 | 未实现 | — |
+
+---
+
 ## Master Architecture Specification
 ### Version 1.0 — Architecture Baseline
 
@@ -730,15 +841,9 @@ Allow Header 包含可用方法以及隐含的 HEAD、OPTIONS。
 
 ## 7.8 Router Implementation Strategy
 
-Phase 1 使用 LinearRouter。
+当前使用 `TreeRouter`（segment trie）：共享静态前缀，仅沿请求路径逐段匹配，静态子节点优先于变量子节点；匹配优先级、HEAD 回退 GET、自动 OPTIONS 与 405 Allow 集合与公共契约保持一致。
 
-但公共接口必须允许未来替换为：
-
-- Radix Tree Router。
-- Trie Router。
-- 其他更高效的匹配算法。
-
-替换算法不能改变 RouteDefinition、MatchResult、PathParams 等公共契约。
+公共 `Router` 接口允许未来替换为 Radix Tree 或其他更高效的匹配算法，且不能改变 `RouteDefinition`、`MatchResult`、`PathParams` 等公共契约。`LinearRouter` 保留作为参考实现与差分测试对照。
 
 ---
 

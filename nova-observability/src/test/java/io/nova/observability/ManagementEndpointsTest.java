@@ -75,21 +75,26 @@ class ManagementEndpointsTest {
   @Test
   void healthReflectsRuntimeState() throws Exception {
     InMemoryMetrics metrics = new InMemoryMetrics();
-    RuntimeStatus down = new RuntimeStatus(ApplicationState.NEW, java.time.Instant.EPOCH, Duration.ZERO);
+    RuntimeStatus down =
+        new RuntimeStatus(ApplicationState.NEW, java.time.Instant.EPOCH, Duration.ZERO);
     ManagementEndpoints endpoints = ManagementEndpoints.builder(metrics, () -> down).build();
     FakeResponse downResponse = new FakeResponse();
     endpoints.health().handle(null, downResponse);
     assertEquals(503, downResponse.status);
-    assertTrue(downResponse.body.toString().contains("\"status\":\"DOWN\""), downResponse.body.toString());
+    assertTrue(
+        downResponse.body.toString().contains("\"status\":\"DOWN\""), downResponse.body.toString());
 
     RuntimeStatus up =
-        new RuntimeStatus(ApplicationState.RUNNING, java.time.Instant.EPOCH, Duration.ofSeconds(42));
+        new RuntimeStatus(
+            ApplicationState.RUNNING, java.time.Instant.EPOCH, Duration.ofSeconds(42));
     ManagementEndpoints upEndpoints = ManagementEndpoints.builder(metrics, () -> up).build();
     FakeResponse upResponse = new FakeResponse();
     upEndpoints.health().handle(null, upResponse);
     assertEquals(200, upResponse.status);
-    assertTrue(upResponse.body.toString().contains("\"status\":\"UP\""), upResponse.body.toString());
-    assertTrue(upResponse.body.toString().contains("\"uptimeSeconds\":42"), upResponse.body.toString());
+    assertTrue(
+        upResponse.body.toString().contains("\"status\":\"UP\""), upResponse.body.toString());
+    assertTrue(
+        upResponse.body.toString().contains("\"uptimeSeconds\":42"), upResponse.body.toString());
     assertEquals("application/json; charset=UTF-8", upResponse.headers.get("Content-Type"));
   }
 

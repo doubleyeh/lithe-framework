@@ -15,7 +15,9 @@ public class NovaWebException extends NovaException {
     INVALID_BODY,
     INVALID_PARAMETER,
     INVALID_RESPONSE_STATE,
-    SERIALIZATION_FAILED
+    SERIALIZATION_FAILED,
+    TOO_MANY_REQUESTS,
+    REQUEST_TIMEOUT
   }
 
   private final Reason reason;

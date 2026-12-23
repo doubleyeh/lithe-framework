@@ -20,6 +20,8 @@ class NovaExceptionTest {
   void exposesStableErrorCodes() {
     assertEquals("NOT_FOUND", NovaErrorCode.NOT_FOUND.code());
     assertEquals("PAYLOAD_TOO_LARGE", NovaErrorCode.PAYLOAD_TOO_LARGE.code());
-    assertEquals(5, NovaErrorCode.values().length);
+    assertEquals("TOO_MANY_REQUESTS", NovaErrorCode.TOO_MANY_REQUESTS.code());
+    assertEquals("REQUEST_TIMEOUT", NovaErrorCode.REQUEST_TIMEOUT.code());
+    assertEquals(7, NovaErrorCode.values().length);
   }
 }
