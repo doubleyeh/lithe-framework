@@ -17,4 +17,4 @@
 - The optional connection pool provides validation, timeout, rollback/reset on return, and stats,
   but does not implement connection leak detection or background eviction.
 - JMH results are short local single-machine measurements recorded in
-  `benchmarks/nova-data-jmh/RESULTS.md`; they are not production capacity guarantees.
+  `benchmarks/lithe-data-jmh/RESULTS.md`; they are not production capacity guarantees.

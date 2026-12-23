@@ -27,7 +27,7 @@ class ApplicationBuilderEdgeTest {
   @Test
   void registersAllHttpMethodsAndBeans() throws Exception {
     Application app =
-        Nova.create()
+        Lithe.create()
             .httpServerConfig(cfg())
             .jsonCodec(new JacksonJsonCodec(io.nova.json.JsonConfig.builder().build()))
             .httpServerProvider(new io.nova.http.jdk.JdkHttpServerProvider())
@@ -68,19 +68,20 @@ class ApplicationBuilderEdgeTest {
 
   @Test
   void rejectsDuplicateRouteIdsAndNullOptions() {
-    ApplicationBuilder builder = Nova.create();
+    ApplicationBuilder builder = Lithe.create();
     RouteDefinition def = new RouteDefinition(HttpMethod.GET, "/x", "same");
     builder.route(def, (req, res) -> {});
     assertThrows(IllegalArgumentException.class, () -> builder.route(def, (req, res) -> {}));
-    assertThrows(NullPointerException.class, () -> Nova.create().beans((BeanDefinition<?>[]) null));
-    assertThrows(NullPointerException.class, () -> Nova.create().httpServerProvider(null));
-    assertThrows(NullPointerException.class, () -> Nova.create().jsonCodec(null));
+    assertThrows(
+        NullPointerException.class, () -> Lithe.create().beans((BeanDefinition<?>[]) null));
+    assertThrows(NullPointerException.class, () -> Lithe.create().httpServerProvider(null));
+    assertThrows(NullPointerException.class, () -> Lithe.create().jsonCodec(null));
   }
 
   @Test
   void startConvenienceStartsAndStops() {
     Application app =
-        Nova.create().httpServerConfig(cfg()).get("/hello", (req, res) -> res.text("hi")).start();
+        Lithe.create().httpServerConfig(cfg()).get("/hello", (req, res) -> res.text("hi")).start();
     try {
       assertTrue(app.port() > 0);
     } finally {

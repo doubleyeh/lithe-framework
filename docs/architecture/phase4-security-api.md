@@ -4,7 +4,7 @@ Status: Implemented and verified.
 
 ## Module
 
-`nova-security` depends on `nova-common`, `nova-config`, `nova-web`.
+`lithe-security` depends on `lithe-common`, `lithe-config`, `lithe-web`.
 ArchUnit verifies it does not depend on core, DI, router, HTTP API, JSON, starter, Jackson, Netty or YAML.
 
 ## Public API (`io.nova.security`)
@@ -61,4 +61,4 @@ ArchUnit verifies it does not depend on core, DI, router, HTTP API, JSON, starte
 
 ### Middleware and security errors
 - Middleware catches `NovaSecurityException` from authenticator and authorization policy, mapping authentication failures to 401 and authorization failures to 403.
-- Security module may depend on the JSON SPI (`nova-json`) for JWT payload encoding, never on Jackson or other implementations.
+- Security module may depend on the JSON SPI (`lithe-json`) for JWT payload encoding, never on Jackson or other implementations.

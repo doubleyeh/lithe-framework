@@ -192,7 +192,7 @@ class StarterAotIntegrationTest {
       assertEquals(2, registry.beanDefinitions().size());
       assertEquals(1, registry.routeRegistrars().size());
 
-      Application app = Nova.create().httpServerConfig(serverConfig()).aot(registry).build();
+      Application app = Lithe.create().httpServerConfig(serverConfig()).aot(registry).build();
       app.start();
       try {
         int port = app.port();

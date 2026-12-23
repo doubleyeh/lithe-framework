@@ -49,7 +49,7 @@ class StarterSecurityExtensionsIntegrationTest {
             new JacksonJsonCodec(JsonConfig.builder().build()));
     String token = jwtService.issue("alice", Map.of("authorities", List.of("ROLE_USER")));
     Application app =
-        Nova.create()
+        Lithe.create()
             .httpServerConfig(config())
             .use(
                 SecurityMiddleware.builder(SecurityConfig.defaults())
@@ -106,7 +106,7 @@ class StarterSecurityExtensionsIntegrationTest {
   void persistsSessionAttributesAcrossCookieRequestsAndInvalidates() throws Exception {
     InMemorySessionRepository repository = new InMemorySessionRepository();
     Application app =
-        Nova.create()
+        Lithe.create()
             .httpServerConfig(config())
             .use(SessionMiddleware.builder(repository).ttl(Duration.ofMinutes(5)).build())
             .get(
@@ -179,7 +179,7 @@ class StarterSecurityExtensionsIntegrationTest {
   @Test
   void enforcesRateLimitAndReturnsRetryAfter() throws Exception {
     Application app =
-        Nova.create()
+        Lithe.create()
             .httpServerConfig(config())
             .use(RateLimitMiddleware.builder(new RateLimitConfig(2, Duration.ofMinutes(1))).build())
             .get("/ping", (req, res) -> res.text("pong"))

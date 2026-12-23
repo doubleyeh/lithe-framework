@@ -4,7 +4,7 @@ Status: Implemented and verified.
 
 ## Module
 
-`nova-config` depends only on `nova-common`.
+`lithe-config` depends only on `lithe-common`.
 
 ## Sources and precedence
 
@@ -18,7 +18,7 @@ Fixed priorities (higher wins), from `ConfigSourcePriority`:
 
 Custom sources use `ConfigSources.of(name, priority, Map)`. All built-in sources snapshot values at creation time.
 
-Only `nova-config` reads environment/system properties; other modules do not.
+Only `lithe-config` reads environment/system properties; other modules do not.
 
 ## Config API (`io.nova.config.Config`)
 
@@ -44,21 +44,21 @@ Conversion errors throw `NovaConfigException` with `Reason`, `key` and a message
 - `ApplicationBuilder.config(Config)` sets the application configuration; default is an empty config (no implicit reads).
 - `Application.config()` exposes it.
 - Config is registered as a singleton bean named `nova.config`, injectable as `Config` through DI.
-## YAML Adapter (`nova-config-yaml`)
+## YAML Adapter (`lithe-config-yaml`)
 
-- Depends on `nova-config` and SnakeYAML (safe constructor, no arbitrary type instantiation).
+- Depends on `lithe-config` and SnakeYAML (safe constructor, no arbitrary type instantiation).
 - `YamlConfigSources.file(Path)` / `file(Path, priority)` / `yaml(String)` / `of(name, priority, content)`.
 - Nested mappings flatten to dot-separated keys (`server.max-connections`); scalar lists flatten to comma-separated strings; multiple YAML documents are merged.
 - Missing files, invalid YAML, non-mapping roots and unsafe tags fail with `NovaConfigException(SOURCE_LOAD_FAILED)`.
 
-## Metadata Generation (`nova-config-processor`)
+## Metadata Generation (`lithe-config-processor`)
 
 - Annotation: `@ConfigObject(prefix = "...")` on a Java record.
 - Compile-time annotation processor generates `<RecordName>ConfigMetadata implements ConfigMetadata` in the same package with static `INSTANCE`.
 - Metadata contains type name, prefix and ordered `ConfigPropertyMetadata` entries: key, component name, type name, required, default value, min, max, notBlank.
 - Mirrors record binding rules: derived kebab-case keys, `@ConfigProperty`, `@Min`, `@Max`, `@NotBlank`; explicit property names are absolute.
 - Processor itself is registered via `META-INF/services/javax.annotation.processing.Processor`; non-record `@ConfigObject` types fail compilation.
-- `nova-config` and `nova-config-yaml` remain free of processor/SnakeYAML leakage from core modules.
+- `lithe-config` and `lithe-config-yaml` remain free of processor/SnakeYAML leakage from core modules.
 ## Integration Example (YAML + metadata + DI + HTTP)
 
 ```java
@@ -73,7 +73,7 @@ Config config = Config.builder()
     .addSource(ConfigSources.programmatic(Map.of("app.retries", "7")))
     .build();
 
-Application app = Nova.create()
+Application app = Lithe.create()
     .config(config)
     .httpServerConfig(HttpServerConfig.builder().host("127.0.0.1").port(0).build())
     .get("/settings", (req, res) ->
@@ -81,7 +81,7 @@ Application app = Nova.create()
     .build();
 ```
 
-Integration tests in `nova-starter` verify:
+Integration tests in `lithe-starter` verify:
 
 - YAML file values override defaults and are overridden by programmatic configuration.
 - `Config` is injectable into DI beans and bound records are returned over real HTTP.

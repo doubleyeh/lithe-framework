@@ -100,7 +100,7 @@ class StarterObservabilityIntegrationTest {
     ObservabilityConfig observability =
         ObservabilityConfig.builder().slowRequestThreshold(Duration.ofMillis(10)).build();
     Application app =
-        Nova.create()
+        Lithe.create()
             .httpServerConfig(serverConfig())
             .use(ObservabilityMiddleware.builder(observability, logs).metrics(metrics).build())
             .get("/ok", (req, res) -> res.text("ok"))

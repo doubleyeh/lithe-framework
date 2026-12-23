@@ -4,10 +4,10 @@ Status: Implemented and verified.
 
 ## Module boundary
 
-- `nova-di` depends only on `nova-common`.
-- `nova-core` depends on `nova-di`; `ApplicationContext` owns lifecycle orchestration and holds the `BeanFactory`.
-- `nova-starter` assembles bean definitions into the context before startup.
-- ArchUnit verifies `nova-di` does not depend on core, web, router, http, json, starter, Jackson or Netty.
+- `lithe-di` depends only on `lithe-common`.
+- `lithe-core` depends on `lithe-di`; `ApplicationContext` owns lifecycle orchestration and holds the `BeanFactory`.
+- `lithe-starter` assembles bean definitions into the context before startup.
+- ArchUnit verifies `lithe-di` does not depend on core, web, router, http, json, starter, Jackson or Netty.
 
 ## Public types (`io.nova.di`)
 

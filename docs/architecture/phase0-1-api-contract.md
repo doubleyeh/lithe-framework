@@ -6,7 +6,7 @@ Aligned with: README v1.0 + Architecture Rulings (README §25 items 38–51).
 ## 0. Global Conventions
 
 - `groupId`: `io.nova`
-- `version`: `0.1.0-SNAPSHOT` (managed through `nova-bom`)
+- `version`: `0.1.0-SNAPSHOT` (managed through `lithe-bom`)
 - Base packages: `io.nova.common`, `io.nova.router`, `io.nova.http`, `io.nova.http.jdk`, `io.nova.json`, `io.nova.json.jackson`, `io.nova.web`, `io.nova.core`, `io.nova.starter`.
 - Nullability: unless a method explicitly says "nullable", parameters and return values are non-null. Passing null where non-null is required throws `NullPointerException` (or documented exception).
 - Public API and internal implementation are separated; no JDK HttpServer, Netty, or Jackson type may appear in any public signature.
@@ -21,9 +21,9 @@ Aligned with: README v1.0 + Architecture Rulings (README §25 items 38–51).
 ### 1.1 Repository modules
 
 ```text
-pom.xml                 (aggregator + parent; imports nova-bom; pluginManagement/config)
-nova-bom/pom.xml        (standalone BOM, no parent; dependencyManagement + version properties)
-nova-common/            (minimal real module: NovaException, HttpMethod, obvious shared types)
+pom.xml                 (aggregator + parent; imports lithe-bom; pluginManagement/config)
+lithe-bom/pom.xml        (standalone BOM, no parent; dependencyManagement + version properties)
+lithe-common/            (minimal real module: NovaException, HttpMethod, obvious shared types)
 ```
 
 Phase 0 does not create any other Maven module.
@@ -31,24 +31,24 @@ Phase 0 does not create any other Maven module.
 ### 1.2 Build constraints
 
 - JDK 21 toolchain, `maven-compiler-plugin` release 21, UTF-8 source/report encoding.
-- `maven-enforcer-plugin`: require Java 21, require Maven 3.9+, dependency convergence, banned dependency rules (at least: no Spring, no external HTTP runtime, no Jackson outside `nova-json-jackson`).
-- `maven-surefire-plugin` runs JUnit 5 tests of `nova-common`.
+- `maven-enforcer-plugin`: require Java 21, require Maven 3.9+, dependency convergence, banned dependency rules (at least: no Spring, no external HTTP runtime, no Jackson outside `lithe-json-jackson`).
+- `maven-surefire-plugin` runs JUnit 5 tests of `lithe-common`.
 - ArchUnit is configured and executed in Phase 0 on the base package rules that are meaningful for the existing modules; module-boundary rules are added incrementally in Phase 1.
 - Code formatting plugin (Spotless + Google Java Format or equivalent) bound to verify.
 - CI runs `mvn clean verify`.
-- `nova-bom` manages JUnit 5, ArchUnit, Jackson, JUnit/plugin versions used by Phase 0/1; child modules never declare versions.
+- `lithe-bom` manages JUnit 5, ArchUnit, Jackson, JUnit/plugin versions used by Phase 0/1; child modules never declare versions.
 
 ### 1.3 Phase 0 acceptance API
 
-No public API beyond the `nova-common` types below. Phase 0 verifies:
-- BOM import works for `nova-common`;
+No public API beyond the `lithe-common` types below. Phase 0 verifies:
+- BOM import works for `lithe-common`;
 - Java/Maven enforcement rejects invalid setup;
 - architecture test infrastructure runs;
 - no dependency cycles.
 
 ---
 
-## 2. nova-common (`io.nova.common`)
+## 2. lithe-common (`io.nova.common`)
 
 ### 2.1 `HttpMethod`
 
@@ -88,7 +88,7 @@ Used by Web default error responses. Phase 1 mapping: `BAD_REQUEST` 400, `NOT_FO
 
 ---
 
-## 3. nova-router (`io.nova.router`)
+## 3. lithe-router (`io.nova.router`)
 
 ### 3.1 `RouteDefinition`
 
@@ -184,7 +184,7 @@ public class NovaRouterException extends NovaException {
 
 ---
 
-## 4. nova-http-api (`io.nova.http`)
+## 4. lithe-http-api (`io.nova.http`)
 
 ### 4.1 `HttpHandler`
 
@@ -329,7 +329,7 @@ public class NovaHttpException extends NovaException {
 
 ---
 
-## 5. nova-json (`io.nova.json`) and nova-json-jackson (`io.nova.json.jackson`)
+## 5. lithe-json (`io.nova.json`) and lithe-json-jackson (`io.nova.json.jackson`)
 
 ### 5.1 `TypeRef<T>`
 
@@ -390,7 +390,7 @@ public class NovaJsonException extends NovaException {
 
 ---
 
-## 6. nova-web (`io.nova.web`)
+## 6. lithe-web (`io.nova.web`)
 
 ### 6.1 `RequestContext`
 
@@ -531,7 +531,7 @@ public final class WebApplication implements HttpHandler {
 
 ---
 
-## 7. nova-http-jdk (`io.nova.http.jdk`)
+## 7. lithe-http-jdk (`io.nova.http.jdk`)
 
 - Public class `JdkHttpServerProvider implements HttpServerProvider`, public no-arg constructor.
 - Uses JDK `com.sun.net.httpserver.HttpServer` internally; no JDK HTTP types in public API.
@@ -540,7 +540,7 @@ public final class WebApplication implements HttpHandler {
 
 ---
 
-## 8. nova-core (`io.nova.core`)
+## 8. lithe-core (`io.nova.core`)
 
 ### 8.1 `ApplicationState`
 
@@ -604,7 +604,7 @@ public class NovaLifecycleException extends NovaException { ... }
 
 ---
 
-## 9. nova-starter (`io.nova.starter`)
+## 9. lithe-starter (`io.nova.starter`)
 
 ### 9.1 `Nova` (sole public entry)
 

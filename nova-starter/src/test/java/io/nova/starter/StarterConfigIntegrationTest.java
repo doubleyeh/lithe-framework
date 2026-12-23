@@ -38,7 +38,7 @@ class StarterConfigIntegrationTest {
             .build();
     AtomicReference<Application> ref = new AtomicReference<>();
     Application app =
-        Nova.create()
+        Lithe.create()
             .config(config)
             .httpServerConfig(
                 HttpServerConfig.builder()

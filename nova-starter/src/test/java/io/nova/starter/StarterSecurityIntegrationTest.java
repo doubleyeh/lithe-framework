@@ -66,7 +66,7 @@ class StarterSecurityIntegrationTest {
           return httpSecurityContext.isAuthenticated();
         };
     Application app =
-        Nova.create()
+        Lithe.create()
             .httpServerConfig(config())
             .use(
                 SecurityMiddleware.builder(securityConfig)
@@ -249,7 +249,7 @@ class StarterSecurityIntegrationTest {
             Optional.ofNullable(request.header("X-User"))
                 .map(name -> new Principal(name, Set.of("USER")));
     Application app =
-        Nova.create()
+        Lithe.create()
             .httpServerConfig(config())
             .use(
                 SecurityMiddleware.builder(securityConfig)

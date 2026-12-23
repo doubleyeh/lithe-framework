@@ -21,8 +21,8 @@ import io.nova.starter.Nova;
 
 public class Main {
   public static void main(String[] args) {
-    Nova.create()
-        .get("/hello", (req, res) -> res.text("hello nova"))
+    Lithe.create()
+        .get("/hello", (req, res) -> res.text("hello lithe"))
         .get("/echo", (req, res) -> res.json(java.util.Map.of("path", req.path())))
         .start();
   }
@@ -55,7 +55,7 @@ public class UserService {
 }
 ```
 
-`nova-aot-processor` 在编译期生成 `UserService_NovaTxProxy` 与 `UserService_NovaBeanDefinition`；通过 `AotRegistry.load()` 装配即可生效。`dataSource` 用于多 `DataAccess` bean 场景，省略时按唯一 `DataAccess` 解析。
+`lithe-aot-processor` 在编译期生成 `UserService_NovaTxProxy` 与 `UserService_NovaBeanDefinition`；通过 `AotRegistry.load()` 装配即可生效。`dataSource` 用于多 `DataAccess` bean 场景，省略时按唯一 `DataAccess` 解析。
 
 ### 管理端点与中间件
 
@@ -89,23 +89,23 @@ emf.inTransaction(em -> {
 });
 ```
 
-`emf.inTransaction` 与 `@Transactional` 代理共享事务绑定的 `EntityManager` / `PersistenceContext`（Identity Map）。PostgreSQL 用户可使用 `nova-data-dialect-postgresql` 的 `PostgreSqlDialect` 启用 `GenerationType.SEQUENCE`。
+`emf.inTransaction` 与 `@Transactional` 代理共享事务绑定的 `EntityManager` / `PersistenceContext`（Identity Map）。PostgreSQL 用户可使用 `lithe-data-dialect-postgresql` 的 `PostgreSqlDialect` 启用 `GenerationType.SEQUENCE`。
 
 ## 当前功能状态
 
 | 领域 | 状态 | 关键模块 |
 | --- | --- | --- |
-| HTTP 1.1 / 虚拟线程 / staged shutdown | 已实现 | `nova-http-api`、`nova-http-jdk` |
+| HTTP 1.1 / 虚拟线程 / staged shutdown | 已实现 | `lithe-http-api`、`lithe-http-jdk` |
 | 流式响应（chunked / SSE / 下载） | 已实现 | `HttpResponse`、`ResponseContext.stream` |
-| 路由（segment trie、路径参数、405/HEAD/OPTIONS） | 已实现 | `nova-router` (`TreeRouter`) |
-| Web 中间件、异常处理、JSON、Multipart | 已实现 | `nova-web`、`nova-json-jackson` |
-| AOT 编译期 Bean / 路由 / 事务代理 | 已实现 | `nova-aot`、`nova-aot-processor` |
-| IOC、配置、YAML、编译期校验 | 已实现 | `nova-di`、`nova-config*`、`nova-validation*` |
-| JDBC、事务传播（含 NESTED savepoint）、连接池 | 已实现 | `nova-data-jdbc`、`nova-data-pool` |
-| ORM（Identity Map、脏检查、级联、懒加载、二级缓存、SEQUENCE、joinFetch）、仓储、DTO Mapper | 已实现 | `nova-data-orm`、`nova-data-query`、`nova-data-repository`、`nova-data-processor` |
-| MySQL / PostgreSQL 方言 | 已实现 | `nova-data-dialect-mysql`、`nova-data-dialect-postgresql` |
-| 可观测性（requestId、日志、指标、/health、/metrics、Prometheus、SLF4J 桥接） | 已实现 | `nova-observability` |
-| 韧性（请求超时、并发限制、泄漏检测、空闲驱逐） | 已实现 | `nova-web`、`nova-data-pool` |
+| 路由（segment trie、路径参数、405/HEAD/OPTIONS） | 已实现 | `lithe-router` (`TreeRouter`) |
+| Web 中间件、异常处理、JSON、Multipart | 已实现 | `lithe-web`、`lithe-json-jackson` |
+| AOT 编译期 Bean / 路由 / 事务代理 | 已实现 | `lithe-aot`、`lithe-aot-processor` |
+| IOC、配置、YAML、编译期校验 | 已实现 | `lithe-di`、`lithe-config*`、`lithe-validation*` |
+| JDBC、事务传播（含 NESTED savepoint）、连接池 | 已实现 | `lithe-data-jdbc`、`lithe-data-pool` |
+| ORM（Identity Map、脏检查、级联、懒加载、二级缓存、SEQUENCE、joinFetch）、仓储、DTO Mapper | 已实现 | `lithe-data-orm`、`lithe-data-query`、`lithe-data-repository`、`lithe-data-processor` |
+| MySQL / PostgreSQL 方言 | 已实现 | `lithe-data-dialect-mysql`、`lithe-data-dialect-postgresql` |
+| 可观测性（requestId、日志、指标、/health、/metrics、Prometheus、SLF4J 桥接） | 已实现 | `lithe-observability` |
+| 韧性（请求超时、并发限制、泄漏检测、空闲驱逐） | 已实现 | `lithe-web`、`lithe-data-pool` |
 | Netty / HTTP2 / WebSocket / TLS / Native Image 构建验证 | 未实现 | — |
 
 ---
@@ -113,7 +113,7 @@ emf.inTransaction(em -> {
 ## Master Architecture Specification
 ### Version 1.0 — Architecture Baseline
 
-**Project:** NOVA Framework  
+**Project:** LITHE Framework  
 **Slogan:** Build a Better Java Web Foundation.  
 **Language:** Java  
 **Minimum JDK:** Java 21 LTS  
@@ -127,7 +127,7 @@ emf.inTransaction(em -> {
 
 ## 1.1 Mission
 
-NOVA Framework 是一个全新的 Java Web Framework，目标是成为 Spring Boot 的独立替代方案。
+LITHE Framework 是一个全新的 Java Web Framework，目标是成为 Spring Boot 的独立替代方案。
 
 NOVA 不以兼容 Spring 为目标，不复制 Spring 的历史架构，也不依赖 Spring 的核心实现。
 
@@ -249,7 +249,7 @@ NOVA 采用分层、模块化架构。
 
 ## 3.2 Module Responsibilities
 
-### nova-common
+### lithe-common
 
 基础公共模块。
 
@@ -267,7 +267,7 @@ NOVA 采用分层、模块化架构。
 - 不包含 Web、HTTP、DI 等具体业务实现（HttpMethod 属于共享基础类型，不包含行为实现）。
 - 禁止演变成巨型工具类集合。
 
-### nova-core
+### lithe-core
 
 框架核心编排模块。
 
@@ -281,15 +281,15 @@ NOVA 采用分层、模块化架构。
 
 限制：
 
-- 只依赖 nova-common（未来依赖 nova-di）。
-- 不依赖 nova-web、nova-router、nova-json、nova-http-api。
+- 只依赖 lithe-common（未来依赖 lithe-di）。
+- 不依赖 lithe-web、lithe-router、lithe-json、lithe-http-api。
 - 不依赖具体 HTTP Runtime 实现。
 - 不依赖具体 JSON 实现。
 - 不负责具体路由匹配算法。
-- 不提供公共应用入口（公共入口 Nova 由 nova-starter 提供）。
+- 不提供公共应用入口（公共入口 Lithe 由 lithe-starter 提供）。
 - 不承担 ORM、Security 等未来模块的实现。
 
-### nova-router
+### lithe-router
 
 独立路由匹配内核。
 
@@ -306,14 +306,14 @@ NOVA 采用分层、模块化架构。
 
 限制：
 
-- 仅依赖 nova-common。
-- 不依赖 nova-web。
+- 仅依赖 lithe-common。
+- 不依赖 lithe-web。
 - 不依赖 HTTP Runtime。
 - 不依赖 Handler。
 - 不依赖 ApplicationContext。
 - 不承担 HTTP 响应生成。
 
-### nova-http-api
+### lithe-http-api
 
 传输无关的 HTTP SPI。
 
@@ -337,13 +337,13 @@ NOVA 采用分层、模块化架构。
 - 不依赖 Web Handler。
 - 不暴露底层 Runtime 类型。
 
-### nova-http-jdk
+### lithe-http-jdk
 
 JDK HTTP Server 适配器。
 
 职责：
 
-- 实现 nova-http-api。
+- 实现 lithe-http-api。
 - 使用 JDK HttpServer。
 - 将底层请求映射为 NOVA 请求模型。
 - 将 NOVA 响应映射为底层响应。
@@ -352,9 +352,9 @@ JDK HTTP Server 适配器。
 限制：
 
 - 不能将 JDK HttpExchange 暴露到公共 API。
-- 不能让 nova-core 依赖本模块。
+- 不能让 lithe-core 依赖本模块。
 
-### nova-json
+### lithe-json
 
 JSON SPI。
 
@@ -371,13 +371,13 @@ JSON SPI。
 - 不暴露 Jackson 类型。
 - 不依赖具体 JSON 实现。
 
-### nova-json-jackson
+### lithe-json-jackson
 
 Jackson 适配器。
 
 职责：
 
-- 实现 nova-json。
+- 实现 lithe-json。
 - 将 NOVA JSON 操作映射到 Jackson。
 - 管理 Jackson 特定配置。
 
@@ -385,7 +385,7 @@ Jackson 适配器。
 
 - Jackson API 不得进入 NOVA 公共 API。
 
-### nova-web
+### lithe-web
 
 Web 编程模型。
 
@@ -406,13 +406,13 @@ Web 编程模型。
 - 不依赖具体 HTTP Runtime。
 - 不允许将 Runtime 特有类型泄漏到公共 API。
 
-### nova-starter
+### lithe-starter
 
 开箱即用的装配模块。
 
 职责：
 
-- 提供统一的公共应用入口 Nova。
+- 提供统一的公共应用入口 Lithe。
 - 提供 ApplicationBuilder。
 - 装配 Router、Web（Handler、Middleware、ExceptionHandler 绑定）、JSON 与 HTTP Runtime。
 - 提供 JDK HTTP Runtime 默认装配。
@@ -434,54 +434,54 @@ Web 编程模型。
 推荐关系：
 
 ```text
-nova-common
+lithe-common
     ↑
-    ├── nova-router
-    ├── nova-http-api
-    ├── nova-json
-    └── nova-core
+    ├── lithe-router
+    ├── lithe-http-api
+    ├── lithe-json
+    └── lithe-core
 
-nova-web
-    ├── nova-router
-    ├── nova-http-api
-    ├── nova-json
-    └── nova-common
+lithe-web
+    ├── lithe-router
+    ├── lithe-http-api
+    ├── lithe-json
+    └── lithe-common
 
-nova-http-jdk
-    └── nova-http-api
+lithe-http-jdk
+    └── lithe-http-api
 
-nova-json-jackson
-    └── nova-json
+lithe-json-jackson
+    └── lithe-json
 
-nova-starter
-    ├── nova-core
-    ├── nova-web
-    ├── nova-router
-    ├── nova-http-api
-    ├── nova-http-jdk
-    ├── nova-json
-    └── nova-json-jackson
+lithe-starter
+    ├── lithe-core
+    ├── lithe-web
+    ├── lithe-router
+    ├── lithe-http-api
+    ├── lithe-http-jdk
+    ├── lithe-json
+    └── lithe-json-jackson
 ```
 
 说明：
 
-- nova-router 只依赖 nova-common。
-- nova-http-api 只依赖 nova-common。
-- nova-json 只依赖 nova-common。
-- nova-core 只依赖 nova-common，未来集成 DI 时依赖 nova-di；不依赖 web、router、json、http-api。
-- HttpMethod 定义在 nova-common，由 nova-router 与 nova-http-api 共用，避免两者互相依赖。
-- nova-web 可以依赖 router、http-api、json、common。
-- nova-http-jdk 只实现 HTTP SPI。
-- nova-json-jackson 只实现 JSON SPI。
-- nova-starter 负责组合具体实现与公共入口 Nova。
+- lithe-router 只依赖 lithe-common。
+- lithe-http-api 只依赖 lithe-common。
+- lithe-json 只依赖 lithe-common。
+- lithe-core 只依赖 lithe-common，未来集成 DI 时依赖 lithe-di；不依赖 web、router、json、http-api。
+- HttpMethod 定义在 lithe-common，由 lithe-router 与 lithe-http-api 共用，避免两者互相依赖。
+- lithe-web 可以依赖 router、http-api、json、common。
+- lithe-http-jdk 只实现 HTTP SPI。
+- lithe-json-jackson 只实现 JSON SPI。
+- lithe-starter 负责组合具体实现与公共入口 Lithe。
 
 禁止：
 
-- nova-core 依赖 nova-http-jdk。
-- nova-core 依赖 nova-json-jackson。
-- nova-router 依赖 nova-web。
-- nova-http-api 依赖 nova-http-jdk。
-- nova-json 依赖 Jackson。
+- lithe-core 依赖 lithe-http-jdk。
+- lithe-core 依赖 lithe-json-jackson。
+- lithe-router 依赖 lithe-web。
+- lithe-http-api 依赖 lithe-http-jdk。
+- lithe-json 依赖 Jackson。
 - 模块之间循环依赖。
 
 实际创建模块时，必须检查依赖图。没有第一阶段实际需求的模块不应提前创建空模块。
@@ -618,7 +618,7 @@ Router 是 NOVA 的核心基础设施之一。
 
 ## 7.1 Design Boundary
 
-nova-router 是纯路由匹配内核。
+lithe-router 是纯路由匹配内核。
 
 它只负责：
 
@@ -873,7 +873,7 @@ Provider 负责创建 HTTP Server。
 HttpServerProvider.create(HttpServerConfig config, HttpHandler handler) -> HttpServer
 ```
 
-HttpHandler 定义在 nova-http-api，由 nova-web 提供桥接实现。HTTP Runtime 不认识 Handler、Middleware、Web Context。
+HttpHandler 定义在 lithe-http-api，由 lithe-web 提供桥接实现。HTTP Runtime 不认识 Handler、Middleware、Web Context。
 
 Provider 必须由应用装配显式提供。
 
@@ -1186,7 +1186,7 @@ JSON 必须独立于具体实现。
 
 ## 10.1 Core Contract
 
-nova-json 定义 JSON Provider。
+lithe-json 定义 JSON Provider。
 
 应支持：
 
@@ -1318,7 +1318,7 @@ STOPPED 或 FAILED 状态下调用 getBean 必须有明确失败行为。
 
 ## 11.7 Module Boundary
 
-未来 nova-di 只负责 DI。
+未来 lithe-di 只负责 DI。
 
 ApplicationContext 的生命周期编排由 core 负责。
 
@@ -1326,9 +1326,9 @@ ApplicationContext 持有 BeanFactory。
 
 业务代码不应为了获取依赖而到处传递 ApplicationContext。
 
-nova-di 依赖 nova-common。
+lithe-di 依赖 lithe-common。
 
-nova-core 依赖 nova-di。
+lithe-core 依赖 lithe-di。
 
 ---
 
@@ -1372,7 +1372,7 @@ Phase 1 不读取配置文件、环境变量和系统属性。
 
 # 13. Error Model
 
-nova-common 定义基础 NovaException。
+lithe-common 定义基础 NovaException。
 
 各模块定义自己的异常子类型。
 
@@ -1399,7 +1399,7 @@ nova-common 定义基础 NovaException。
 
 Phase 1 不创建独立 nova-context 模块。
 
-如果确实需要请求上下文传播，应先放在 nova-web 或 nova-http-api 中有明确边界的位置。
+如果确实需要请求上下文传播，应先放在 lithe-web 或 lithe-http-api 中有明确边界的位置。
 
 优先显式传递参数。
 
@@ -1431,14 +1431,14 @@ Java 21 Preview ScopedValue 不作为基础依赖。
 
 ## 15.2 BOM
 
-nova-bom 独立管理依赖版本。
+lithe-bom 独立管理依赖版本。
 
 BOM 不应继承一个会导致父子循环导入的根 POM。
 
 推荐：
 
 - 根 POM 负责聚合和父级插件配置。
-- nova-bom 独立管理 dependencyManagement。
+- lithe-bom 独立管理 dependencyManagement。
 - 根 POM 导入 BOM。
 - 子模块继承根 POM。
 
@@ -1475,13 +1475,13 @@ BOM 不应继承一个会导致父子循环导入的根 POM。
 
 必须验证：
 
-1. nova-common 不依赖其他 NOVA 模块。
-2. nova-router 不依赖 nova-web。
-3. nova-router 不依赖 HTTP Runtime。
-4. nova-http-api 不依赖具体 HTTP 实现。
-5. nova-json 不依赖 Jackson。
-6. nova-core 不依赖 nova-http-jdk。
-7. nova-core 不依赖 nova-json-jackson。
+1. lithe-common 不依赖其他 NOVA 模块。
+2. lithe-router 不依赖 lithe-web。
+3. lithe-router 不依赖 HTTP Runtime。
+4. lithe-http-api 不依赖具体 HTTP 实现。
+5. lithe-json 不依赖 Jackson。
+6. lithe-core 不依赖 lithe-http-jdk。
+7. lithe-core 不依赖 lithe-json-jackson。
 8. 模块间不存在循环依赖。
 9. 公共 API 不暴露底层实现类型。
 
@@ -1679,8 +1679,8 @@ docs/
 必须完成：
 
 - Maven 根工程。
-- 独立 BOM（nova-bom）。
-- 最小 nova-common（NovaException、HttpMethod 及对应单元测试）。
+- 独立 BOM（lithe-bom）。
+- 最小 lithe-common（NovaException、HttpMethod 及对应单元测试）。
 - Java 21 编译配置。
 - Maven Enforcer。
 - JUnit 5。
@@ -1708,12 +1708,12 @@ Phase 0 只创建上述模块，不允许创建没有实际用途的空模块或
 
 必须完成：
 
-### 1. nova-common
+### 1. lithe-common
 
 - NovaException。
 - 基础异常约定。
 
-### 2. nova-router
+### 2. lithe-router
 
 - RouteDefinition。
 - RouteTableBuilder。
@@ -1726,7 +1726,7 @@ Phase 0 只创建上述模块，不允许创建没有实际用途的空模块或
 - 路径语义。
 - HTTP Method 处理。
 
-### 3. nova-http-api
+### 3. lithe-http-api
 
 - HttpServerProvider。
 - HttpServer。
@@ -1738,7 +1738,7 @@ Phase 0 只创建上述模块，不允许创建没有实际用途的空模块或
 - 提交状态。
 - 优雅关闭契约。
 
-### 4. nova-http-jdk
+### 4. lithe-http-jdk
 
 - JDK HTTP Server Adapter。
 - Raw Request Target 保留。
@@ -1747,21 +1747,21 @@ Phase 0 只创建上述模块，不允许创建没有实际用途的空模块或
 - 端口 0。
 - 优雅关闭。
 
-### 5. nova-json
+### 5. lithe-json
 
 - JSON SPI。
 - Type 支持。
 - JSON 异常。
 - 输入限制。
 
-### 6. nova-json-jackson
+### 6. lithe-json-jackson
 
 - Jackson Adapter。
 - 序列化。
 - 反序列化。
 - 泛型类型测试。
 
-### 7. nova-web
+### 7. lithe-web
 
 - Handler。
 - RequestContext。
@@ -1771,7 +1771,7 @@ Phase 0 只创建上述模块，不允许创建没有实际用途的空模块或
 - Router 与 Handler 绑定。
 - HTTP 请求分发流程。
 
-### 8. nova-core
+### 8. lithe-core
 
 - 应用状态机（ApplicationState）。
 - 生命周期参与者与组件抽象（ApplicationComponent、LifecycleParticipant）。
@@ -1782,9 +1782,9 @@ Phase 0 只创建上述模块，不允许创建没有实际用途的空模块或
 
 Core 不依赖 Web、Router、JSON 与具体 HTTP Runtime。
 
-### 9. nova-starter
+### 9. lithe-starter
 
-- 统一公共入口 Nova 与 ApplicationBuilder。
+- 统一公共入口 Lithe 与 ApplicationBuilder。
 - Router 装配。
 - Web 装配（Handler、Middleware、ExceptionHandler、默认错误响应）。
 - 默认 JDK Runtime 装配。
@@ -1963,7 +1963,7 @@ DeepSeek 作为主要实现执行者，必须遵守以下规则。
 27. Singleton 默认预实例化，Lazy 显式。
 28. 关闭顺序遵循真实资源依赖。
 29. nova-context 第一阶段不独立建模块。
-30. nova-common 定义基础 NovaException。
+30. lithe-common 定义基础 NovaException。
 31. 每个模块定义自己的异常子类型。
 32. 公共 API 和内部实现严格分离。
 33. ADR 记录重大决策。
@@ -1971,15 +1971,15 @@ DeepSeek 作为主要实现执行者，必须遵守以下规则。
 35. Phase 0 不创建空模块。
 36. 不为未来功能过度设计。
 37. 不允许虚构实现或测试结果。
-38. Core 只管理状态机、生命周期参与者与资源清理；Starter 负责组件装配；公共入口 Nova 只存在于 nova-starter。
-39. HttpHandler 定义在 nova-http-api，nova-web 提供桥接实现；HTTP Runtime 不认识 Web Handler、Middleware 与 Web Context。
-40. HttpMethod 定义在 nova-common，由 nova-router 与 nova-http-api 共用。
+38. Core 只管理状态机、生命周期参与者与资源清理；Starter 负责组件装配；公共入口 Lithe 只存在于 lithe-starter。
+39. HttpHandler 定义在 lithe-http-api，lithe-web 提供桥接实现；HTTP Runtime 不认识 Web Handler、Middleware 与 Web Context。
+40. HttpMethod 定义在 lithe-common，由 lithe-router 与 lithe-http-api 共用。
 41. HTTP 关闭采用 stopAccepting → awaitDrained → close 三阶段，并提供 abort 强制终止；执行器归 HTTP Adapter 所有并在 close() 中释放。
 42. Router 路径语法和编码校验失败抛出 NovaRouterException（INVALID_PATH），由 Web 映射为 400；校验顺序为 路径校验 → 路径匹配 → Method 匹配。
 43. 路由优先级按段从左到右比较，首个不同段静态优先；同 Method 同结构冲突；不依赖注册顺序。
 44. Phase 1 不实现请求级 Deadline、业务线程强制中断、多级并发限流与自适应排队；只保留请求体大小限制与基础关闭超时。
 45. Phase 1 只支持显式不可变程序化配置，不读取配置文件、环境变量和系统属性，禁止模块内部隐式读取。
-46. Phase 0 只创建根工程、nova-bom、最小 nova-common 与基础构建测试约束，不创建其他空模块。
+46. Phase 0 只创建根工程、lithe-bom、最小 lithe-common 与基础构建测试约束，不创建其他空模块。
 47. 默认错误响应统一为 JSON {status, code, message}；Phase 1 状态映射为 400、404、405、413、500。
 48. 异常处理按最具体异常类型优先，同优先级按注册顺序；处理器自身异常由默认错误处理兜底；响应提交后不得二次响应。
 49. 自动 OPTIONS 返回 204 且 Allow 包含可用方法与隐含 HEAD、OPTIONS；显式 HEAD/OPTIONS 路由优先。
@@ -2044,12 +2044,12 @@ DeepSeek 作为主要实现执行者，必须遵守以下规则。
 - 不要修改已经冻结的架构决策。
 - 不要自行认定存在的设计问题可以直接改动。
 
-最终交付必须是一套内部一致、可实现、可测试、可维护的 NOVA Framework 架构方案。
+最终交付必须是一套内部一致、可实现、可测试、可维护的 LITHE Framework 架构方案。
 
 **NOVA 的目标不是重新包装现有 Java Web 技术，而是建立一套长期稳定、真正属于自己的 Java Web Foundation。**
 ## NOVA Data v2.0 Guides
 
 - [Behavior guide](docs/architecture/data-behavior-guide.md)
 - [Known limitations](docs/architecture/data-known-limitations.md)
-- [JMH benchmark results](benchmarks/nova-data-jmh/RESULTS.md)
+- [JMH benchmark results](benchmarks/lithe-data-jmh/RESULTS.md)
 

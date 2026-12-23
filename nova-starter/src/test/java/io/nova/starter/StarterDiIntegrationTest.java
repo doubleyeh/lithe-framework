@@ -30,7 +30,7 @@ class StarterDiIntegrationTest {
     List<String> events = new CopyOnWriteArrayList<>();
     AtomicReference<Application> ref = new AtomicReference<>();
     Application app =
-        Nova.create()
+        Lithe.create()
             .httpServerConfig(
                 HttpServerConfig.builder()
                     .host("127.0.0.1")
@@ -87,7 +87,7 @@ class StarterDiIntegrationTest {
   @Test
   void rollsBackHttpRuntimeWhenBeanInitializationFails() {
     Application app =
-        Nova.create()
+        Lithe.create()
             .httpServerConfig(
                 HttpServerConfig.builder()
                     .host("127.0.0.1")

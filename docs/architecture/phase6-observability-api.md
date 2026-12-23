@@ -4,7 +4,7 @@ Status: Implemented and verified.
 
 ## Module
 
-`nova-observability` depends on `nova-common`, `nova-config`, `nova-web`, `nova-core`.
+`lithe-observability` depends on `lithe-common`, `lithe-config`, `lithe-web`, `lithe-core`.
 ArchUnit verifies it does not depend on DI, router, HTTP API, JSON, security, JDBC, transaction, starter, Jackson, Netty, SnakeYAML or SLF4J.
 
 ## Logging SPI (`io.nova.observability.logging`)

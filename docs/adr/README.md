@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-Architecture decisions for NOVA Framework are recorded here in ADR format:
+Architecture decisions for LITHE Framework are recorded here in ADR format:
 
 - Title
 - Status

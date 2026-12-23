@@ -1,11 +1,17 @@
 package io.nova.starter;
 
-/** Sole public application entry point for NOVA Framework. */
+/**
+ * Deprecated alias for {@link Lithe}.
+ *
+ * @deprecated use {@link Lithe#create()} instead; kept temporarily for compatibility with the
+ *     published 0.1.0 artifact.
+ */
+@Deprecated
 public final class Nova {
 
   private Nova() {}
 
   public static ApplicationBuilder create() {
-    return new ApplicationBuilder();
+    return Lithe.create();
   }
 }

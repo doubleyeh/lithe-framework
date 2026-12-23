@@ -29,7 +29,7 @@ class NovaConfigTest {
   @Test
   void novaBuilderUsesAutoConfigWhenNoneSupplied() throws Exception {
     System.setProperty("demo.server-port", "0");
-    Application app = Nova.create().build();
+    Application app = Lithe.create().build();
     assertEquals("hello-from-base", app.config().get("app.greeting", ""));
   }
 }

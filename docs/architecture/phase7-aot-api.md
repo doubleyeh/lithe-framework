@@ -4,8 +4,8 @@ Status: Implemented and verified (no GraalVM Native Image installation required 
 
 ## Modules
 
-- `nova-aot`: runtime annotations and generated-code contracts; depends on common, DI, router, web.
-- `nova-aot-processor`: `javax.annotation.processing` processor; depends on nova-aot, DI, common.
+- `lithe-aot`: runtime annotations and generated-code contracts; depends on common, DI, router, web.
+- `lithe-aot-processor`: `javax.annotation.processing` processor; depends on lithe-aot, DI, common.
 
 ## Annotations (`io.nova.aot`)
 
@@ -39,7 +39,7 @@ For each `@RestController` with mapping methods:
 Indexes and native metadata written at compile time:
 - `META-INF/nova/aot/beans.index`
 - `META-INF/nova/aot/routes.index`
-- `META-INF/native-image/io.nova/nova-aot/reflect-config.json` for bean/controller and DTO types
+- `META-INF/native-image/io.nova/lithe-aot/reflect-config.json` for bean/controller and DTO types
 
 ## Runtime loading
 

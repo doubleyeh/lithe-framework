@@ -57,7 +57,7 @@ class StarterIntegrationTest {
   @Test
   void servesRoutesParamsQueryHeadersAndJson() throws Exception {
     Application app =
-        Nova.create()
+        Lithe.create()
             .httpServerConfig(config(1024 * 1024))
             .get(
                 "/users/{id}",
@@ -117,7 +117,7 @@ class StarterIntegrationTest {
   @Test
   void returnsDefaultErrorsAndMethodSemantics() throws Exception {
     Application app =
-        Nova.create()
+        Lithe.create()
             .httpServerConfig(config(1024))
             .get("/users/{id}", (req, res) -> res.json(Map.of("id", req.pathParam("id"))))
             .post("/echo", (req, res) -> res.json(req.jsonBody(Map.class)))
@@ -188,7 +188,7 @@ class StarterIntegrationTest {
   void runsMiddlewareInOrderAndRejectsDuplicateNext() throws Exception {
     List<String> events = new CopyOnWriteArrayList<>();
     ApplicationBuilder builder =
-        Nova.create()
+        Lithe.create()
             .httpServerConfig(config(1024))
             .use(
                 (req, res, next) -> {
@@ -240,7 +240,7 @@ class StarterIntegrationTest {
 
     List<String> duplicateEvents = new CopyOnWriteArrayList<>();
     Application doubleApp =
-        Nova.create()
+        Lithe.create()
             .httpServerConfig(config(1024))
             .use(
                 (req, res, next) -> {
@@ -274,7 +274,7 @@ class StarterIntegrationTest {
   @Test
   void customExceptionHandlersResolveMostSpecificAndFallback() throws Exception {
     Application app =
-        Nova.create()
+        Lithe.create()
             .httpServerConfig(config(1024))
             .exceptionHandler(
                 RuntimeException.class,
@@ -320,7 +320,7 @@ class StarterIntegrationTest {
     CountDownLatch entered = new CountDownLatch(1);
     CountDownLatch release = new CountDownLatch(1);
     Application app =
-        Nova.create()
+        Lithe.create()
             .httpServerConfig(config(1024))
             .get(
                 "/slow",
@@ -372,7 +372,7 @@ class StarterIntegrationTest {
   void rejectsInvalidConfigurationAndDuplicateRoutes() {
     assertThrows(IllegalArgumentException.class, () -> HttpServerConfig.builder().port(-1).build());
     ApplicationBuilder builder =
-        Nova.create().httpServerConfig(config(1024)).get("/a", (req, res) -> {});
+        Lithe.create().httpServerConfig(config(1024)).get("/a", (req, res) -> {});
     assertThrows(
         io.nova.router.NovaRouterException.class,
         () -> builder.get("/a", (req, res) -> {}).build());
