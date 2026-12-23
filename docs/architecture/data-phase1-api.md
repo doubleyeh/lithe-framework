@@ -6,28 +6,28 @@
 
 | 模块 | 包 | 职责 |
 | --- | --- | --- |
-| `lithe-data-api` | `io.nova.data` | 公共契约：`DataAccess`、`DataSession`、`DataTransaction`、`SqlOperations`、`ResultRow`、`RowMapper`、`TypeHandler`/`TypeHandlerRegistry`、`SqlParameter`、`GeneratedKeys`、`@Transactional`、`Transaction*`、`RetryPolicy`/`DataRetry`、异常体系 |
-| `lithe-data-jdbc` | `io.nova.data.jdbc` | JDBC 实现：`JdbcDataAccess`、`JdbcDataSession`、`JdbcSqlOperations`、`JdbcResultRow`、`JdbcParameterBinder`、`NamedSqlParser`、`ColumnResolver` |
-| `lithe-data-mapping` | `io.nova.data.mapping` | 严格 DTO 映射：`@Dto`、`@DtoColumn`、`DtoMappers`（record/bean/constructor）、`DtoMapperProvider`/`DtoMapperSupport` |
-| `lithe-data-dialect-api` | `io.nova.data.dialect` | `Dialect`、`DialectCapabilities` |
-| `lithe-data-dialect-mysql` | `io.nova.data.dialect.mysql` | `MySqlDialect`、`MySqlDataSources` |
-| `lithe-data-pool` | `io.nova.data.pool` | `NovaConnectionPool`、`PoolConfig`、`PoolStats` |
-| `lithe-data-query` | `io.nova.data.query` | `QueryBuilder`、`SqlQuery`、`PageRequest`、`PageResult` |
-| `lithe-data-orm` | `io.nova.data.orm` | `EntityManager`/`EntityManagerFactory`、`PersistenceContext`、`SimpleEntityManager`、`OrmQuery`/`SimpleOrmQuery`、二级缓存、延迟代理、注解与元数据 |
-| `lithe-data-repository` | `io.nova.data.repository` | `Repository`、`SimpleRepository`、`TransactionBoundRepository`、`Repositories` |
-| `lithe-data-processor` | `io.nova.data.processor` | 编译期 `EntityMetadataProcessor`、`DtoMapperProcessor` |
-| `lithe-data-starter` | `io.nova.data.starter` | `NovaData` 组装入口 |
+| `lithe-data-api` | `io.lithe.data` | 公共契约：`DataAccess`、`DataSession`、`DataTransaction`、`SqlOperations`、`ResultRow`、`RowMapper`、`TypeHandler`/`TypeHandlerRegistry`、`SqlParameter`、`GeneratedKeys`、`@Transactional`、`Transaction*`、`RetryPolicy`/`DataRetry`、异常体系 |
+| `lithe-data-jdbc` | `io.lithe.data.jdbc` | JDBC 实现：`JdbcDataAccess`、`JdbcDataSession`、`JdbcSqlOperations`、`JdbcResultRow`、`JdbcParameterBinder`、`NamedSqlParser`、`ColumnResolver` |
+| `lithe-data-mapping` | `io.lithe.data.mapping` | 严格 DTO 映射：`@Dto`、`@DtoColumn`、`DtoMappers`（record/bean/constructor）、`DtoMapperProvider`/`DtoMapperSupport` |
+| `lithe-data-dialect-api` | `io.lithe.data.dialect` | `Dialect`、`DialectCapabilities` |
+| `lithe-data-dialect-mysql` | `io.lithe.data.dialect.mysql` | `MySqlDialect`、`MySqlDataSources` |
+| `lithe-data-pool` | `io.lithe.data.pool` | `NovaConnectionPool`、`PoolConfig`、`PoolStats` |
+| `lithe-data-query` | `io.lithe.data.query` | `QueryBuilder`、`SqlQuery`、`PageRequest`、`PageResult` |
+| `lithe-data-orm` | `io.lithe.data.orm` | `EntityManager`/`EntityManagerFactory`、`PersistenceContext`、`SimpleEntityManager`、`OrmQuery`/`SimpleOrmQuery`、二级缓存、延迟代理、注解与元数据 |
+| `lithe-data-repository` | `io.lithe.data.repository` | `Repository`、`SimpleRepository`、`TransactionBoundRepository`、`Repositories` |
+| `lithe-data-processor` | `io.lithe.data.processor` | 编译期 `EntityMetadataProcessor`、`DtoMapperProcessor` |
+| `lithe-data-starter` | `io.lithe.data.starter` | `NovaData` 组装入口 |
 
 旧 Phase 5 模块 `nova-jdbc` / `nova-transaction` 已移除，事务 API 并入 `lithe-data-api`。
 
 ## 依赖方向（由 ArchUnit 守护）
 
-- `io.nova.data..` 不依赖 web / router / http / json / core / di / config / starter / Jackson / SnakeYAML / JDK HttpServer / Netty。
-- `io.nova.data` (api) 为最底层，不依赖 `jdbc` / `orm` / `query` / `mapping` / `repository` / `pool` / `dialect` / `starter` / `processor`。
-- `io.nova.data.jdbc..` 不依赖 `orm` / `query` / `repository` / `pool` / `starter` / `processor`。
-- `io.nova.data.orm..` 不依赖 `jdbc` / `repository` / `starter` / `processor`。
-- MySQL 驱动仅允许 `io.nova.data.dialect.mysql..` 使用。
-- `io.nova..` 各包之间无循环依赖。
+- `io.lithe.data..` 不依赖 web / router / http / json / core / di / config / starter / Jackson / SnakeYAML / JDK HttpServer / Netty。
+- `io.lithe.data` (api) 为最底层，不依赖 `jdbc` / `orm` / `query` / `mapping` / `repository` / `pool` / `dialect` / `starter` / `processor`。
+- `io.lithe.data.jdbc..` 不依赖 `orm` / `query` / `repository` / `pool` / `starter` / `processor`。
+- `io.lithe.data.orm..` 不依赖 `jdbc` / `repository` / `starter` / `processor`。
+- MySQL 驱动仅允许 `io.lithe.data.dialect.mysql..` 使用。
+- `io.lithe..` 各包之间无循环依赖。
 
 ## 事务与声明式事务
 

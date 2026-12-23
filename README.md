@@ -16,8 +16,8 @@ mvn install -DskipTests    # 安装快照到本地仓库
 ### 最小 HTTP 应用
 
 ```java
-import io.nova.common.HttpMethod;
-import io.nova.starter.Nova;
+import io.lithe.common.HttpMethod;
+import io.lithe.starter.Nova;
 
 public class Main {
   public static void main(String[] args) {

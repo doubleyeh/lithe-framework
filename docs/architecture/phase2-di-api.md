@@ -9,7 +9,7 @@ Status: Implemented and verified.
 - `lithe-starter` assembles bean definitions into the context before startup.
 - ArchUnit verifies `lithe-di` does not depend on core, web, router, http, json, starter, Jackson or Netty.
 
-## Public types (`io.nova.di`)
+## Public types (`io.lithe.di`)
 
 - `BeanDefinition<T>` + `Builder<T>`: bean class, exposed generic `Type`, name, qualifiers, scope, lazy, order, dependsOn, constructor selection, `BeanCreator<T>` factory, init/destroy callbacks.
 - `Scope`: `SINGLETON`, `PROTOTYPE`.

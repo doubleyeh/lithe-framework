@@ -20,7 +20,7 @@ Custom sources use `ConfigSources.of(name, priority, Map)`. All built-in sources
 
 Only `lithe-config` reads environment/system properties; other modules do not.
 
-## Config API (`io.nova.config.Config`)
+## Config API (`io.lithe.config.Config`)
 
 - `get(key)`, `contains(key)`, `getRequired(key)`
 - Typed access with defaults and required variants: `int`, `long`, `double`, `boolean`, `Duration`

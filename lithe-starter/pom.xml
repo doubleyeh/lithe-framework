@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>io.github.doubleyeh.lithe</groupId>
+    <artifactId>lithe-framework</artifactId>
+    <version>0.1.2</version>
+  </parent>
+  <artifactId>lithe-starter</artifactId>
+  <name>NOVA Starter</name>
+  <dependencies>
+    <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-common</artifactId></dependency>
+    <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-core</artifactId></dependency>
+    <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-di</artifactId></dependency>
+    <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-config</artifactId></dependency>
+    <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-config-yaml</artifactId></dependency>
+    <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-aot</artifactId></dependency>
+    <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-web</artifactId></dependency>
+    <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-router</artifactId></dependency>
+    <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-http-api</artifactId></dependency>
+    <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-http-jdk</artifactId></dependency>
+    <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-json</artifactId></dependency>
+    <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-json-jackson</artifactId></dependency>
+    <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter-api</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter-engine</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-data-api</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-data-jdbc</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-security</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-observability</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-aot-processor</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>io.github.doubleyeh.lithe</groupId><artifactId>lithe-config-processor</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>com.tngtech.archunit</groupId><artifactId>archunit</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>com.tngtech.archunit</groupId><artifactId>archunit-junit5-api</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>com.tngtech.archunit</groupId><artifactId>archunit-junit5-engine</artifactId><scope>test</scope></dependency>
+  </dependencies>
+</project>

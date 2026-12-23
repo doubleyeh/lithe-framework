@@ -7,7 +7,7 @@ Status: Implemented and verified.
 `lithe-observability` depends on `lithe-common`, `lithe-config`, `lithe-web`, `lithe-core`.
 ArchUnit verifies it does not depend on DI, router, HTTP API, JSON, security, JDBC, transaction, starter, Jackson, Netty, SnakeYAML or SLF4J.
 
-## Logging SPI (`io.nova.observability.logging`)
+## Logging SPI (`io.lithe.observability.logging`)
 
 - `NovaLogger`: debug/info/warn/error with optional Throwable; no concrete logging framework in API.
 - `NovaLoggerFactory`: `getLogger(String name)`.

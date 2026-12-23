@@ -7,7 +7,7 @@ Status: Implemented and verified.
 `lithe-security` depends on `lithe-common`, `lithe-config`, `lithe-web`.
 ArchUnit verifies it does not depend on core, DI, router, HTTP API, JSON, starter, Jackson, Netty or YAML.
 
-## Public API (`io.nova.security`)
+## Public API (`io.lithe.security`)
 
 - `Principal(String name, Set<String> authorities)`: immutable principal; `hasAuthority(String)`.
 - `SecurityContext`: immutable per-request context; `anonymous()`, `authenticated(Principal)`, `isAuthenticated()`, `principal()`, `name()`, `authorities()`, `hasAuthority(String)`.

@@ -5,9 +5,9 @@ Aligned with: README v1.0 + Architecture Rulings (README §25 items 38–51).
 
 ## 0. Global Conventions
 
-- `groupId`: `io.nova`
+- `groupId`: `io.lithe`
 - `version`: `0.1.0-SNAPSHOT` (managed through `lithe-bom`)
-- Base packages: `io.nova.common`, `io.nova.router`, `io.nova.http`, `io.nova.http.jdk`, `io.nova.json`, `io.nova.json.jackson`, `io.nova.web`, `io.nova.core`, `io.nova.starter`.
+- Base packages: `io.lithe.common`, `io.lithe.router`, `io.lithe.http`, `io.lithe.http.jdk`, `io.lithe.json`, `io.lithe.json.jackson`, `io.lithe.web`, `io.lithe.core`, `io.lithe.starter`.
 - Nullability: unless a method explicitly says "nullable", parameters and return values are non-null. Passing null where non-null is required throws `NullPointerException` (or documented exception).
 - Public API and internal implementation are separated; no JDK HttpServer, Netty, or Jackson type may appear in any public signature.
 - Reader/writer objects for a single request (`HttpRequest`, `HttpResponse`, `RequestContext`, `ResponseContext`, `StreamingResponse`, `Next`) are valid only during the current request handler invocation and are not thread-safe.
@@ -48,7 +48,7 @@ No public API beyond the `lithe-common` types below. Phase 0 verifies:
 
 ---
 
-## 2. lithe-common (`io.nova.common`)
+## 2. lithe-common (`io.lithe.common`)
 
 ### 2.1 `HttpMethod`
 
@@ -88,7 +88,7 @@ Used by Web default error responses. Phase 1 mapping: `BAD_REQUEST` 400, `NOT_FO
 
 ---
 
-## 3. lithe-router (`io.nova.router`)
+## 3. lithe-router (`io.lithe.router`)
 
 ### 3.1 `RouteDefinition`
 
@@ -184,7 +184,7 @@ public class NovaRouterException extends NovaException {
 
 ---
 
-## 4. lithe-http-api (`io.nova.http`)
+## 4. lithe-http-api (`io.lithe.http`)
 
 ### 4.1 `HttpHandler`
 
@@ -329,7 +329,7 @@ public class NovaHttpException extends NovaException {
 
 ---
 
-## 5. lithe-json (`io.nova.json`) and lithe-json-jackson (`io.nova.json.jackson`)
+## 5. lithe-json (`io.lithe.json`) and lithe-json-jackson (`io.lithe.json.jackson`)
 
 ### 5.1 `TypeRef<T>`
 
@@ -385,12 +385,12 @@ public class NovaJsonException extends NovaException {
 
 ### 5.5 Jackson adapter
 
-- `io.nova.json.jackson.JacksonJsonCodec implements JsonCodec`, constructor `public JacksonJsonCodec(JsonConfig config)`.
+- `io.lithe.json.jackson.JacksonJsonCodec implements JsonCodec`, constructor `public JacksonJsonCodec(JsonConfig config)`.
 - Public class must not expose Jackson types in constructors/methods; shared immutable config; thread-safe.
 
 ---
 
-## 6. lithe-web (`io.nova.web`)
+## 6. lithe-web (`io.lithe.web`)
 
 ### 6.1 `RequestContext`
 
@@ -531,7 +531,7 @@ public final class WebApplication implements HttpHandler {
 
 ---
 
-## 7. lithe-http-jdk (`io.nova.http.jdk`)
+## 7. lithe-http-jdk (`io.lithe.http.jdk`)
 
 - Public class `JdkHttpServerProvider implements HttpServerProvider`, public no-arg constructor.
 - Uses JDK `com.sun.net.httpserver.HttpServer` internally; no JDK HTTP types in public API.
@@ -540,7 +540,7 @@ public final class WebApplication implements HttpHandler {
 
 ---
 
-## 8. lithe-core (`io.nova.core`)
+## 8. lithe-core (`io.lithe.core`)
 
 ### 8.1 `ApplicationState`
 
@@ -604,7 +604,7 @@ public class NovaLifecycleException extends NovaException { ... }
 
 ---
 
-## 9. lithe-starter (`io.nova.starter`)
+## 9. lithe-starter (`io.lithe.starter`)
 
 ### 9.1 `Nova` (sole public entry)
 

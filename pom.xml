@@ -6,7 +6,7 @@
 
   <groupId>io.github.doubleyeh.lithe</groupId>
   <artifactId>lithe-framework</artifactId>
-  <version>0.1.1</version>
+  <version>0.1.2</version>
   <packaging>pom</packaging>
 
   <name>LITHE Framework</name>
@@ -49,38 +49,38 @@
   </distributionManagement>
 
   <modules>
-    <module>nova-bom</module>
-    <module>nova-common</module>
-    <module>nova-di</module>
-    <module>nova-config</module>
-    <module>nova-config-yaml</module>
-    <module>nova-config-processor</module>
-    <module>nova-router</module>
-    <module>nova-http-api</module>
-    <module>nova-json</module>
-    <module>nova-core</module>
-    <module>nova-json-jackson</module>
-    <module>nova-http-jdk</module>
-    <module>nova-web</module>
-    <module>nova-security</module>
-    <module>nova-data-dialect-api</module>
-    <module>nova-data-dialect-mysql</module>
-    <module>nova-data-dialect-postgresql</module>
-    <module>nova-data-api</module>
-    <module>nova-data-mapping</module>
-    <module>nova-data-query</module>
-    <module>nova-data-jdbc</module>
-    <module>nova-data-pool</module>
-    <module>nova-data-orm</module>
-    <module>nova-data-repository</module>
-    <module>nova-data-processor</module>
-    <module>nova-data-starter</module>
-    <module>nova-observability</module>
-    <module>nova-aot</module>
-    <module>nova-aot-processor</module>
-    <module>nova-validation</module>
-    <module>nova-validation-processor</module>
-    <module>nova-starter</module>
+    <module>lithe-bom</module>
+    <module>lithe-common</module>
+    <module>lithe-di</module>
+    <module>lithe-config</module>
+    <module>lithe-config-yaml</module>
+    <module>lithe-config-processor</module>
+    <module>lithe-router</module>
+    <module>lithe-http-api</module>
+    <module>lithe-json</module>
+    <module>lithe-core</module>
+    <module>lithe-json-jackson</module>
+    <module>lithe-http-jdk</module>
+    <module>lithe-web</module>
+    <module>lithe-security</module>
+    <module>lithe-data-dialect-api</module>
+    <module>lithe-data-dialect-mysql</module>
+    <module>lithe-data-dialect-postgresql</module>
+    <module>lithe-data-api</module>
+    <module>lithe-data-mapping</module>
+    <module>lithe-data-query</module>
+    <module>lithe-data-jdbc</module>
+    <module>lithe-data-pool</module>
+    <module>lithe-data-orm</module>
+    <module>lithe-data-repository</module>
+    <module>lithe-data-processor</module>
+    <module>lithe-data-starter</module>
+    <module>lithe-observability</module>
+    <module>lithe-aot</module>
+    <module>lithe-aot-processor</module>
+    <module>lithe-validation</module>
+    <module>lithe-validation-processor</module>
+    <module>lithe-starter</module>
   </modules>
 
   <properties>

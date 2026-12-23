@@ -1,7 +1,7 @@
 [
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.batchRelationFetch",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.batchRelationFetch",
         "mode" : "thrpt",
         "threads" : 1,
         "forks" : 1,
@@ -165,7 +165,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.batchRelationFetch",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.batchRelationFetch",
         "mode" : "thrpt",
         "threads" : 1,
         "forks" : 1,
@@ -330,7 +330,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.concurrentJdbcQuery",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.concurrentJdbcQuery",
         "mode" : "thrpt",
         "threads" : 4,
         "forks" : 1,
@@ -495,7 +495,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.concurrentJdbcQuery",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.concurrentJdbcQuery",
         "mode" : "thrpt",
         "threads" : 4,
         "forks" : 1,
@@ -659,7 +659,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.concurrentOrmFind",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.concurrentOrmFind",
         "mode" : "thrpt",
         "threads" : 4,
         "forks" : 1,
@@ -825,7 +825,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.concurrentOrmFind",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.concurrentOrmFind",
         "mode" : "thrpt",
         "threads" : 4,
         "forks" : 1,
@@ -991,7 +991,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.dirtyChecking",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.dirtyChecking",
         "mode" : "thrpt",
         "threads" : 1,
         "forks" : 1,
@@ -1129,7 +1129,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.dirtyChecking",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.dirtyChecking",
         "mode" : "thrpt",
         "threads" : 1,
         "forks" : 1,
@@ -1267,7 +1267,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.dtoMapping",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.dtoMapping",
         "mode" : "thrpt",
         "threads" : 1,
         "forks" : 1,
@@ -1431,7 +1431,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.dtoMapping",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.dtoMapping",
         "mode" : "thrpt",
         "threads" : 1,
         "forks" : 1,
@@ -1569,7 +1569,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.identityMapHit",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.identityMapHit",
         "mode" : "thrpt",
         "threads" : 1,
         "forks" : 1,
@@ -1735,7 +1735,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.identityMapHit",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.identityMapHit",
         "mode" : "thrpt",
         "threads" : 1,
         "forks" : 1,
@@ -1901,7 +1901,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.jdbcBatchInsert",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.jdbcBatchInsert",
         "mode" : "thrpt",
         "threads" : 1,
         "forks" : 1,
@@ -2039,7 +2039,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.jdbcBatchInsert",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.jdbcBatchInsert",
         "mode" : "thrpt",
         "threads" : 1,
         "forks" : 1,
@@ -2177,7 +2177,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.jdbcQuery",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.jdbcQuery",
         "mode" : "thrpt",
         "threads" : 1,
         "forks" : 1,
@@ -2341,7 +2341,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.jdbcQuery",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.jdbcQuery",
         "mode" : "thrpt",
         "threads" : 1,
         "forks" : 1,
@@ -2479,7 +2479,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.ormFind",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.ormFind",
         "mode" : "thrpt",
         "threads" : 1,
         "forks" : 1,
@@ -2643,7 +2643,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.ormFind",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.ormFind",
         "mode" : "thrpt",
         "threads" : 1,
         "forks" : 1,
@@ -2781,7 +2781,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.ormFlush",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.ormFlush",
         "mode" : "thrpt",
         "threads" : 1,
         "forks" : 1,
@@ -2919,7 +2919,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.ormFlush",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.ormFlush",
         "mode" : "thrpt",
         "threads" : 1,
         "forks" : 1,
@@ -3057,7 +3057,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.streaming",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.streaming",
         "mode" : "thrpt",
         "threads" : 1,
         "forks" : 1,
@@ -3222,7 +3222,7 @@
     },
     {
         "jmhVersion" : "1.37",
-        "benchmark" : "io.nova.data.bench.NovaDataBenchmarks.streaming",
+        "benchmark" : "io.lithe.data.bench.NovaDataBenchmarks.streaming",
         "mode" : "thrpt",
         "threads" : 1,
         "forks" : 1,
