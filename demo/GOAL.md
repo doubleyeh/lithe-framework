@@ -37,7 +37,8 @@
 - 数据源：`MySqlDataSources.create(jdbcUrl, user, password)`
 - 安全：`HmacJwtService` + `JwtConfig.builder().secret(...).issuer(...).defaultTtl(...)`；`JwtClaims.claims()` 取 claim；`Pbkdf2PasswordEncoder`（不满足 BCrypt 兼容，故用 jBCrypt）
 - 配置：`Config.builder().addSource(ConfigSources.propertiesFile(path)).addSource(ConfigSources.environment()).build()`；`config.getRequired/get/...`
-- **注意**：`JsonConfig` 不支持 Long->String。需自定义 `JsonCodec`（内建 ObjectMapper + SimpleModule 注册 Long serializer），通过 `.jsonCodec(...)` 传入
+- **JSON 配置**：`JsonConfig.builder().writeLongAsString().serializer(LocalDateTime.class, ...).serializer(LocalDate.class, ...)` 配合 `JacksonJsonCodec` 即可满足 mini-mall 契约（Long→String、日期格式 `yyyy-MM-dd HH:mm:ss`）；`DemoApplication.httpJsonCodec()` 提供 HTTP 响应 codec，`JwtTokens` 仍使用默认 `JsonConfig`（Long 保持数字，避免 JWT `iat/exp` 变字符串）。
+- **事务限定符**：`DemoApplication` 将 `DataAccess` 注册为具名 bean `"primary"`，`@Transactional(dataSource = "primary", ...)` 的代理会按限定符解析该数据源。
 
 ### mini-mall 脚手架
 - 库：`minimall_dev`，账号 root/123456；`sys_user.password` 是 BCrypt(cost 10)，必须原样校验（demo 依赖 `org.mindrot:jbcrypt:0.4`，已缓存）
@@ -52,7 +53,7 @@
 - [x] 摸清 nova 框架 API 与 mini_mall 脚手架
 - [x] 独立 pom：`demo/pom.xml`（AOT 处理器 + jBCrypt）
 - [x] `common/`：ApiResponse / ErrorCode / BusinessException / PageResult（code=0、data 为 null 时省略）
-- [x] `support/`：DemoConfig / CurrentUser / Ids / Passwords(BCrypt) / JwtTokens / WebJsonCodec(Long→String、日期格式)
+- [x] `support/`：DemoConfig / CurrentUser / Ids / Passwords(BCrypt) / JwtTokens（HTTP JSON 由 `DemoApplication.httpJsonCodec()` 基于 `JsonConfig` 构建）
 - [x] `data/`：Entities 映射 + SqlRepo（全部存量表 SQL，无迁移脚本）+ OperLogRecord
 - [x] `dto/`：与前端字段一致的 DTO 集合
 - [x] `service/`：Auth / Permission(缓存+限流) / User(数据权限) / Role / Menu / Dept / Tenant / Package / Dict / OperLog / Audit
@@ -67,8 +68,8 @@
 1. **AOT 的 @QueryParam 一律必填**：前端 axios 会省略值为 null 的查询参数，直接导致 `missing required parameter`。
    解决：控制器只作为普通 bean（`@Component`），路由在 `Routes.java` 手动注册，
    从 `RequestContext.queryParam()` 读取可选参数（返回 null）。**不要改回 @Controller/@Route**。
-2. **JWT 必须用标准 JsonCodec**：`WebJsonCodec` 会把所有 Long 序列化为字符串，导致 JWT 的 `iat/exp` 变成字符串而校验失败。
-   解决：`JwtTokens` 使用 `JacksonJsonCodec`，HTTP 响应才用 `WebJsonCodec`。
+2. **JWT 必须用标准 JsonCodec**：HTTP 响应 codec 启用了 `writeLongAsString()`，若用于 JWT 会导致 `iat/exp` 变成字符串而校验失败。
+   解决：`JwtTokens` 使用默认 `JsonConfig` 的 `JacksonJsonCodec`，HTTP 响应才用 `DemoApplication.httpJsonCodec()`。
 3. **存量库密码已变更**：`platform/admin/admin123` 不可用；可用的演示账号是 `demo / shopadmin / Demo@123456`（见 `mini_mall/doc/minimall_dev.sql`）。
 4. 测试用 `System.setProperty("demo.server-port","0")` 随机端口；构建/测试命令：
    `mvn -Dmaven.repo.local=e:/maven_repository -f demo/pom.xml test`

@@ -75,7 +75,7 @@ public class AuthService {
     return new CaptchaView(id, "data:image/png;base64," + BLANK_PNG);
   }
 
-  @Transactional(noRollbackFor = BusinessException.class)
+  @Transactional(dataSource = "primary", noRollbackFor = BusinessException.class)
   public LoginResponse login(LoginRequest request) {
     require(request != null && request.tenantCode() != null && request.username() != null
         && request.password() != null, ErrorCode.PARAM_INVALID);

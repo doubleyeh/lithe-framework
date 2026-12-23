@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.nova.demo.support.JwtTokens;
-import io.nova.demo.support.WebJsonCodec;
 import io.nova.starter.Application;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -21,7 +20,6 @@ class DemoApplicationTest {
 
   private static Application app;
   private static HttpClient client;
-  private static WebJsonCodec codec;
   private static int port;
 
   @BeforeAll
@@ -32,7 +30,6 @@ class DemoApplicationTest {
     app.start();
     port = app.port();
     client = HttpClient.newHttpClient();
-    codec = new WebJsonCodec();
   }
 
   @AfterAll

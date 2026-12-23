@@ -8,7 +8,6 @@ import io.nova.demo.data.Entities.SysMenu;
 import io.nova.demo.dto.Dtos.MenuTreeNode;
 import io.nova.demo.middleware.RequiredPermissions;
 import io.nova.demo.support.Passwords;
-import io.nova.demo.support.WebJsonCodec;
 import io.nova.demo.service.PermissionService;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -19,10 +18,21 @@ class SupportUnitTest {
 
   @Test
   void longValuesAreSerializedAsStrings() {
-    WebJsonCodec codec = new WebJsonCodec();
-    String json = new String(codec.encode(new Ids(1L, 2L)), StandardCharsets.UTF_8);
+    String json = new String(DemoApplication.httpJsonCodec().encode(new Ids(1L, 2L)),
+        StandardCharsets.UTF_8);
     assertTrue(json.contains("\"id\":\"1\""), json);
     assertTrue(json.contains("\"boxed\":\"2\""), json);
+  }
+
+  @Test
+  void httpJsonCodecFormatsDatesLikeMiniMall() {
+    String json = new String(
+        DemoApplication.httpJsonCodec().encode(new Dates(
+            java.time.LocalDateTime.of(2026, 12, 22, 17, 25, 8),
+            java.time.LocalDate.of(2026, 12, 22))),
+        StandardCharsets.UTF_8);
+    assertTrue(json.contains("\"at\":\"2026-12-22 17:25:08\""), json);
+    assertTrue(json.contains("\"day\":\"2026-12-22\""), json);
   }
 
   @Test
@@ -65,18 +75,47 @@ class SupportUnitTest {
 
   @Test
   void apiResponseOmitsNullData() throws Exception {
-    WebJsonCodec codec = new WebJsonCodec();
-    String json = new String(codec.encode(io.nova.demo.common.ApiResponse.ok()), StandardCharsets.UTF_8);
+    String json = new String(DemoApplication.httpJsonCodec().encode(
+        io.nova.demo.common.ApiResponse.ok()), StandardCharsets.UTF_8);
     assertFalse(json.contains("data"), json);
     assertTrue(json.contains("\"code\":0"), json);
   }
 
   @Test
   void dateTimeUsesMiniMallFormat() throws Exception {
-    WebJsonCodec codec = new WebJsonCodec();
-    String json = new String(codec.encode(new Times(java.time.LocalDateTime.of(2026, 12, 18, 9, 5, 7))),
+    String json = new String(DemoApplication.httpJsonCodec().encode(
+        new Times(java.time.LocalDateTime.of(2026, 12, 18, 9, 5, 7))),
         StandardCharsets.UTF_8);
     assertTrue(json.contains("2026-12-18 09:05:07"), json);
+  }
+
+  @Test
+  void transactionalProxyResolvesNamedDataAccessQualifier() throws Exception {
+    io.nova.aot.AotRegistry registry = io.nova.aot.AotRegistry.load();
+    io.nova.di.BeanDefinition<?> definition =
+        registry.beanDefinitions().stream()
+            .filter(d -> d.beanType() == io.nova.demo.service.AuthService.class)
+            .findFirst()
+            .orElseThrow();
+    java.util.List<String> lookups = new java.util.ArrayList<>();
+    io.nova.di.BeanFactory factory =
+        (io.nova.di.BeanFactory)
+            java.lang.reflect.Proxy.newProxyInstance(
+                getClass().getClassLoader(),
+                new Class<?>[] {io.nova.di.BeanFactory.class},
+                (p, m, a) -> {
+                  if (m.getName().equals("getBean") && a != null && a.length > 0) {
+                    lookups.add(
+                        ((Class<?>) a[0]).getSimpleName()
+                            + (a.length > 1 ? ":" + a[1] : ""));
+                  }
+                  return null;
+                });
+    Object bean = definition.creator().create(factory);
+    assertEquals("AuthService_NovaTxProxy", bean.getClass().getSimpleName());
+    assertTrue(
+        lookups.contains("DataAccess:primary"),
+        "transactional proxy must resolve the named DataAccess: " + lookups);
   }
 
   @Test
@@ -99,4 +138,6 @@ class SupportUnitTest {
   private record Times(java.time.LocalDateTime time) {}
 
   private record Ids(long id, Long boxed) {}
+
+  private record Dates(java.time.LocalDateTime at, java.time.LocalDate day) {}
 }

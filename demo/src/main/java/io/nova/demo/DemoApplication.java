@@ -9,6 +9,9 @@ import io.nova.data.dialect.mysql.MySqlDataSources;
 import io.nova.data.starter.NovaData;
 import io.nova.di.BeanDefinition;
 import io.nova.http.HttpServerConfig;
+import io.nova.json.JsonCodec;
+import io.nova.json.JsonConfig;
+import io.nova.json.jackson.JacksonJsonCodec;
 import io.nova.starter.Application;
 import io.nova.starter.ApplicationBuilder;
 import io.nova.starter.Nova;
@@ -22,7 +25,9 @@ import io.nova.demo.service.AuthService;
 import io.nova.demo.service.PermissionService;
 import io.nova.demo.support.DemoConfig;
 import io.nova.demo.support.JwtTokens;
-import io.nova.demo.support.WebJsonCodec;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import io.nova.web.Middleware;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -43,7 +48,7 @@ public final class DemoApplication {
   public static Application build() {
     Config novaConfig = io.nova.starter.NovaConfig.load();
     DemoConfig demoConfig = DemoConfig.from(novaConfig);
-    WebJsonCodec codec = new WebJsonCodec();
+    JsonCodec codec = httpJsonCodec();
 
     NovaData data = NovaData.create(
         MySqlDataSources.create(demoConfig.jdbcUrl(), demoConfig.jdbcUser(),
@@ -66,7 +71,9 @@ public final class DemoApplication {
         .httpServerConfig(serverConfig)
         .bean(BeanDefinition.builder(DemoConfig.class).creator(f -> demoConfig).build())
         .bean(BeanDefinition.builder(NovaData.class).creator(f -> data).build())
-        .bean(BeanDefinition.builder(DataAccess.class).creator(f -> data.dataAccess()).build())
+        // 具名注册 DataAccess，@Transactional(dataSource = "primary") 可据此限定数据源。
+        .bean(BeanDefinition.builder(DataAccess.class).name("primary")
+            .qualifier("primary").creator(f -> data.dataAccess()).build())
         .bean(BeanDefinition.builder(JwtTokens.class).creator(f -> tokens).build())
         .bean(BeanDefinition.builder(ApiExceptionMiddleware.class)
             .creator(f -> new ApiExceptionMiddleware(f.getBean(AuditService.class))).build())
@@ -94,6 +101,18 @@ public final class DemoApplication {
     Routes.register(builder, () -> holder[0].context().beanFactory());
     holder[0] = builder.build();
     return holder[0];
+  }
+
+  /** HTTP 响应 JSON：Long 序列化为字符串，时间格式与 mini-mall 对齐。 */
+  static JsonCodec httpJsonCodec() {
+    DateTimeFormatter dateTime = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    DateTimeFormatter date = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    return new JacksonJsonCodec(
+        JsonConfig.builder()
+            .writeLongAsString()
+            .serializer(LocalDateTime.class, value -> value.format(dateTime))
+            .serializer(LocalDate.class, value -> value.format(date))
+            .build());
   }
 
   private static Middleware delegate(Class<? extends Middleware> type, Application[] holder) {
