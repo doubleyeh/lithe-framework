@@ -6,12 +6,12 @@
 
   <groupId>io.github.doubleyeh.lithe</groupId>
   <artifactId>lithe-framework</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
   <packaging>pom</packaging>
 
   <name>LITHE Framework</name>
   <description>LITHE Framework — lightweight, compile-time-first Java web and ORM framework</description>
-  <url>https://github.com/doubleyeh/nova-framework</url>
+  <url>https://github.com/doubleyeh/lithe-framework</url>
 
   <licenses>
     <license>
@@ -30,21 +30,21 @@
   </developers>
 
   <scm>
-    <connection>scm:git:https://github.com/doubleyeh/nova-framework.git</connection>
-    <developerConnection>scm:git:ssh://git@github.com/doubleyeh/nova-framework.git</developerConnection>
-    <url>https://github.com/doubleyeh/nova-framework</url>
+    <connection>scm:git:https://github.com/doubleyeh/lithe-framework.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/doubleyeh/lithe-framework.git</developerConnection>
+    <url>https://github.com/doubleyeh/lithe-framework</url>
   </scm>
 
   <distributionManagement>
     <repository>
       <id>github</id>
       <name>GitHub Packages</name>
-      <url>https://maven.pkg.github.com/doubleyeh/nova-framework</url>
+      <url>https://maven.pkg.github.com/doubleyeh/lithe-framework</url>
     </repository>
     <snapshotRepository>
       <id>github</id>
       <name>GitHub Packages Snapshots</name>
-      <url>https://maven.pkg.github.com/doubleyeh/nova-framework</url>
+      <url>https://maven.pkg.github.com/doubleyeh/lithe-framework</url>
     </snapshotRepository>
   </distributionManagement>
 
